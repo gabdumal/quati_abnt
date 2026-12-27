@@ -4,3 +4,7 @@
 
 **/*.pdf
 **/*.zip
+
+# Python tooling
+__pycache__/
+*.py[cod]

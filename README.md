@@ -7,6 +7,9 @@ For the current architecture, scope, and ABNT/UFJF standards decisions, see
 organized into milestones M0–M7 in its
 [implementation roadmap](docs/design_0_3_0.md#13-milestone-based-implementation-plan).
 
+For local development and validation (without hosted CI or containers), see the
+[development and testing guide](docs/development.md).
+
 ## Initialization
 
 In order to create a new project using this template, you can either:

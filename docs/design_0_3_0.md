@@ -767,8 +767,8 @@ This section is the execution roadmap for the 0.3.0 redesign. It turns the desig
 
 | Milestone | Focus | Depends on | Status |
 |---|---|---|---|
-| M0 | Close and verify the Phase 0 baseline | Existing Phase 0 changes | Source changes recorded; compilation/PDF verification pending |
-| M1 | Establish a reproducible build and test foundation | M0 | Planned |
+| M0 | Close and verify the Phase 0 baseline | Existing Phase 0 changes | **Complete — user confirmed all Phase 0 requirements are done** |
+| M1 | Establish a reproducible build and test foundation | M0 | **Complete — local compilation and PDF review verified by the user** |
 | M2 | Consolidate core heading semantics and multilingual metadata APIs | M1 | Planned |
 | M3 | Implement explicit digital/print output mode and pagination model | M1; coordinate with M2 where page headings are rendered | Planned |
 | M4 | Make reusable feature modules independent of document profiles | M1 and the public API conventions from M2 | Planned |
@@ -789,6 +789,8 @@ M0 -> M1
 ```
 
 M2, M3, and M4 may proceed in parallel after M1 if their public contracts are agreed first. M5 and M6 may also proceed in parallel after their stated prerequisites. M7 is an integration gate and cannot be considered complete while any required milestone remains unaccepted.
+
+The user has confirmed that all Phase 0 requirements are complete; M0 is recorded as Complete. M1 is also Complete: the user ran the local suite with Typst 0.15.1, confirmed all four compilation targets passed, supplied the generated PDFs, and the rendered outputs were visually reviewed. The verification details and one nonblocking example-content follow-up are recorded under M1 below.
 
 ### 13.2 Milestone delivery rules
 
@@ -829,27 +831,54 @@ Use these status labels consistently: **Planned**, **In progress**, **Blocked**,
 
 ### 13.4 M1 — Establish the reproducible build and test foundation
 
-**Objective:** Make later refactors verifiable without relying on a developer-specific setup. The removed development container must not be reintroduced as a prerequisite.
+**Objective:** Make later refactors verifiable through a repeatable local workflow. This project deliberately does not use GitHub Actions, hosted CI, Docker, Compose, or the removed development container. Validation is run by the developer on a local machine.
 
-**Scope and deliverables:**
+**Implementation delivered in this milestone:**
 
-- Define and pin the Typst compiler baseline (initially 0.15.1) used for local verification and CI. Re-evaluate the selected version deliberately when upgrading; do not silently float to a new compiler.
-- Pin or lock Typst package dependencies and record the fonts required by the populated fixtures. Prefer fonts that users can obtain and redistribute; do not depend on proprietary Microsoft fonts.
-- Add a small repeatable validation entry point for compiling the two starters and isolated fixtures. It may be a shell script and/or CI workflow; it must not require a container.
-- Add public-import smoke fixtures for every exported namespace.
-- Add independent feature fixtures, including a slide-like/custom document that imports bibliography and editorial notes without importing `article` or `academic_work`.
-- Preserve the populated article and academic-work starters as end-to-end fixtures. Capture representative baseline PDFs for visual comparison after confirming their output is correct.
-- Record test commands and prerequisites in the developer documentation.
+- `tooling/toolchain.json` records the Typst `0.15.1` baseline, the exact package versions referenced by the source and fixtures, the Python minimum, and the font families required by the populated examples.
+- Exact package imports remain the dependency pin mechanism. Typst requires full package versions and caches versioned packages; the JSON file is an audit manifest checked against imports, not a second dependency resolver or a lockfile consumed by Typst.
+- `scripts/check_dependencies.py` checks that the package's own manifest version and every package import in `src/`, `template/`, `tests/`, `docs/`, and `README.md` agree with `toolchain.json`.
+- `scripts/test.py` checks the compiler and required fonts, stages the current source as a local package through Typst's `--package-path`, and compiles the fixtures into `build/phase-1/`.
+- `tests/fixtures/public_api.typ` exercises the root namespace and representative public exports.
+- `tests/fixtures/reusable_features.typ` composes bibliography, editorial notes, footnotes, and links in a slide-like layout without importing `article` or `academic_work`.
+- The populated article and academic-work starters remain end-to-end fixtures.
+- `docs/development.md` documents prerequisites, local commands, exact pins, font discovery, generated outputs, and the dependency/compiler update procedure.
+- `typst.toml` excludes development documentation, tooling, and test fixtures from the published package archive.
+
+**Scope decisions:**
+
+- This is a local/manual workflow only. Do not add GitHub Actions or any other hosted CI configuration.
+- Do not reintroduce a container-based development environment.
+- Do not create a separate package lock format. Keep full versions in Typst imports and audit them against `tooling/toolchain.json`.
+- Do not bundle fonts. The current three Liberation families must be installed locally or exposed with `TYPST_FONT_PATHS`; the Typst-provided New Computer Modern families are recorded separately.
+- Do not commit PDF baselines before a developer has reviewed and accepted their rendering. Compilation outputs and `verification.json` are written under the ignored `build/` directory.
 
 **Acceptance gate:**
 
-- A clean checkout can run the documented validation commands with the pinned toolchain.
-- Both starters and public namespace fixtures compile.
-- At least one custom/slide-like composition compiles using reusable features without either document profile.
-- Test outputs identify the exact Typst and package versions.
-- The workflow runs without `.devcontainer`, Compose, or another container-only dependency.
+- `python3 scripts/check_dependencies.py` passes and detects a missing, extra, conflicting, or mismatched package pin.
+- `python3 scripts/test.py` accepts only Typst `0.15.1`, checks required fonts, and stages the current source as the package under test rather than depending on a potentially stale published/cache copy.
+- Both populated starters and the public API fixture compile.
+- The custom/slide-like feature fixture compiles without either document profile.
+- `build/phase-1/verification.json` records the exact compiler, Python, package pins, required fonts, output file names, and sizes.
+- The documented workflow has no dependency on GitHub CI, containers, or a developer-specific container image.
+- Generated PDFs have been manually reviewed before being designated visual baselines. A passing compile alone is not visual or ABNT conformance evidence.
 
-**Exit condition:** There is a repeatable compile and fixture baseline for every subsequent milestone.
+**Verified status (2026-12-27): Complete.** The user ran `python3 scripts/check_dependencies.py` and `python3 scripts/test.py` locally. The dependency audit passed across 98 Typst files and four exact package versions. The local test runner confirmed Typst `0.15.1`, found all required system font families (`Liberation Serif`, `Liberation Sans`, and `Liberation Mono`), and successfully compiled all four targets using the local package path and deterministic creation timestamp `0`:
+
+| Target | Pages | Output size | Visual review |
+|---|---:|---:|---|
+| `public_api.pdf` | 1 | 6,478 bytes | Compiled smoke fixture; no visible content is required |
+| `reusable_features.pdf` | 2 | 30,843 bytes | Reviewed; the custom 16:9 layout renders bibliography, footnotes, and editorial notes without either document profile |
+| `article.pdf` | 3 | 141,656 bytes | Reviewed; title, multilingual abstracts, author details, figures, footnotes, references, glossary, appendices, and acknowledgments render without obvious clipping or overlap |
+| `academic_work.pdf` | 41 | 589,940 bytes | Reviewed; front matter, cataloging data, lists, contents, headings, notes, illustrations, quadro/table examples, long-table continuation, references, appendix, and annex render without obvious clipping or overlap |
+
+The PDF metadata reports Typst `0.15.1`, A4 pages for the academic-work and article outputs, and 454 × 255 pt (16:9) pages for the reusable-features fixture. The deterministic timestamp appears in the PDF metadata as the Unix epoch, as intended.
+
+**Nonblocking follow-up found during review:** the article example contains empty section headings for `Fundamentação teórica`, `Material e métodos`, `Resultados`, and `Considerações finais`. Compilation and layout are valid, so this does not block M1; however, because the examples are intended to teach document authoring, those sections should receive representative content in a later example-content pass (preferably M7 integration/documentation, or earlier if the article fixture is next revised).
+
+**Review boundary:** this is a rendering and build-foundation review, not a certification of ABNT compliance. Typography, bibliography rules, pagination behavior, and institutional conventions remain subject to their dedicated milestones.
+
+**Exit condition:** Any developer can run the documented local suite from a clean checkout, reproduce the four fixture PDFs with the pinned compiler/package set and recorded fonts, and retain the verification report for subsequent milestones.
 
 ### 13.5 M2 — Consolidate core headings and multilingual document metadata
 
