@@ -1,6 +1,6 @@
 [package]
 name = "quati-abnt"
-version = "0.2.1"
+version = "0.3.0"
 entrypoint = "src/lib.typ"
 authors = ["Gabriel Malosto <professional@gabdumal.com>"]
 license = "AGPL-3.0-or-later"
@@ -16,7 +16,6 @@ keywords = [
 ]
 categories = ["paper", "thesis"]
 exclude = [
-    "/.devcontainer",
     "/.git",
     "/.vscode",
     "/examples",
@@ -24,7 +23,6 @@ exclude = [
     "/target",
     "/.gitignore",
     "/.gitmodules",
-    "/compose.yml",
     "/TODO.md",
     "/tinymist.lock",
 ]
@@ -36,7 +34,6 @@ thumbnail = "thumbnail.png"
 
 [tool.utpm]
 exclude = [
-    ".devcontainer",
     ".git",
     ".vscode",
     "examples",
@@ -44,7 +41,6 @@ exclude = [
     "target",
     ".gitignore",
     ".gitmodules",
-    "compose.yml",
     "TODO.md",
     "tinymist.lock",
 ]

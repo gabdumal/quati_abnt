@@ -1,0 +1,556 @@
+# quati-abnt 0.3.0 — design decisions and implementation plan
+
+| Property | Value |
+|---|---|
+| Status | Design specification for the 0.3.0 development cycle |
+| Package | `@preview/quati-abnt` |
+| Target Typst compiler | 0.15.1 |
+| Primary document templates | `article` and `academic_work` |
+| Normative baseline reviewed | 27 December 2026 |
+
+This document records the architectural decisions, standards interpretation, known implementation problems, and verification work for `quati-abnt` 0.3.0. It supersedes older repository roadmaps and should be treated as the current design reference when they disagree. The README remains a getting-started document; this file is the design and audit record.
+
+The inspection is source-based. Unless explicitly marked as verified, a behavior described below still requires a Typst compilation and inspection of the resulting PDF. A standards clause being represented in a source comment is not evidence that its output complies.
+
+---
+
+## 1. Decisions for version 0.3.0
+
+The following decisions are settled and constrain the implementation.
+
+| Area | Decision |
+|---|---|
+| Package distribution | Keep one package, `quati-abnt`, published as one Typst Universe package. Do not split the library or starters into separately published packages. |
+| Template choices | Support exactly two document templates for now: `article` and `academic_work`. |
+| Reusable features | Keep feature modules independently usable by documents that do not use either document template. Examples include slides, reports, handouts, and custom documents composed by users. This does not add a third document template or promise a complete ABNT profile for those formats. |
+| Configuration model | Maintain one coherent ABNT-oriented baseline, with the UFJF manual as a secondary convention source for academic work when compatible. Do not introduce `strict`, `institutional`, and `custom` configuration profiles. |
+| Style options | Retain the existing explicit stylistic options and add a new option only when a concrete use case requires it. Do not turn every convention into a user-facing switch. |
+| Bibliographic citation system | Support author–date (alphabetical) citations only. Numeric citations and numeric reference ordering are explicitly out of scope. |
+| Tables and cuadros | Model `tabelas` and `quadros` as different semantic elements with different formatting and list behavior. |
+| Naming | Use `snake_case` for internal file names, variables, functions, and option names. Do not migrate to kebab-case. |
+| Examples | Keep populated demonstration content. It is intentional, teaches document composition, and should become an end-to-end integration fixture. |
+| Investigation scripts | Keep the Hayagriva/CSL scripts as research tools for now. Redesign them when the bibliography pipeline is actively revised. |
+| Development container | Remove the unused `.devcontainer` and Compose setup, along with its dedicated documentation. |
+| Title API | Converge the `article` and `academic_work` entry points on Typst's native `#title()` semantics for the document's one semantic title. Keep separate formatting helpers where repeated visual title copies are needed. |
+
+### 1.1 What “reusable feature” means
+
+A feature is reusable when a user can import and apply it in a document that does not call `quati_abnt.article.template` or `quati_abnt.academic_work.template`.
+
+For example, a slide deck should be able to compose the bibliography, citation, link, or editorial-note feature without inheriting A4 page geometry, academic-work margins, section-heading rules, page numbering, or front-matter logic.
+
+A reusable feature:
+
+- has a public export through its module's `lib.typ`;
+- does not import either document-template module;
+- does not require profile initialization to establish its font, size, or visibility state;
+- has documented defaults and accepts explicit options for values that genuinely need customization;
+- scopes its show/set rules to the behavior it owns;
+- avoids relying on undocumented global state created by `common.template`;
+- can be exercised in a small standalone fixture.
+
+The feature may provide ABNT-oriented defaults. Reusability does not mean every feature must be visually neutral; it means its behavior can be selected independently of the two page/document templates.
+
+### 1.2 One package, two starter options
+
+Keep a single package and the current `template/` project structure. The generated project can include both starter directories, with `article/main.typ` as the package's default entry point and `academic_work/main.typ` available as the alternative. The user chooses which starter to develop and may remove the unused directory.
+
+This is not a commitment to publish two packages or two separate Typst Universe entries. The library remains importable from either starter and from unrelated Typst projects.
+
+---
+
+## 2. Architecture and module boundaries
+
+### 2.1 Separate composition from capability
+
+The repository already has useful module boundaries. The goal is not a wholesale directory rewrite. The goal is to make those boundaries real at the API and dependency levels.
+
+There are three conceptual responsibilities:
+
+1. **Shared primitives:** typography, basic layout helpers, semantic components, and common utilities.
+2. **Features:** bibliography/citations, footnotes, editorial notes, links, glossary support, figures, tables, equations, appendices, and similar capabilities.
+3. **Document templates:** `article` and `academic_work`, which compose the primitives and features into a document structure.
+
+These are architectural layers, not three sets of published packages or three configuration presets. Existing directories and public namespaces can evolve incrementally.
+
+### 2.2 Target dependency direction
+
+The dependency direction should be:
+
+```text
+                       user's Typst document
+                                |
+                +---------------+----------------+
+                |                                |
+          article template              academic_work template
+                |                                |
+                +---------------+----------------+
+                                |
+                shared primitives + feature modules
+```
+
+The critical restriction is that feature modules must not depend on `article` or `academic_work`. Templates may compose features; features must not require a template.
+
+The root namespace should continue to expose the modules as a single package, for example:
+
+```typst
+#import "@preview/quati-abnt:0.3.0" as quati_abnt
+
+#show: it => quati_abnt.bibliography.template(it)
+#show: it => quati_abnt.note.template(it)
+```
+
+A user may combine those features with their own page, slide, heading, or layout implementation. Importing a feature must not silently apply the academic-work or article page model.
+
+### 2.3 Current coupling to remove
+
+The following dependencies currently make apparently separate features less reusable than their directory names suggest.
+
+| Current module | Current coupling | Desired boundary |
+|---|---|---|
+| `footnote` | Imports `common/style.typ` and reads `base_font_size_state` from `common/components/font_family.typ`. | Own its defaults and local options. It may accept explicit font size, font family, separator, and spacing values; it must not need `common.template` to have run. |
+| `note` | Imports `common/style.typ`, reads `font_family_for_notes_state` and `should_display_notes_state`, and relies on profile-level typography. | Provide its own default styling and explicit options for typeface, display, colors, borders, and layout. It must work independently, including in slide-like layouts. |
+| `bibliography` | Applies ABNT CSL/layout rules globally through a show rule. | Remain an independently usable author–date bibliography feature. Its reference style and presentation options must be explicit and must not depend on page/profile states. |
+| `link` | Applies a global color to links, citations, references, and footnote anchors. | Remain usable independently; its default must not introduce colored body text in an ABNT academic-work document. Allow an explicit color override. |
+| `common` | Combines style constants, stateful template setup, packages, and many components. | Keep shared primitives available, but avoid making feature modules depend on profile initialization hidden inside `common.template`. |
+
+Do not eliminate Typst `state` categorically. State is appropriate for genuinely sequential or document-wide behavior such as counters and pagination. The problem is using shared state to pass configuration between otherwise independent modules.
+
+### 2.4 Feature API expectations
+
+A feature's public API should be small, explicit, and independent from the caller's page layout. In particular:
+
+- Distinguish a feature's semantic behavior from its visual defaults.
+- Prefer named parameters over positional arguments for public formatting options.
+- Avoid hidden reads of another module's state.
+- Do not assume the body font is a specific family unless the feature's documented default explicitly says so.
+- Do not reset global page geometry, margins, or page numbering unless page behavior is the feature's purpose.
+- Document whether a function is a show-rule template, a content constructor, or a formatter for a body supplied by the caller.
+- Make each feature's exported API consistent with the names re-exported by its `lib.typ`.
+
+The repository should have a small standalone fixture for each feature. At least one composition fixture should import bibliography and editorial notes without importing either document-template namespace.
+
+### 2.5 Bibliography, citations, footnotes, and editorial notes are distinct
+
+Keep the following concepts separate:
+
+- **Bibliography/citations:** academic source citation and reference formatting. For 0.3.0, the supported citation system is author–date only.
+- **Footnotes:** numbered document notes, usually tied to the page and to the relevant ABNT formatting rules.
+- **Editorial notes:** author/editor workflow annotations such as TODO, progress, status, or discussion notes. These are not bibliographic citations and are not footnotes.
+- **Links and cross-references:** navigation behavior that can be reused by any document.
+
+The current `note` module is an editorial annotation feature. Preserve this distinction in naming and docs; do not describe `note` and `footnote` as interchangeable.
+
+---
+
+## 3. ABNT and UFJF convention policy
+
+### 3.1 Authority order
+
+Use this order when a formatting decision is made:
+
+1. Applicable current ABNT standard and its corrigenda/errata.
+2. UFJF's *Manual de normalização para apresentação de trabalhos acadêmicos* (2023), as an institutional convention layer for `academic_work`, where it is compatible with the current ABNT standard.
+3. A documented project convention where the standard and manual leave room for a decision, or where a universally available implementation choice is needed.
+
+A local convention may be more specific than the standard. It must not contradict a mandatory ABNT requirement. When a manual recommendation differs from an ABNT recommendation, record the chosen convention and explain the trade-off. Where a current standard supersedes an older standard cited by the manual, use the current standard.
+
+The UFJF manual is specifically for academic works. It should not be applied wholesale to the `article` template. The article template follows NBR 6022 and its referenced standards; the UFJF manual may inform shared visual choices only where that is intentional and compatible.
+
+### 3.2 Do not create three broad configuration profiles
+
+The package will have one ABNT-oriented baseline, plus the specific options already exposed for typography and presentation. It will not add generic `strict`, `institutional`, and `custom` modes.
+
+Examples of legitimate explicit options include:
+
+- font family for body, highlighted text, mathematics, and monospaced text;
+- use of uppercase versus a larger typographic highlight for heading hierarchy;
+- single-sided versus double-sided academic-work pagination;
+- whether page numbers are printed;
+- link/cross-reference color where the document context permits it;
+- feature-specific options needed to reuse a module in another kind of document.
+
+A new option should be added only when there is a real, supportable variation. A convention that is selected once for the package should simply be implemented as the package default, not exposed as a configuration matrix.
+
+### 3.3 Font availability
+
+NBR 14724:2024 recommends 12 pt for ordinary text and smaller, uniform type for specified exceptions. It does not prescribe Times New Roman or Arial as font families.
+
+The UFJF manual (2023, p. 7) names Times New Roman and Arial. The package uses open fonts by default:
+
+- `Liberation Serif`;
+- `Liberation Sans`;
+- `Liberation Mono`;
+- `New Computer Modern` / `New Computer Modern Math`.
+
+This is a deliberate project-level departure from the manual's literal font list, motivated by availability across operating systems and reproducible builds. It is not a conflict with the font-family requirements of NBR 14724:2024, because that standard does not name a required typeface. The package must not claim that Liberation fonts are metrically identical to Microsoft fonts. Existing font-family options remain the supported way to select a locally available typeface.
+
+For a document where UFJF explicitly requires the named fonts, the user/institution may supply them and choose them through those options. The project should not distribute proprietary Microsoft fonts or make them a dependency.
+
+### 3.4 Color
+
+NBR 14724:2024, 5.1 requires text to be black; other colors may be used only in illustrations. The UFJF manual (2023, p. 7) states the same rule.
+
+The current starter explicitly passes the `color_of_links` constant, which is a dark blue, so its rendered links/citations can differ from the required black text. The default for links, citations, references, and footnote anchors in the two document templates should be black/inherited text color. Keep a color option for documents where the user deliberately wants colored links, including non-ABNT compositions such as slides.
+
+### 3.5 Optional recommendations are not hard validation failures
+
+Where a standard says “recomenda-se” or “convém”, the implementation should not silently convert the recommendation into a mandatory requirement. It may choose a default convention, and it may warn when a document differs, but it should not falsely report an automatic validation failure.
+
+For example, NBR 6028:2021 4.1.8 says it is advisable for abstracts to have 150–500 words in academic works and 100–250 words in journal articles. These are recommended lengths, not unconditional compile-time limits.
+
+---
+
+## 4. UFJF manual (2023) cross-check against current ABNT
+
+The uploaded source is *Manual de normalização para apresentação de trabalhos acadêmicos*, Centro de Difusão do Conhecimento, Universidade Federal de Juiz de Fora, 2023. The analysis below refers to the **printed page numbers inside the manual**, not the PDF viewer page count.
+
+The manual cites some older standards in its bibliography (notably NBR 14724:2011 and NBR 6023:2018). Its instructions therefore need to be checked against later editions. The manual remains a useful UFJF convention source, but it is not a substitute for the current standards.
+
+| Topic | UFJF manual (2023) | Current rule / assessment | 0.3.0 decision |
+|---|---|---|---|
+| Paper and margins | p. 7–8: A4; for the electronic-file workflow, information on the front only; 3 cm top/left and 2 cm bottom/right. | NBR 14724:2024, 5.1 uses A4 when printed and defines 3/2 cm margins for the front; mirrored 3/2 cm margins for the back. It recommends using front and back for textual and post-textual matter. | Keep the UFJF front-only arrangement as the default for `academic_work`. Preserve the existing duplex option; when enabled, mirror margins and use recto/verso page-number placement. The manual's single-sided digital workflow is a local choice, not a contradiction. |
+| Body typeface | p. 7: Times New Roman or Arial, size 12. | NBR 14724:2024, 5.1 recommends size 12 but does not prescribe those families. | Keep open-source defaults. Document the deviation from the manual's literal family list; do not package proprietary fonts. |
+| Text color | p. 7: black, with other colors only for illustrations. | NBR 14724:2024, 5.1: text black; other colors only for illustrations. | Make black/inherited text color the ABNT template default, including links and citations. |
+| Smaller text | p. 7: one point smaller for long quotations, footnotes, page numbers, and illustration/table sources and legends. The examples on pp. 30–32 show the designator/title at ordinary body size and the source smaller. | NBR 14724:2024, 5.1 recommends smaller uniform text for long quotations, footnotes, pagination, cataloging data, and sources/legends of illustrations and tables. It does not list illustration/table titles as a smaller-font exception. | Keep smaller text for the listed exceptions. Keep illustration/table titles at the ordinary text size. Interpret the manual's word “legenda” as source/legend material, not as a reason to shrink the title. |
+| Line spacing | p. 7: generally 1.5; single for long quotations, footnotes, nature text, references, and illustration/table legends. However, pp. 30–32 also describe or demonstrate illustration/table titles at 1.5 spacing, so the manual is internally ambiguous on captions. | NBR 14724:2024, 5.2: 1.5 generally; single for long quotations, footnotes, references, illustration/table titles, sources and legends, and nature text. | Follow the newer NBR. The title must be single-spaced but remains ordinary body size; source/legend text is smaller and single-spaced. |
+| Paragraph/heading spacing | p. 7–9: 1.5 spacing before/after headings; primary sections begin on a new page; headings align with the numbering hierarchy. | NBR 14724:2024, 5.2.2 requires 1.5-line spacing around headings; primary sections start on a new page in single-sided work and on an odd page in duplex work. | Keep this convention. Implement heading spacing separately from paragraph line leading and paragraph-to-paragraph spacing. |
+| Section terminology | p. 9–10 consistently describes sections and subsections. | NBR 14724:2024, 4.2.2 explicitly says academic work must not be divided into chapters; it must be organized into sections. | Replace the current `Capítulo` supplement in `academic_work` with section terminology. Update labels and example prose that call the sections chapters. |
+| Page counting | p. 8: count from the title page; show page number from the introduction; cataloging page is not counted/numbered. | NBR 14724:2024, 5.3: pre-textual pages are counted but not numbered; the cataloging-data page on the verso is neither counted nor numbered. For electronic files, cataloging data appears immediately after the title page (4.2.1.1.2), occupying the equivalent front-matter position. | Retain the UFJF convention that the cataloging-data page does not advance the logical page sequence. Model physical pages separately from counted/displayed pages, and verify the electronic PDF sequence and duplex sheet mapping. |
+| Cover/title page data | p. 11–14: institution, faculty/course, author, title, place/year; volume data is not emphasized in the example. | NBR 14724:2024, 4.1.1 and 4.2.1.1.1 specify volume identification when there is more than one volume. | Keep UFJF-specific institutional lines. Ensure volume identification is available on both cover and title page when applicable. |
+| Dedication/epigraph placement | p. 19 and p. 23: dedication/epigraph placement suggestions allow flexibility; no heading on dedication or epigraph pages. | NBR 14724:2024, 5.2.4 recommends positioning from the middle of the text area toward the right margin, at the bottom of the page. This is a recommendation, not a mandatory placement rule. | Keep one documented project placement consistent with the UFJF manual/current starter. Do not claim the manual's alternate placement is a mandatory ABNT position. The no-title/no-number treatment remains. |
+| Pre-textual epigraph citations | p. 23: treats the epigraph as a citation and says the source must appear in references. | NBR 14724:2024, 4.2.1.6 says a pre-textual epigraph does not need to follow NBR 10520; epigraphs on opening pages of primary sections do follow 5.5. | Retain the UFJF rule as a stricter local convention if desired: list the source in references. Document that this is the UFJF convention, not an ABNT requirement for the pre-textual epigraph. |
+| Abstract length | p. 25–27: 150–500 words. | NBR 6028:2021, 4.1.8 says 150–500 words for academic works and technical/scientific reports, and 100–250 for journal articles; it uses “convém”. | Apply the 150–500 recommendation to `academic_work` and 100–250 to `article`. Treat these as advisory validation warnings, not hard compilation errors. |
+| Abstract construction | p. 25–27: one paragraph; objective, method, conclusion; third person; keywords beneath. | NBR 6028:2021 requires a concise paragraph with no topic enumeration; third person is recommended. | Keep one-paragraph construction. Preserve third-person writing as a UFJF/project convention, not as a mandatory ABNT rule. |
+| Keywords | p. 25–28: label, lowercase words, semicolon-separated, final period. | NBR 6028:2021, 4.1.7: separated by semicolon, end with period, lower-case initials except proper nouns and scientific names. | The manual is aligned; preserve capitalization exceptions and do not automatically lowercase proper nouns/scientific names. |
+| Illustrations and `quadros` | p. 29–30: `quadros` are illustrations; caption above; source below; list of illustrations. | NBR 14724:2024, 4.2.1.9 and 5.8 lists `quadros` among illustrations. | Keep `quadros` in the illustration family and list of illustrations. Give them their own semantic formatter/presentation style. |
+| Tables | p. 31–33: separate list of tables; tables contain numeric data; title centered; source aligned left; no lateral borders. | NBR 14724:2024, 4.2.1.10 and 5.9 treats tables separately and refers to IBGE's *Normas de apresentação tabular*. | Preserve a separate table family and list. Apply IBGE table conventions to numeric tables; do not apply this styling to `quadros`. |
+| Long quotations | p. 43–44: more than three lines, 4 cm left offset recommended, one point smaller, single-spaced, no quotation marks. | NBR 14724:2024, 5.1–5.2 requires smaller uniform text and single spacing for direct quotations over three lines. | Retain the UFJF 4 cm convention and make sure inherited paragraph indentation is reset. |
+| Footnotes | p. 45: inside margins, single spacing, 5 cm rule, smaller font; continuation lines align under note text. | NBR 14724:2024, 5.2.1 also explicitly requires no spacing between notes. | Retain 5 cm rule and smaller single-spaced text; set inter-note gap to zero and verify continuation-line alignment. |
+| References | p. 46–48: left aligned, single spacing, one simple line between entries; cites NBR 6023:2018. | NBR 6023:2025, 6.3: single-spaced, left aligned, separated by one blank line of single spacing. | Layout convention remains aligned. Update CSL content to 6023:2025 and reset inherited justification/first-line indent. |
+| Appendices and annexes | p. 47: uppercase type word, letter, dash, title; centered and same highlight as primary sections. | NBR 14724:2024, 4.2.3.3–4: uppercase label, consecutive capital letters, dash, title, same typographic highlight as primary sections. | The manual is aligned. Ensure these titles are centered, including when their headings carry alphabetic labels. |
+| Numeric citations | p. 44–45 shows numeric examples as an available citation option. | NBR 10520:2023 permits author–date or numeric calling systems. | Numeric system is deliberately out of scope. Support author–date only; do not claim the package supports every citation option allowed by ABNT. |
+
+### 4.1 Standards edition inventory
+
+The current standards relevant to the two supported templates are:
+
+| Standard | Edition to use in this design | Role |
+|---|---|---|
+| NBR 14724 | 2024, corrected version 01.04.2025 | Academic-work presentation |
+| NBR 6023 | 2025 | Reference-list construction |
+| NBR 10520 | 2023 | Author–date citation presentation |
+| NBR 6028 | 2021 | Abstracts, keywords, review and recension rules |
+| NBR 6024 | 2012 | Progressive section numbering |
+| NBR 6027 | 2012 | Table of contents |
+| NBR 6022 | 2018 | Scientific articles |
+| NBR 12225 | 2023 | Spine, only if this output is implemented |
+| NBR 6034 | 2026 | Index, if index output is implemented |
+| IBGE, *Normas de apresentação tabular* | 3rd edition, 1993 | Presentation of statistical/numeric tables, referenced by NBR 14724:2024 |
+
+The UFJF manual's references to NBR 14724:2011 and NBR 6023:2018 are outdated. NBR 14724:2024 explicitly cancels and replaces the 2011 edition; its corrected version incorporates Errata 1 of 01.04.2025. NBR 6023:2025 replaces the 2018 edition. The manual also lists NBR 12225:2004; use the 2023 edition if spine support is introduced. NBR 14724:2024 references NBR 6034 for optional indexes, and a new NBR 6034:2026 edition was published on 08.09.2026. The current repository does not expose a dedicated index feature, so do not claim index conformance until that feature is implemented and checked against the 2026 edition.
+
+NBR 15287 (research projects) and NBR 10719 (technical reports) are not supported document templates in 0.3.0. Their presence in an example's standards list must not be interpreted as a commitment to support research-project or technical-report profiles.
+
+---
+
+## 5. Required semantic distinction: `tabela` versus `quadro`
+
+ABNT does not treat a `tabela` and a `quadro` as interchangeable visual forms.
+
+- A **tabela** is a tabular presentation in which numeric data is central. NBR 14724:2024, 5.9 directs table presentation to IBGE's tabular-presentation rules. The table feature therefore needs a dedicated numeric-data layout: no vertical boundary rules, horizontal rules limited to the appropriate header and table boundaries, explicit source/notes, and alignment suitable for the data.
+- A **quadro** is an illustration type. NBR 14724:2024, 4.2.1.9 includes `quadros` in the list of illustrations; the list of tables is separately defined in 4.2.1.10. UFJF's 2023 manual illustrates a boxed/grid `Quadro` in its illustration examples (printed p. 55). A quadro can therefore use a closed border/grid and belongs with illustrations, not with statistical-table styling.
+
+The repository already demonstrates part of this distinction: the academic-work example uses a `figure` with `kind: "board"` and `supplement: "Quadro"`, while numeric content uses Typst tables through `format_table`. Keep that semantic distinction and make it explicit in the public component API.
+
+Required behavior:
+
+1. `tabela` has its own counter/list behavior and uses the IBGE-oriented formatter.
+2. `quadro` is an illustration (or a dedicated semantic wrapper around an illustration) and appears in the list of illustrations, optionally in a dedicated list if the user chooses that specific list convention.
+3. The formatting of a `quadro` must not be changed by `format_table`.
+4. A layout that resembles a grid does not by itself make an item a `tabela`; classification is based on the kind of information represented, especially whether numeric data is central.
+5. A `quadro` and a `tabela` both require a title and source/notes where applicable, but their border, alignment, numbering, and listing behavior differ.
+
+Current defect: `format_table` applies a bottom stroke to every row (`bottom: 1pt`), despite its comment describing a rule only at the bottom of the table. It also hard-codes first-column-left/rest-right alignment and reduces the font size of the entire table. The IBGE formatter needs a correction and a more explicit API, while quadro styling remains separate.
+
+---
+
+## 6. Problems found in the current source
+
+This register is based on inspection of the current source tree. Priority indicates order of work, not a claim that every issue blocks compilation.
+
+### P0 — resolve before treating 0.3.0 as ready
+
+| Problem | Current location | Required work |
+|---|---|---|
+| Article starter/API divergence | `template/article/content/pre_textual.typ`, `src/article/components/opening.typ`, `src/common/components/lib.typ` | The starter calls `include_opening` with old arguments (`subtitle`, `title_in_foreign_language`, `title`), while the implementation expects `title_in_main_language` and `titles_in_foreign_languages`. The starter also imports `print_title` from the common public component index although it is not exported there. Align the starter and exported API. |
+| Semantic title divergence | `src/article/components/opening.typ`, `src/common/components/title.typ`, academic-work title-page components | The article sets `document(title: ...)` and uses native `#title()`. Academic work still relies on the older `print_title` pathway. Make the document's semantic title consistent across both templates. The native Typst `title` element is for the one main document title; do not call it repeatedly for cover/title-page/approval/CIP copies. Keep a formatting helper for repeated visual occurrences. |
+| Academic work says “Capítulo” | `src/academic_work/template.typ`; example labels and prose under `template/academic_work/content/` | NBR 14724:2024, 4.2.2 states that academic work must not be divided into chapters; it must be organized into sections. Use `Seção` / `Subseção` terminology in heading supplements, cross-reference text, labels, and demonstration prose. |
+| Cataloging page counting | `src/academic_work/pages/pre_textual/cataloging_in_publication.typ`, `src/academic_work/components/page.typ` | Cataloging data must not advance the logical page sequence under the UFJF convention, and must not display a page number. For electronic output, place the data immediately after the title page. Verify how that page maps to the verso/front-matter sequence in the PDF and in duplex output; do not decrement Typst's physical page counter to fake a logical count. |
+| Physical and logical page state are conflated | `src/academic_work/components/page.typ` | The code decrements `counter(page)` for excluded pages. Keep the physical page counter intact for physical page/parity decisions; maintain a separate logical page count for the displayed academic-work sequence. Test front matter, blank pages, cataloging data, duplex output, appendices, and annexes. |
+| Bibliography inherits common paragraph rules | `src/bibliography/main.typ`, `src/common/template.typ` | The bibliography sets leading/spacing but does not explicitly reset paragraph justification and first-line indent. NBR 6023:2025, 6.3 requires left alignment, single spacing, and one blank single-spaced line between entries. Set these rules explicitly. |
+| CSL must be audited for NBR 6023:2025 | `src/bibliography/bibliography_style.csl`, `bibliography_style_prose.csl` | Review every reference-type branch, punctuation, missing data, DOI/URL selection, access dates, and the current abbreviation/placeholders against 6023:2025. The current access macro can suppress a URL when a DOI exists even where the branch does not emit the DOI. Do not patch this with blind string replacements. |
+
+### P1 — formatting and modularity corrections
+
+| Problem | Current location | Required work |
+|---|---|---|
+| Feature modules require profile state | `src/footnote/main.typ`, `src/note/main.typ`, `src/common/components/font_family.typ`, `src/common/template.typ` | Remove implicit dependencies on `common.template` and shared font states from reusable features. Provide feature-local defaults and explicit options. |
+| Footnotes have a gap between entries | `src/footnote/main.typ` | NBR 14724:2024, 5.2.1 requires no space between footnotes. Change the inter-note gap to zero and verify the continuation line begins below the first letter of the note text, not below the superscript marker. |
+| Footnote body may inherit paragraph indentation | `src/footnote/main.typ` | Explicitly reset first-line indentation for note text. Keep the marker in its own layout column and align continuation lines under the first letter of the note body. |
+| Long-quotation paragraph indentation | Common quotation/paragraph formatting | Reset first-line indentation for block quotations while retaining the UFJF 4 cm left-offset convention, smaller font, and single line spacing. |
+| Figure/table caption line spacing | `src/common/components/figure.typ`, table title formatter | NBR 14724:2024, 5.2 requires single spacing for illustration/table titles. The title is not, by itself, a smaller-font exception; sources and legends are smaller and single-spaced. The current figure title uses common 1.5 spacing. |
+| Table borders and alignment | `src/common/components/table.typ` | Fix the bottom stroke applied to every row. Make numeric/data alignment intentional rather than assuming all columns after the first are numeric. Do not shrink all table content automatically without a specific requirement. |
+| Appendix/annex heading alignment | `src/common/components/heading.typ` | The current centering branch checks `numbering == none`, but appendix/annex headings carry alphabetic numbering. Treat appendix and annex titles as unnumbered section titles for centering while preserving their letter and label prefix. |
+| Heading number/title gap | `src/common/components/heading.typ` | Use one ordinary inter-word space between the section indicator and title, not the measured width of a dash. Review vertical spacing for accidental double application. |
+| Text spacing abstractions are conflated | `src/common/style.typ` | Separate line leading, paragraph-to-paragraph spacing, heading spacing, and block spacing. Typst's `par.leading` is not interchangeable with `par.spacing`; verify by rendered output rather than assuming a simple multiplier reproduces Word's 1.5 line-spacing value. |
+| Link color conflicts with black text | `src/link/main.typ`, article and academic-work starter main files | Default to black/inherited text color for the two ABNT templates. Preserve the explicit color option for users who intentionally want another color. |
+| Article dates are missing from metadata/API | `src/article/components/opening.typ`, `template/article/data/data.typ` | NBR 6022:2018, 5.1.4 requires submission and approval dates (day, month, year). Add structured metadata and a corresponding rendering location. |
+| Quadro/table API is not explicit enough | `src/common/components/figure.typ`, `src/common/components/table.typ`, common component exports | Make the `quadro` versus `tabela` distinction explicit in semantic helpers, list behavior, numbering, and styles. Preserve the current demonstration of `kind: "board"`. |
+| Editorial note state and clipping | `src/note/main.typ` | Keep editor note types/statuses, but make visibility and typeface local configuration. Review `breakable: false` and `clip: true` so long notes do not disappear or overflow in slide and document layouts. |
+
+### P2 — platform maintenance and regression control
+
+| Problem | Current location | Required work |
+|---|---|---|
+| Typst baseline | Project package/development workflow | Validate against Typst 0.15.1. Pin the compiler version used in CI/release verification rather than relying on an implicit local version. |
+| Dependency version drift | package imports / package lock | Verify `glossarium`, `subpar`, and `equate` against Typst 0.15.1. Check the current `equate` release and its minimum Typst requirement; update only after compilation and output tests. |
+| No repeatable PDF regression suite | examples/templates | Turn populated `article` and `academic_work` examples into integration fixtures. Add small isolated component fixtures and compare PDF output. |
+| Page geometry is not tested | `academic_work/components/page.typ` | Verify page numbers are placed 2 cm from the top edge, with the last digit 2 cm from the right edge on anverso and the left edge on verso. Verify all page margins and physical page parity from the PDF. |
+| Article/academic starter imports can drift | `template/*/packages.typ`, public `lib.typ` files | Add compile tests for the two starter projects and for public module imports. |
+
+---
+
+## 7. Title API convergence
+
+The article implementation has already moved toward Typst's native title semantics:
+
+```typst
+#set document(title: [Main document title])
+#title()
+```
+
+The academic-work template still uses the older custom `print_title` helper as its central title pathway. This is an API divergence, but the migration should not mean replacing every visual rendering of a title with `#title()`.
+
+The intended model is:
+
+1. The document has one canonical semantic title, registered with `set document(title: ...)` and emitted using native `#title()` once.
+2. Cover, title page, approval page, and cataloging-data examples may need repeated visual copies. Those use a formatting helper that receives title/subtitle content but does not redefine the document's semantic title.
+3. Foreign-language title renderings remain separately formatted content and must not overwrite the canonical document title.
+4. The two public document-template APIs use consistent names for main title, subtitle, foreign-language titles, and title metadata.
+5. The starter examples call only documented public exports.
+
+The API should use `snake_case` consistently, for example `title_in_main_language` and `titles_in_foreign_languages`, matching the current article implementation rather than reviving the older `title`/`subtitle` argument combination.
+
+Typst's native title element is semantic document structure, not a generic reusable heading. It should not be emitted repeatedly on every front-matter page.
+
+---
+
+## 8. Bibliography scope and future redesign
+
+### 8.1 What is in scope
+
+- Author–date citations under NBR 10520:2023.
+- Prose and parenthetical citation forms.
+- An alphabetically ordered reference list formatted according to NBR 6023:2025.
+- Common reference types required by the current academic-work and article examples.
+- Reusable use of the bibliography feature in another user's document, including presentations.
+
+### 8.2 What is explicitly out of scope
+
+- Numeric citation style.
+- Numeric reference-list ordering.
+- Claims of complete support for every BibLaTeX entry type or every possible Hayagriva reference type before the type matrix has been tested.
+
+NBR 10520:2023 permits both author–date and numeric systems. `quati-abnt` deliberately implements only author–date. This is a project scope choice, not a claim that ABNT prohibits numeric citations.
+
+### 8.3 Redesign the conversion investigation tools with the bibliography work
+
+The existing scripts were used to understand how BibLaTeX data is parsed into Hayagriva and then expressed through CSL. They are research tools, not a production build pipeline.
+
+Keep them for now:
+
+- `scripts/gen_prose_csl.py`;
+- `scripts/haya_audit.sh`;
+- `scripts/haya_inspect.sh`;
+- `scripts/haya_render.sh`.
+
+When bibliography work begins, redesign them together with a fixture corpus. Do not treat the current path issues or text-replacement approach as an enduring API. The future pipeline should be tested with structured metadata examples and expected rendered references, not only XML parsing or visual spot checks.
+
+### 8.4 Required reference fixture matrix
+
+At minimum, test:
+
+- book;
+- chapter/part of a book;
+- journal article;
+- conference paper/proceedings;
+- thesis/dissertation/academic work;
+- legislation;
+- webpage or online resource;
+- technical report;
+- software or dataset where supported by the Hayagriva data model;
+- missing place, publisher, date, issue, page range, author, editor, DOI, and URL;
+- DOI and URL present together;
+- access date present/absent;
+- same-author same-year disambiguation;
+- multiple authors and organizational authors;
+- capitalization and language-sensitive title handling.
+
+For each fixture, record the input data, Hayagriva interpretation, CSL branch, and expected formatted output. Only advertise the reference types with verified coverage.
+
+---
+
+## 9. Typst modernization target
+
+The official Typst release list and documentation available on 27 December 2026 show **Typst 0.15.1** as the latest stable release. Version 0.15.0 was released on 15 June 2026 and 0.15.1 on 17 July 2026. Use 0.15.1 as the initial compatibility target for the 0.3.0 work; re-check the official release list before publishing if a later version appears.
+
+Official sources:
+
+- [Typst releases](https://github.com/typst/typst/releases)
+- [Typst changelog](https://typst.app/docs/changelog/)
+- [Typst 0.15.0 announcement](https://typst.app/blog/2026/typst-0.15)
+
+### 9.1 Features to evaluate
+
+| Typst capability | Relevance to `quati-abnt` | Action |
+|---|---|---|
+| Multiple bibliographies; bibliography `target`/`group` | Useful for documents and presentations with separate reference groups or multiple lists. | Evaluate during bibliography redesign. Do not force every document to use multiple lists. |
+| Variable fonts | Could provide high-quality open typeface choices with fewer font files. | Optional exploration. Do not change the package's font defaults solely because the feature exists. |
+| Multiple PDF standards | Potentially useful for PDF/A, PDF/UA, and other output requirements. | Evaluate as a build/export concern; do not claim accessibility or archival conformance without validation. |
+| `within` selector | Helps query or style elements in a scoped context. | Use where it simplifies existing introspection/show-rule logic. |
+| `divider` element | Gives thematic breaks semantic identity. | Consider for document separators and presentation elements; not a priority for ABNT formatting. |
+| `path` type | Improves passing project-relative paths to package functions. | Evaluate for custom cataloging-page images and other assets. |
+| `typst eval` | Supersedes older query-oriented CLI workflows. | Use in any future tooling that evaluates Typst expressions. |
+| Convergence diagnostics | Makes difficult layout iteration problems easier to understand. | Use these diagnostics when testing page flow, footnotes, figures, and tables. |
+| List alignment fixes | Relevant to contents, lists, and page-number alignment. | Recheck outlines, list of illustrations/tables, and multi-page lists after upgrade. |
+| Footnote changes | Footnote links and separators have changed in the 0.15 series. | Re-render long and multi-page footnote fixtures. |
+
+### 9.2 Native title semantics
+
+The native Typst `title` element (available since Typst 0.14) should be used as the semantic document title. Its official documentation describes it as the main title element of the document. Use it once and retain custom helper functions for repeated visual title copies.
+
+See [Typst title reference](https://typst.app/docs/reference/model/title/) and [document reference](https://typst.app/docs/reference/model/document/).
+
+### 9.3 Compatibility rule
+
+A newer Typst feature is not automatically a reason to rewrite existing code. Adopt a feature when it:
+
+- reduces hidden state or complexity;
+- improves semantic structure or accessible output;
+- addresses a real layout defect;
+- enables a useful standalone feature API;
+- improves build reproducibility or diagnostics.
+
+Do not adopt experimental output features merely to advertise support. The 0.3.0 baseline is Typst 0.15.1, with dependency compatibility verified before release.
+
+---
+
+## 10. Examples, tests, and acceptance criteria
+
+### 10.1 Keep populated examples
+
+The populated example content is intentional. It demonstrates the expected structure and formatting choices to users. Keep it and use it to test integration across the whole template.
+
+Examples are also part of the public usability surface: they should demonstrate how to create citations, references, footnotes, notes, figures, tables, quadros, appendices, annexes, and front-matter pages. A sample paragraph or sample illustration is not a defect merely because it is not the user's real content.
+
+The examples must, however, be kept internally consistent with the API and current ABNT rules. For example, references to academic-work “chapters” should be converted to section terminology.
+
+### 10.2 Test layers
+
+1. **Public import tests:** import every public namespace through the package root and exercise its documented exports.
+2. **Standalone feature tests:** compile bibliography and editorial notes without importing `article` or `academic_work`; also test footnotes and links independently.
+3. **Composition tests:** use bibliography and notes inside a slide-like or custom page layout. This is a feature-composition fixture, not a third supported document template.
+4. **Article integration test:** compile the populated article starter, including required metadata and abstracts.
+5. **Academic-work integration test:** compile the populated academic-work starter in single-sided and duplex modes.
+6. **Bibliography fixture tests:** verify each claimed reference type and edge case.
+7. **PDF geometry checks:** verify A4 dimensions, margins, page numbers, CIP page sequence, caption and source spacing, and footnote alignment.
+8. **Visual regression:** compare representative PDF pages after Typst or dependency upgrades.
+
+### 10.3 Minimum acceptance criteria for 0.3.0
+
+The 0.3.0 implementation should not be considered ready until:
+
+- both starter templates compile using Typst 0.15.1 and their pinned dependencies;
+- both starters use the aligned title API;
+- academic-work headings and example references use section terminology, not chapter terminology;
+- the cataloging-data page is placed correctly for electronic output and excluded from logical pagination;
+- bibliography entries are left-aligned, single-spaced, unindented, and separated by one blank single-spaced line;
+- each advertised CSL reference type has an expected-output fixture;
+- footnotes use single spacing and have no gap between notes;
+- illustration/table titles use single spacing, while source/legend formatting uses the correct smaller font and single spacing;
+- `tabela` and `quadro` are separate semantic/layout paths with correct list behavior;
+- the link default does not violate the black-text convention in ABNT templates;
+- bibliography and editorial notes work without either document-template profile;
+- the populated examples compile and serve as integration fixtures;
+- no obsolete development-container configuration remains in the repository.
+
+---
+
+## 11. Repository housekeeping for 0.3.0
+
+### Keep
+
+- the single `quati-abnt` package and its root namespace;
+- the `article` and `academic_work` starter directories;
+- the existing module namespaces, evolving their dependencies and APIs;
+- populated demonstration content;
+- the CSL/Hayagriva investigation scripts until bibliography redesign;
+- ordinary editor configuration that is not tied to the removed container workflow.
+
+### Remove
+
+- `.devcontainer/`;
+- `compose.yml`;
+- `README.dev.md`, which documents the no-longer-used development-container setup.
+
+Remove those paths from the package and `utpm` exclusion lists in `typst.toml` as part of the cleanup. Keep the scripts excluded from the published package unless the packaging policy changes.
+
+### Version references
+
+The package metadata and starter imports should consistently use `0.3.0`:
+
+- `typst.toml` package version;
+- `template/article/packages.typ`;
+- `template/academic_work/packages.typ`;
+- README initialization and import examples.
+
+Do not rewrite the investigation scripts just for the version bump.
+
+---
+
+## 12. Reference sources
+
+### User-provided institutional guide
+
+Universidade Federal de Juiz de Fora. Centro de Difusão do Conhecimento. *Manual de normalização para apresentação de trabalhos acadêmicos*. Juiz de Fora: UFJF, 2023. 66 p. Electronic document supplied with this repository review.
+
+### Standards and supporting sources
+
+- [ABNT NBR 14724:2024 — corrected version, 01 April 2025](https://vigilanciasanitaria.prefeitura.rio/wp-content/uploads/sites/84/2025/10/ABNT-NBR-14724-2025-informacao-e-documentacao-trabalho-academico.pdf). The 2024 edition replaces NBR 14724:2011; its corrected version incorporates Errata 1.
+- [ABNT NBR 6023:2025](https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/149/2025/05/Referencias-NBR-6023-2025.pdf). In particular, clause 6.3 defines left alignment, single spacing, and the blank line between references.
+- [ABNT NBR 10520:2023](https://fmabc.br/admin/storage/base64-files/1730481143_ABNT_NBR10520_Atualizada_2023.pdf). Supports author–date and numeric calling systems; this package implements only author–date.
+- [ABNT NBR 6028:2021](https://www.ufpb.br/secretariado/contents/documentos/2021_ABNT6028Resumo.pdf). Includes keyword presentation and recommended abstract word ranges.
+- [ABNT NBR 6022:2018](https://www2.ufrb.edu.br/bcet/images/NBR_6022-2018.pdf). Clause 5.1.4 requires article submission and approval dates.
+- [ABNT NBR 12225:2023](https://universidadeniltonlins.com.br/wp-content/uploads/2025/06/NBR12225_2023-Lombada.pdf), if spine output is added.
+- [ABNT NBR 6034:2026](https://www.dinmedia.de/en/standard/abnt-nbr-6034/407015414), if index output is added.
+- [Typst release history](https://github.com/typst/typst/releases) and [Typst changelog](https://typst.app/docs/changelog/).
+- [Typst title reference](https://typst.app/docs/reference/model/title/) and [document reference](https://typst.app/docs/reference/model/document/).
+- [Typst table reference](https://typst.app/docs/reference/model/table/) and [footnote reference](https://typst.app/docs/reference/model/footnote/).
+
+The ABNT standards are copyrighted documents. This design records the relevant requirements and clause references; it does not reproduce the full standards. Before publication, verify whether the package or institution has access to the official current editions and corrigenda.
+
+---
+
+## 13. Change log for this specification
+
+- Consolidates the 0.3.0 architectural direction and scope.
+- Records that the reusable modules must work independently of the two document templates.
+- Limits supported document templates to `article` and `academic_work`.
+- Confirms one package, one publication stream, and no package split.
+- Defines the UFJF manual as a compatible second-level convention source, not as an authority over later ABNT editions.
+- Corrects the distinction between `tabelas` and `quadros`.
+- Explicitly excludes numeric citation style.
+- Aligns title semantics around native Typst `#title()` without using it for repeated visual title copies.
+- Preserves filled examples and defers bibliography script redesign to the bibliography workstream.
+- Removes the unused development-container workflow.
