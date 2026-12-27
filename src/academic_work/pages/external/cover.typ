@@ -2,7 +2,7 @@
 // NBR 14724:2024 4.1.1
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../../common/components/title.typ": print_title
+#import "../../../common/components/title.typ": print_title_entry
 #import "../../components/heading.typ": not_start_on_new_page
 #import "../../components/institutional_information.typ": print_institutional_information
 #import "../../components/page.typ": not_count_page, not_number_page, should_consider_only_odd_pages
@@ -37,10 +37,7 @@
       ),
     )
   },
-  main_title: { "Título do trabalho" },
-  subtitle: {
-    // "Subtítulo do trabalho"
-  },
+  document_metadata,
   volume_number: {
     // "1"
   },
@@ -79,11 +76,7 @@
           #v(0.5fr)
 
           // Title
-          #print_title(
-            main_title: main_title,
-            subtitle: subtitle,
-            with_weight: true,
-          )
+          #print_title_entry(document_metadata.main_title)
 
           #v(1fr)
 

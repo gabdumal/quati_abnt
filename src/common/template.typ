@@ -7,6 +7,8 @@
   font_family_sans, font_family_serif,
 )
 #import "components/heading.typ": format_heading
+#import "components/document_metadata.typ": parse_language_tag
+#import "components/title.typ": get_title_content
 #import "components/quote.typ": format_quote
 #import "style.typ": (
   base_font_size, indentation_for_paragraphs, indentation_for_subparagraphs, leading_for_common_text, paper_size,
@@ -22,6 +24,9 @@
 
 #let template(
   doc,
+  //
+  // Shared document metadata. Profile templates validate profile-specific requirements.
+  document_metadata,
   //
   // Base font size.
   base_font_size: base_font_size,
@@ -45,18 +50,23 @@
   )
   base_font_size_state.update(base_font_size)
 
-  // ## Page. Página.
-  set page(
-    paper: paper_size,
-  )
-
-  // ## Text. Texto.
+  // ## Document metadata and language. Metadados e idioma do documento.
+  let language = parse_language_tag(document_metadata.main_title.language)
+  // Typst's native document title is the single semantic source of truth.
+  // Other pages may render visual copies with print_title_entry.
+  set document(title: get_title_content(document_metadata.main_title))
   set text(
-    lang: "pt",
-    region: "br",
+    lang: language.lang,
+    region: language.region,
+    script: language.script,
     font: font_family_for_common_text,
     size: base_font_size,
     hyphenate: true,
+  )
+
+  // ## Page. Página.
+  set page(
+    paper: paper_size,
   )
   show raw: set text(
     font: font_family_for_monospaced_text,
@@ -82,9 +92,19 @@
     justify: true,
   )
 
-  // ## Heading. Títulos.
+  // ## Headings. Seções e subseções.
+  // NBR 6024:2012: these semantics are shared by both document profiles.
   set heading(
     numbering: "1.1",
+  )
+  show heading: set heading(
+    supplement: "Subseção",
+  )
+  show heading.where(level: 1): set heading(
+    supplement: "Seção",
+  )
+  show heading.where(level: 2): set heading(
+    supplement: "Subseção",
   )
 
   // ## Lists. Listas.

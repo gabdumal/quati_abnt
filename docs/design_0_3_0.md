@@ -441,66 +441,63 @@ Profiles may still configure presentation where the requirements genuinely diffe
 
 Acceptance checks: compile both starters and verify the same level-1/level-2 supplements in visible headings and outlines; verify that academic-work page-start behavior varies with `output_mode` while article pagination is unchanged.
 
-### 7.4 Replace parallel title arguments with structured multilingual metadata
+### 7.4 Shared document metadata for multilingual titles and abstracts
 
-The current article API has separate `title_in_main_language` and `titles_in_foreign_languages` arguments, while academic-work pages receive title/subtitle separately at several call sites. This works for simple cases but spreads title data across multiple APIs and makes multiple translations and abstracts harder to keep consistent.
-
-Design one shared metadata structure with exactly one main-language title, zero or more translated titles, and an independently ordered list of abstracts. A proposed shape is:
+The article and academic-work profiles now consume one `document_metadata`
+dictionary instead of separate title, subtitle, foreign-title, and abstract
+arguments. The implemented shape is:
 
 ```typst
 #let document_metadata = (
   main_title: (
-    main: (
-      language: "pt-BR",
-      main_title: [Título principal],
-      subtitle: none,
+    language: "pt-BR",
+    text: [Título principal],
+    subtitle: none,
+  ),
+  translated_titles: (
+    (
+      language: "en-US",
+      text: [Main title in English],
+      subtitle: [Optional subtitle],
     ),
-    translations: (
-      (
-        language: "en",
-        main_title: [Main title in English],
-        subtitle: none,
-      ),
-      (
-        language: "es",
-        main_title: [Título principal en español],
-        subtitle: none,
-      ),
+    (
+      language: "es-ES",
+      text: [Título principal en español],
+      subtitle: none,
     ),
   ),
   abstracts: (
     (
       language: "pt-BR",
-      element_title: "Resumo",
-      body: [Texto do resumo em língua principal.],
-      keywords_title: "Palavras-chave",
+      element_title: [RESUMO],
+      body: [Texto do resumo em português.],
+      keywords_title: [Palavras-chave],
       keywords: ("primeira palavra-chave", "segunda palavra-chave"),
     ),
     (
-      language: "en",
-      element_title: "Abstract",
+      language: "en-US",
+      element_title: [ABSTRACT],
       body: [Abstract text in English.],
-      keywords_title: "Keywords",
+      keywords_title: [Keywords],
       keywords: ("first keyword", "second keyword"),
     ),
   ),
 )
 ```
 
-The final public schema should use the package's `snake_case` naming convention and Typst content values for titles and abstract bodies. Language tags should be explicit (prefer standard language tags such as `pt-BR` and `en`), and the rendered content must set the corresponding language metadata where needed for hyphenation and PDF text semantics.
+The contract and rendering rules are:
 
-The data model and rendering responsibilities are:
+- `main_title` is exactly one canonical title for the work. It contains `language`, `text`, and `subtitle` (use `none` when no subtitle exists). The common template sets Typst's native document title from this entry.
+- `translated_titles` is an ordered collection of zero or more language-specific title entries. Each entry has `language`, `text`, and `subtitle`. The order is the display order and is independent of abstract order.
+- `abstracts` is a separate ordered collection. Each entry has `language`, `element_title`, `body`, `keywords_title`, and a non-empty `keywords` collection. `element_title` is the visible name such as “Resumo” or “Abstract”; it is not the Typst `heading` element or the actual work title.
+- The `article` profile requires an abstract in the main-title language; NBR 6022:2018 makes a translated title and abstract in another language optional. The `academic_work` profile follows the UFJF manual and requires an abstract in the main-title language and at least one abstract in a different language.
+- Language tags use the deliberately supported subset `language[-Script][-REGION]`: a two- or three-letter language subtag, optionally followed by a four-letter script and a two-letter ISO 3166-1 region code. Examples: `pt-BR`, `en`, `zh-Hant-TW`. Matching is case-insensitive. This deliberately excludes numeric region subtags, BCP 47 extensions, variants, and private-use subtags because Typst 0.15.1 text metadata exposes only two-letter region codes.
+- Every title and abstract entry is rendered with its own Typst language metadata. The document's base language is taken from `main_title.language`.
+- The native Typst `#title()` element appears once in the semantic title location of each profile. Covers, approval pages, cataloging data, and translated title copies use visual helpers and must not create additional native title elements.
+- Article openings display translated titles in their declared order. Academic-work title pages display optional translated titles below the one native main title; the cover, approval page, and cataloging page continue to display visual copies of the main title only.
+- Validation rejects a missing or empty main title, malformed language tags, repeated languages in title or abstract collections, empty abstract bodies/labels/keywords, and missing profile-required abstract languages. It does not impose abstract word-count limits; recommendations are guidance rather than hard compilation errors.
 
-- `main_title.main` is the sole canonical title used to set the Typst document's semantic `title` metadata.
-- `main_title.translations` is an ordered collection of visual title translations. A translated title must never overwrite the document's canonical title.
-- `abstracts` is its own ordered collection. Each abstract explicitly carries its language, `element_title`, body, keyword label, and keywords. Do not infer an abstract from a translated title or require positional correspondence between the two collections.
-- Profile rules determine which title translations and abstracts are required and where they appear. The academic-work and article templates may render the same metadata differently where their structures differ, but they consume the same shape.
-- The shared rendering layer provides title/abstract formatting primitives; profiles decide placement and surrounding page structure.
-- Validate that there is exactly one main title, that language tags and collection entries are well-formed, and that profile-specific mandatory abstract languages are present. Word-count recommendations remain warnings, not hard failures.
-- Preserve `print_title` (or its successor) as a visual formatting helper for repeated copies on covers, title pages, approval pages, and cataloging data. It must not set document metadata or emit a second semantic document title.
-- Use Typst's native `#title()` once at the appropriate semantic title location in each profile. The native title element is not a general-purpose mechanism for repeating a title on multiple front-matter pages.
-
-This gives the article and academic-work APIs one source of truth for multilingual metadata while retaining their distinct page designs. It also makes the metadata useful to other document compositions without forcing those documents to use either profile.
+This structure is the public contract for both profiles. It keeps the data in one place while leaving each profile responsible for its own page placement and presentation.
 
 ### 7.5 Relationship to the milestone roadmap
 
@@ -769,7 +766,7 @@ This section is the execution roadmap for the 0.3.0 redesign. It turns the desig
 |---|---|---|---|
 | M0 | Close and verify the Phase 0 baseline | Existing Phase 0 changes | **Complete — user confirmed all Phase 0 requirements are done** |
 | M1 | Establish a reproducible build and test foundation | M0 | **Complete — local compilation and PDF review verified by the user** |
-| M2 | Consolidate core heading semantics and multilingual metadata APIs | M1 | Planned |
+| M2 | Consolidate core heading semantics and multilingual metadata APIs | M1 | Implementation complete; local verification pending |
 | M3 | Implement explicit digital/print output mode and pagination model | M1; coordinate with M2 where page headings are rendered | Planned |
 | M4 | Make reusable feature modules independent of document profiles | M1 and the public API conventions from M2 | Planned |
 | M5 | Complete ABNT presentation behavior for shared components and both profiles | M1, M2; use M3 pagination contracts and M4 feature boundaries | Planned |
@@ -838,7 +835,7 @@ Use these status labels consistently: **Planned**, **In progress**, **Blocked**,
 - `tooling/toolchain.json` records the Typst `0.15.1` baseline, the exact package versions referenced by the source and fixtures, the Python minimum, and the font families required by the populated examples.
 - Exact package imports remain the dependency pin mechanism. Typst requires full package versions and caches versioned packages; the JSON file is an audit manifest checked against imports, not a second dependency resolver or a lockfile consumed by Typst.
 - `scripts/check_dependencies.py` checks that the package's own manifest version and every package import in `src/`, `template/`, `tests/`, `docs/`, and `README.md` agree with `toolchain.json`.
-- `scripts/test.py` checks the compiler and required fonts, stages the current source as a local package through Typst's `--package-path`, and compiles the fixtures into `build/phase-1/`.
+- `scripts/test.py` checks the compiler and required fonts, stages the current source as a local package through Typst's `--package-path`, and compiles the fixtures into `build/phase-2/` (including M2 metadata fixtures and validation failures).
 - `tests/fixtures/public_api.typ` exercises the root namespace and representative public exports.
 - `tests/fixtures/reusable_features.typ` composes bibliography, editorial notes, footnotes, and links in a slide-like layout without importing `article` or `academic_work`.
 - The populated article and academic-work starters remain end-to-end fixtures.
@@ -859,7 +856,7 @@ Use these status labels consistently: **Planned**, **In progress**, **Blocked**,
 - `python3 scripts/test.py` accepts only Typst `0.15.1`, checks required fonts, and stages the current source as the package under test rather than depending on a potentially stale published/cache copy.
 - Both populated starters and the public API fixture compile.
 - The custom/slide-like feature fixture compiles without either document profile.
-- `build/phase-1/verification.json` records the exact compiler, Python, package pins, required fonts, output file names, and sizes.
+- `build/phase-2/verification.json` records the exact compiler, Python, package pins, required fonts, successful output files, and expected metadata-validation failures.
 - The documented workflow has no dependency on GitHub CI, containers, or a developer-specific container image.
 - Generated PDFs have been manually reviewed before being designated visual baselines. A passing compile alone is not visual or ABNT conformance evidence.
 
@@ -882,25 +879,29 @@ The PDF metadata reports Typst `0.15.1`, A4 pages for the academic-work and arti
 
 ### 13.5 M2 — Consolidate core headings and multilingual document metadata
 
+**Status:** Implementation complete; local compiler verification pending.
+
 **Objective:** Put shared document semantics in core and replace parallel title/abstract parameters with one coherent metadata contract.
 
 **Scope and deliverables:**
 
 - Move the shared `Seção` / `Subseção` supplements and common progressive-numbering semantics into the core/common heading layer. Remove duplicate semantic declarations from `article` and `academic_work`.
 - Keep profile-specific presentation out of the shared semantic layer. In particular, academic-work page-start rules remain in `academic_work`; article headings must not inherit those page breaks.
-- Define and implement one metadata structure containing exactly one main-language title, an ordered collection of translated titles, and an independently ordered collection of abstracts.
-- Keep `main_title` for the actual document title and its translations; use `element_title` for the visible name of an abstract, bibliography, glossary, appendix, annex, list, or other structural element. Keep Typst-native `title` and `heading` arguments unchanged.
-- Each title/abstract entry must carry an explicit language tag. Each abstract must carry its own element title, body, keyword label, and keywords; the title-translation list and abstract list must not depend on matching positions.
-- Set the native Typst document title from the one canonical main-language title. Use visual helpers for repeated cover/title-page/approval/cataloging copies; do not emit multiple semantic document-title elements.
-- Define validation for exactly one main title, well-formed language tags, unique or explicitly handled duplicate languages, non-empty required bodies, and profile-specific mandatory abstract languages.
-- Migrate both populated starters, API examples, README guidance, and component documentation in the same milestone.
+- Define and implement one `document_metadata` dictionary containing `main_title`, ordered `translated_titles`, and independently ordered `abstracts`.
+- Keep `main_title` for the one canonical work title and `translated_titles` for its language-specific translations; use `element_title` for the visible name of an abstract, bibliography, glossary, appendix, annex, list, or other structural element. Keep Typst-native `title` and `heading` arguments unchanged.
+- Each title and abstract entry carries an explicit language tag. Each abstract carries its own `element_title`, `body`, `keywords_title`, and `keywords`; the title-translation list and abstract list do not depend on matching positions.
+- The supported language-tag subset is `language[-Script][-REGION]`, with two-letter ISO 3166-1 region codes only; numeric regions, extensions, variants, and private-use subtags are outside the current API.
+- The native Typst document title is set from the canonical `main_title`. The native `#title()` is used once per profile; visual helpers render repeated main-title and translated-title copies.
+- The article profile renders translated titles at the article opening. The academic-work profile renders optional translated titles on its title page; cover, approval, and cataloging pages render the canonical main title only.
+- Validation rejects missing/empty titles, invalid language tags, duplicate languages within title/abstract collections, empty abstract content/labels/keywords, and profile-required abstract language omissions.
+- Both populated starters, public API examples, README instructions, component documentation, and local compile fixtures use the shared contract.
 
 **Acceptance gate:**
 
 - Both starters compile with the new shared metadata contract.
 - Headings and generated outlines use the same level-1/level-2 terminology in both profiles.
 - Article pagination remains unchanged by shared heading semantics; academic-work page-start behavior remains profile-owned.
-- Tests cover one main title, zero/multiple translated titles, one/multiple abstracts, different title/abstract language orderings, and missing/invalid language metadata.
+- Tests cover zero, one, and multiple translated titles; one and multiple abstracts; different title/abstract language orderings; missing and empty main titles; invalid tags including unsupported numeric regions; duplicate main/translated/abstract languages; empty abstract labels, bodies, and keywords; and profile-specific mandatory abstract languages.
 - Repeated visual title copies are rendered without duplicating the semantic document title.
 - All structural element APIs use `element_title`; only actual work-title data uses `main_title`.
 

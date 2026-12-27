@@ -2,6 +2,7 @@
 // NBR 14724:2024
 
 #import "components.typ": *
+#import "data/data.typ": document_metadata
 #import "data/glossary.typ": abbreviations_entries, glossary_entries, symbols_entries
 #import "packages.typ": *
 
@@ -32,6 +33,7 @@
 )
 #show: it => quati-abnt.academic_work.template(
   it,
+  document_metadata: document_metadata,
 
   // Define the font size for common text.
   // Defina o tamanho de fonte para o texto comum.

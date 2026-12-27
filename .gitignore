@@ -1,5 +1,5 @@
 /.direnv/
-/build/
+/.build/
 /target/
 
 **/*.pdf

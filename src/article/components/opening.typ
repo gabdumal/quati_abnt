@@ -1,10 +1,10 @@
 // # Opening. Abertura.
-// NBR 6022:2018 5.1
+// NBR 6022:2018 5.1.
 
 #import "../../common/components/font_family.typ": (
-  font_family_for_common_text_state, font_family_for_highlighted_text_state,
+  font_family_for_highlighted_text_state,
 )
-#import "../../common/components/title.typ": print_title
+#import "../../common/components/title.typ": print_title_entry
 #import "../../common/style.typ": (
   font_size_for_common_text, font_size_for_larger_text, leading_for_common_text, leading_for_larger_text,
   spacing_for_common_text, spacing_for_larger_text,
@@ -12,7 +12,7 @@
 #import "../../common/template.typ": should_use_larger_text_instead_of_uppercase_to_highlight_state
 #import "people.typ": print_people
 
-#let include_opening = (
+#let include_opening(
   authors: {
     (
       (
@@ -23,14 +23,8 @@
       ),
     )
   },
-  title_in_main_language: (
-    main_title: { "Título do trabalho" },
-    subtitle: {
-      // "Subtítulo do trabalho"
-    },
-  ),
-  titles_in_foreign_languages: (),
-) => context {
+  document_metadata,
+) = context {
   set text(
     font: font_family_for_highlighted_text_state.get(),
   )
@@ -51,31 +45,17 @@
       spacing = spacing_for_larger_text
     }
 
-    #set text(
-      size: size,
-    )
-    #set par(
-      leading: leading,
-      spacing: spacing,
-    )
+    #set text(size: size)
+    #set par(leading: leading, spacing: spacing)
 
-    // ## Title. Título.
-    #set document(title: {
-      set text(size: size)
-      print_title(
-        main_title: title_in_main_language.main_title,
-        subtitle: title_in_main_language.subtitle,
-      )
-    })
-    #title()
+    // The semantic title is configured once by the shared template. This is
+    // its only visible native title element in an article.
+    #text(weight: "bold")[#title()]
     #parbreak()
 
-    // ## Title in foreign language. Título em língua estrangeira.
-    #for title_in_foreign_language in titles_in_foreign_languages [
-      #print_title(
-        main_title: title_in_foreign_language.main_title,
-        subtitle: title_in_foreign_language.subtitle,
-      )
+    // Translated titles are visual title copies, not additional document titles.
+    #for translated_title in document_metadata.translated_titles [
+      #print_title_entry(translated_title)
       #parbreak()
     ]
 

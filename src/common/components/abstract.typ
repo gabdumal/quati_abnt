@@ -1,42 +1,30 @@
 // # Abstract. Resumo.
-// NBR 14724:2024 4.2.1.7, NBR 14724:2024 4.2.1.8
+// NBR 14724:2024 4.2.1.7, NBR 14724:2024 4.2.1.8.
 
 #import "../style.typ": leading_for_common_text
+#import "document_metadata.typ": with_language
 
-#let include_abstract = (
-  keywords_title: { "Palavras-chave" },
-  keywords: {
-    (
-      "primeira palavra-chave",
-      "segunda palavra-chave",
-      "terceira palavra-chave",
-    )
-  },
-  element_title: { "Resumo" },
-  body: { "Conteúdo do resumo." },
-) => {
+// Render one language-specific abstract entry from document_metadata.abstracts.
+#let include_abstract(abstract) = with_language(
+  abstract.language,
   [
     #heading(
       numbering: none,
       outlined: false,
     )[
-      #element_title
+      #abstract.element_title
     ]
 
     #align(left)[
-      #body
+      #abstract.body
       #v(leading_for_common_text)
 
-      // NBR 6028:2021
-      // Keywords are preceded by a title and colon.
-      // Keywords are separated by semicolons and end with a period.
-      // Keywords are not capitalized.
-      #par(
-        first-line-indent: 0cm,
-      )[
-        #text(weight: "bold")[#keywords_title:]
-        #keywords.join("; ").
+      // NBR 6028:2021: keywords are introduced by a label, separated by
+      // semicolons, and terminated with a period.
+      #par(first-line-indent: 0cm)[
+        #text(weight: "bold")[#abstract.keywords_title:]
+        #abstract.keywords.join(";").
       ]
     ]
-  ]
-}
+  ],
+)

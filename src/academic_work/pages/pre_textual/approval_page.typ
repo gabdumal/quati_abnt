@@ -3,7 +3,7 @@
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../../common/components/gender.typ": get_gender_ending
-#import "../../../common/components/title.typ": print_title
+#import "../../../common/components/title.typ": print_title_entry
 #import "../../../common/style.typ": (
   font_size_for_larger_text, font_size_for_smaller_text, leading_for_larger_text, simple_leading_for_smaller_text,
   simple_spacing_for_smaller_text, spacing_for_larger_text,
@@ -27,10 +27,7 @@
       ),
     )
   },
-  main_title: { "Título do trabalho" },
-  subtitle: {
-    // "Subtítulo do trabalho"
-  },
+  document_metadata,
   volume_number: {
     // "1"
   },
@@ -131,11 +128,7 @@
         #v(0.25fr)
 
         // Title
-        #print_title(
-          main_title: main_title,
-          subtitle: subtitle,
-          with_weight: true,
-        )
+        #print_title_entry(document_metadata.main_title)
 
         #if volume_number != none [
           Volume #volume_number

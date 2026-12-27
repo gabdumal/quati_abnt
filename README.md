@@ -80,6 +80,8 @@ To render the paper, select the `/main.typ` file.
 This file initializes the template, offering options to configure it.
 
 ```typst
+#import "data/data.typ": document_metadata
+
 #show: it => quati-abnt.link.template(
   it,
   // Define the color of links and cross-references.
@@ -98,6 +100,7 @@ This file initializes the template, offering options to configure it.
 )
 #show: it => quati-abnt.article.template(
   it,
+  document_metadata: document_metadata,
 
   // Define the font family to be used on each context.
   // Defina a família tipográfica a ser utilizada em cada contexto.
@@ -148,47 +151,83 @@ We have already set some examples of editor notes for you to edit.
 
 ### Data
 
-Set the following data on the `/data/data.typ` file:
+Define authors and `document_metadata` in `/data/data.typ`. The same metadata
+structure is used by both document profiles:
 
-- title;
-- subtitle (optional);
-- author(s).
+```typst
+#let document_metadata = (
+  // The one canonical title of the work.
+  main_title: (
+    language: "pt-BR",
+    text: [Guia de redação],
+    subtitle: [artigo científico], // Optional; use none when absent.
+  ),
 
-Then, you can include your references on the `data/bibliography.bib` file.
+  // Zero or more translated titles, in the order in which they should appear.
+  translated_titles: (
+    (
+      language: "en-US",
+      text: [Writing guide],
+      subtitle: [scientific paper],
+    ),
+    (
+      language: "es-ES",
+      text: [Guía de redacción],
+      subtitle: [artículo científico],
+    ),
+  ),
 
-If you want, you can set abbreviations, glossary entries, and symbols on the `/data/glossary.typ` file.
+  // Abstracts have their own order; it does not need to match translated_titles.
+  abstracts: (
+    (
+      language: "pt-BR",
+      element_title: [RESUMO],
+      body: [Texto do resumo em português.],
+      keywords_title: [Palavras-chave],
+      keywords: ("primeira palavra-chave", "segunda palavra-chave"),
+    ),
+    (
+      language: "en-US",
+      element_title: [ABSTRACT],
+      body: [Abstract text in English.],
+      keywords_title: [Keywords],
+      keywords: ("first keyword", "second keyword"),
+    ),
+  ),
+)
+```
 
-Also, you can set commonly used terms that should not be included in the glossary on the `/data/terms.typ` file.
+`main_title` is the canonical work title and sets Typst's document metadata.
+Each entry in `translated_titles` is rendered as a visual translation; it does
+not replace the canonical title. Each abstract independently declares its
+language, `element_title`, body, keyword label, and keywords. Use `()` for no
+translated titles. The arrays preserve the order in which entries are rendered.
+
+Language tags use the supported form `language[-Script][-REGION]`: a two- or
+three-letter language code, optionally followed by a four-letter script and/or
+a two-letter ISO 3166-1 region code. Examples include `pt-BR`, `en`, and
+`zh-Hant-TW`. Language tags are case-insensitive. Numeric regions, extensions,
+variants, and private-use subtags are not currently supported. The package applies each language to its
+title or abstract so that Typst can use the appropriate language metadata and
+hyphenation behavior.
+
+For the article profile, NBR 6022:2018 requires the abstract in the document
+language; a translated title and an abstract in another language are optional.
+For the academic-work profile, the UFJF manual requires an abstract in the
+main-title language and at least one abstract in another language. There may
+be multiple translated titles and multiple abstracts, and their ordering is
+independent.
+
+Then, include references in `/data/bibliography.bib`. Abbreviations, glossary
+entries, and symbols can be defined in `/data/glossary.typ`; commonly used
+terms that should not enter the glossary can be defined in `/data/terms.typ`.
 
 ### Pre-textual elements
 
-On the `/content/pre_textual.typ` file, you can set the title in a foreign language, which is optional.
-
-Then, write the abstract and the keywords in the main language.
-
-```typst
-// ## Abstract. Resumo.
-#let abstract_in_main_language = {
-  (
-    keywords_title: "Palavras-chave",
-    keywords: (
-      "modelo",
-      "artigo",
-      "ABNT",
-      "Typst",
-    ),
-    element_title: "Resumo",
-    body: [
-      Este exemplo apresenta o uso do `quati-abnt`, modelo de artigo para o Typst segundo as @nbr:pl da @abnt.
-    ],
-  )
-}
-```
-
-You can optionally set the abstract and keywords in foreign languages on the same file. The
-`element_title` field controls the visible heading of each abstract (for example,
-`"Resumo"` or `"Abstract"`); `main_title` is reserved for the actual title of the
-work and its translations.
+The article's `/content/pre_textual.typ` composes the opening, translated
+titles, and abstracts from `document_metadata`. Edit `/data/data.typ` to add,
+remove, translate, or reorder titles and abstracts; do not create separate
+`abstract_in_main_language` or `abstract_in_foreign_language` variables.
 
 ### Content
 
@@ -216,28 +255,21 @@ This section only covers the differences between the two templates.
 
 ### Data
 
-Set the following data on the `/data/data.typ` file:
+Define the same `document_metadata` structure described for the article
+profile in `/data/data.typ`. The academic-work profile additionally requires:
 
-- title;
-- subtitle (optional);
-- author(s);
-- advisor(s);
-- members of the examination committee;
-- organization (university);
-- institution (faculty) (optional);
-- department (optional);
-- program (or course) (semi-optional);
-- type of work (dissertation, thesis, or monograph);
-- degree (semi-optional);
-- degree topic;
-- concentration area (optional);
-- address;
-- year;
-- volume number (optional);
-- approval date (optional).
+authors; advisor(s); members of the examination committee; organization
+(university); optional institution (faculty) and department; program or course;
+type of work; degree; degree topic; optional concentration area; address; year;
+and optional volume number and approval date.
 
-If you prefer to write a custom nature paragraph, you can fill the `custom_nature` field with your own content.
-In that case, the `program` and `degree` fields will be ignored.
+For academic works, provide one abstract in the main-title language and at
+least one abstract in a different language. Translated titles are optional;
+when supplied, they are displayed on the title page. The cover and other
+repeated title locations use visual copies of the canonical main title.
+
+If you prefer to write a custom nature paragraph, fill the `custom_nature`
+field. In that case, the `program` and `degree` fields are ignored.
 
 ### Pre-textual elements
 
@@ -246,7 +278,7 @@ On the `/content/pre_textual.typ` file, you can write the contents of the errata
 All of these elements are optional.
 If you do not want to include one of them, just remove the respective inclusion command.
 
-On the `/content/abstract.typ` file, you can write the abstract and keywords in the main language and in foreign languages.
+The `/content/abstract.typ` file renders the ordered abstract entries from `document_metadata`. Edit `/data/data.typ` to add or reorder them; all language-specific content, labels, and keywords belong to each entry in that shared metadata structure.
 
 ### Content
 

@@ -2,6 +2,7 @@
 // NBR 6022:2018
 
 #import "components.typ": *
+#import "data/data.typ": document_metadata
 #import "data/glossary.typ": glossaries_entries
 #import "packages.typ": *
 
@@ -30,6 +31,7 @@
 )
 #show: it => quati-abnt.article.template(
   it,
+  document_metadata: document_metadata,
 
   // Define the font size for common text.
   // Defina o tamanho de fonte para o texto comum.

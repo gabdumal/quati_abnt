@@ -1,11 +1,15 @@
 #import "../common/components/font_family.typ": font_family_math, font_family_mono, font_family_sans, font_family_serif
 #import "../common/style.typ": base_font_size, margin_bottom, margin_end, margin_start, margin_top, paper_size
 #import "../common/template.typ": template as common_template
+#import "../common/components/document_metadata.typ": validate_document_metadata
 #import "components/heading.typ": format_heading
 #import "components/page.typ": format_header, should_consider_only_odd_pages as should_consider_only_odd_pages_state
 
 #let template(
   doc,
+  //
+  // Required shared metadata for titles and abstracts.
+  document_metadata: none,
   //
   // Font size.
   base_font_size: base_font_size,
@@ -25,6 +29,8 @@
   // Whether to number pages and print its number on the header.
   should_number_pages: false,
 ) = {
+  validate_document_metadata(document_metadata, profile: "academic_work")
+
   should_consider_only_odd_pages_state.update(should_consider_only_odd_pages)
 
   // ## Page. Página.
@@ -53,14 +59,6 @@
     ),
   )
 
-  // ## Headings. Títulos.
-  // NBR 14724:2024.
-  show heading: set heading(
-    supplement: "Subseção",
-  )
-  show heading.where(level: 1): set heading(supplement: "Seção")
-  show heading.where(level: 2): set heading(supplement: "Subseção")
-
   // ### Format. Formatação.
   show heading: it => {
     format_heading(
@@ -71,6 +69,7 @@
 
   common_template(
     doc,
+    document_metadata: document_metadata,
     base_font_size: base_font_size,
     font_family_for_common_text: font_family_for_common_text,
     font_family_for_highlighted_text: font_family_for_highlighted_text,

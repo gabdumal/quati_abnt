@@ -3,7 +3,8 @@
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../../common/components/text.typ": capitalize_first_letter
-#import "../../../common/components/title.typ": print_title
+#import "../../../common/components/document_metadata.typ": get_abstract_for_language
+#import "../../../common/components/title.typ": print_title_entry
 #import "../../../common/style.typ": font_size_for_smaller_text, simple_leading_for_smaller_text
 #import "../../components/advisors.typ": get_advisor_role
 #import "../../components/heading.typ": not_start_on_new_page
@@ -23,10 +24,23 @@
       ),
     )
   },
-  main_title: { "Título do trabalho" },
-  subtitle: {
-    // "Subtítulo do trabalho"
-  },
+  document_metadata: (
+    main_title: (
+      language: "pt-BR",
+      text: [Título do trabalho],
+      subtitle: none,
+    ),
+    translated_titles: (),
+    abstracts: (
+      (
+        language: "pt-BR",
+        element_title: [Resumo],
+        body: [Conteúdo do resumo.],
+        keywords_title: [Palavras-chave],
+        keywords: ("primeira palavra-chave",),
+      ),
+    ),
+  ),
   volume_number: {
     // "1"
   },
@@ -75,19 +89,11 @@
     //   gender: "m",
     // )
   },
-  keywords_in_main_language: {
-    (
-      "primeira palavra-chave",
-      "segunda palavra-chave",
-      "terceira palavra-chave",
-    )
-  },
 )
 
 #let page_definitions(
   authors: parameters.authors,
-  main_title: parameters.main_title,
-  subtitle: parameters.subtitle,
+  document_metadata: parameters.document_metadata,
   volume_number: parameters.volume_number,
   address: parameters.address,
   year: parameters.year,
@@ -97,7 +103,6 @@
   organization: parameters.organization,
   institution: parameters.institution,
   program: parameters.program,
-  keywords_in_main_language: parameters.keywords_in_main_language,
 ) = page()[
   #set align(center + bottom)
   #set text(
@@ -120,7 +125,7 @@
     #print_person(person: authors.at(0), last_name_first: true).
     #parbreak()
 
-    #print_title(main_title: main_title, subtitle: subtitle, with_weight: false)
+    #print_title_entry(document_metadata.main_title, with_weight: false)
     #sym.slash
     #print_people(people: authors).
     #sym.dash.en
@@ -154,8 +159,12 @@
     #year.
     #parbreak()#linebreak()
 
+    #let main_language_abstract = get_abstract_for_language(
+      document_metadata,
+      document_metadata.main_title.language,
+    )
     #let keywords_counter = 1
-    #for keyword in keywords_in_main_language {
+    #for keyword in main_language_abstract.keywords {
       numbering("1. ", keywords_counter)
       [#capitalize_first_letter(keyword). ]
       keywords_counter += 1
@@ -182,8 +191,7 @@
 
 #let include_cataloging_in_publication(
   authors: parameters.authors,
-  main_title: parameters.main_title,
-  subtitle: parameters.subtitle,
+  document_metadata: parameters.document_metadata,
   volume_number: parameters.volume_number,
   address: parameters.address,
   year: parameters.year,
@@ -193,7 +201,6 @@
   organization: parameters.organization,
   institution: parameters.institution,
   program: parameters.program,
-  keywords_in_main_language: parameters.keywords_in_main_language,
 ) = context {
   not_number_page(
     not_start_on_new_page()[
@@ -201,8 +208,7 @@
       #not_count_page(
         page_definitions(
           authors: authors,
-          main_title: main_title,
-          subtitle: subtitle,
+          document_metadata: document_metadata,
           volume_number: volume_number,
           address: address,
           year: year,
@@ -212,7 +218,6 @@
           organization: organization,
           institution: institution,
           program: program,
-          keywords_in_main_language: keywords_in_main_language,
         ),
       )
     ],

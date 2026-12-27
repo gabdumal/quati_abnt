@@ -2,9 +2,13 @@
 #import "../common/components/heading.typ": format_heading
 #import "../common/style.typ": base_font_size, margin_bottom, margin_end, margin_start, margin_top
 #import "../common/template.typ": template as common_template
+#import "../common/components/document_metadata.typ": validate_document_metadata
 
 #let template(
   doc,
+  //
+  // Required shared metadata for titles and abstracts.
+  document_metadata: none,
   //
   // Font size.
   base_font_size: base_font_size,
@@ -21,6 +25,8 @@
   // Whether to number pages and print its number on the header.
   should_number_pages: true,
 ) = {
+  validate_document_metadata(document_metadata, profile: "article")
+
   // ## Page. Página.
   set page(
     margin: (
@@ -33,17 +39,6 @@
     number-align: top + end,
   )
 
-  // ## Headings. Títulos.
-  // NBR 6024:2012.
-  show heading: set heading(
-    supplement: "Subseção",
-  )
-  show heading.where(
-    level: 1,
-  ): set heading(
-    supplement: "Seção",
-  )
-
   // ### Format. Formatação.
   show heading: it => {
     format_heading(
@@ -54,6 +49,7 @@
 
   common_template(
     doc,
+    document_metadata: document_metadata,
     base_font_size: base_font_size,
     font_family_for_common_text: font_family_for_common_text,
     font_family_for_highlighted_text: font_family_for_highlighted_text,

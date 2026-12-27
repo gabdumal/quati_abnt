@@ -1,7 +1,7 @@
 // # External elements. Elementos externos.
 // NBR 14724:2024 4.1
 
-#import "../data/data.typ": address, authors, institution, organization, program, subtitle, title, volume_number, year
+#import "../data/data.typ": address, authors, document_metadata, institution, organization, program, volume_number, year
 #import "../packages.typ": quati-abnt.academic_work.pages.include_cover
 
 
@@ -14,8 +14,7 @@
   institution: institution,
   organization: organization,
   program: program,
-  subtitle: subtitle,
-  main_title: title,
+  document_metadata: document_metadata,
   volume_number: volume_number,
   year: year,
 )

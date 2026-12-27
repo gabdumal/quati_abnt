@@ -2,7 +2,7 @@
 // NBR 14724:2024 4.2.1.1.1
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../../common/components/title.typ": print_title
+#import "../../../common/components/title.typ": print_title_entry
 #import "../../../common/style.typ": (
   font_size_for_smaller_text, simple_leading_for_smaller_text, simple_spacing_for_smaller_text,
 )
@@ -23,10 +23,7 @@
       ),
     )
   },
-  main_title: { "Título do trabalho" },
-  subtitle: {
-    // "Subtítulo do trabalho"
-  },
+  document_metadata,
   volume_number: {
     // "1"
   },
@@ -95,13 +92,14 @@
 
         #v(1fr)
 
-        // Register the one semantic document title and render it with Typst's native title element.
-        #set document(title: print_title(
-          main_title: main_title,
-          subtitle: subtitle,
-          with_weight: true,
-        ))
-        #title()
+        // Render the one semantic document title configured by the shared template.
+        #text(weight: "bold")[#title()]
+        // Translated titles are optional visual copies; they do not replace or
+        // duplicate the native semantic document title.
+        #for translated_title in document_metadata.translated_titles [
+          #parbreak()
+          #print_title_entry(translated_title)
+        ]
 
         #if volume_number != none [
           Volume #volume_number

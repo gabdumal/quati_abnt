@@ -3,7 +3,7 @@
 
 #import "../data/data.typ": (
   address, advisors, approval_date, area_of_concentration, authors, custom_nature, degree, degree_topic,
-  examination_committee, institution, organization, program, subtitle, title, type_of_work, volume_number, year,
+  document_metadata, examination_committee, institution, organization, program, type_of_work, volume_number, year,
 )
 #import "../data/glossary.typ": abbreviations_entries, symbols_entries
 #import "../packages.typ": (
@@ -17,9 +17,6 @@
   quati-abnt.academic_work.pages.include_list_of_tables_page, quati-abnt.academic_work.pages.include_outline_page,
   quati-abnt.academic_work.pages.include_title_page,
 )
-#import "abstract.typ": abstract_in_main_language
-
-#let keywords_in_main_language = abstract_in_main_language.keywords
 
 
 // ====================
@@ -31,13 +28,12 @@
   advisors: advisors,
   area_of_concentration: area_of_concentration,
   authors: authors,
+  document_metadata: document_metadata,
   custom_nature: custom_nature,
   degree_topic: degree_topic,
   degree: degree,
   organization: organization,
   program: program,
-  subtitle: subtitle,
-  main_title: title,
   type_of_work: type_of_work,
   volume_number: volume_number,
   year: year,
@@ -59,12 +55,10 @@
   advisors: advisors,
   authors: authors,
   degree: degree,
+  document_metadata: document_metadata,
   institution: institution,
-  keywords_in_main_language: keywords_in_main_language,
   organization: organization,
   program: program,
-  subtitle: subtitle,
-  main_title: title,
   type_of_work: type_of_work,
   volume_number: volume_number,
   year: year,
@@ -107,10 +101,9 @@
   degree_topic: degree_topic,
   degree: degree,
   examination_committee: examination_committee,
+  document_metadata: document_metadata,
   organization: organization,
   program: program,
-  subtitle: subtitle,
-  main_title: title,
   type_of_work: type_of_work,
   volume_number: volume_number,
   year: year,
