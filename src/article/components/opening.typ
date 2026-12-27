@@ -23,13 +23,13 @@
       ),
     )
   },
-  title: { "Título do trabalho" },
-  title_in_foreign_language: {
-    none
-  },
-  subtitle: {
-    // "Subtítulo do trabalho"
-  },
+  title_in_main_language: (
+    main_title: { "Título do trabalho" },
+    subtitle: {
+      // "Subtítulo do trabalho"
+    },
+  ),
+  titles_in_foreign_languages: (),
 ) => context {
   set text(
     font: font_family_for_highlighted_text_state.get(),
@@ -48,7 +48,7 @@
     #if should_use_larger_text_instead_of_uppercase_to_highlight {
       size = font_size_for_larger_text
       leading = leading_for_larger_text
-      spacing = spacing_for_common_text
+      spacing = spacing_for_larger_text
     }
 
     #set text(
@@ -60,15 +60,22 @@
     )
 
     // ## Title. Título.
-    #print_title(
-      title: title,
-      subtitle: subtitle,
-    )
+    #set document(title: {
+      set text(size: size)
+      print_title(
+        main_title: title_in_main_language.main_title,
+        subtitle: title_in_main_language.subtitle,
+      )
+    })
+    #title()
     #parbreak()
 
     // ## Title in foreign language. Título em língua estrangeira.
-    #if title_in_foreign_language != none [
-      #title_in_foreign_language
+    #for title_in_foreign_language in titles_in_foreign_languages [
+      #print_title(
+        main_title: title_in_foreign_language.main_title,
+        subtitle: title_in_foreign_language.subtitle,
+      )
       #parbreak()
     ]
 

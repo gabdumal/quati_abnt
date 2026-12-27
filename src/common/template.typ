@@ -67,6 +67,9 @@
   show heading: set text(
     size: base_font_size,
   )
+  show title: set text(
+    size: base_font_size,
+  )
 
   // ## Paragraphs. Parágrafos.
   set par(
