@@ -14,7 +14,7 @@
       disable_back_references: true,
       invisible: invisible,
       print_gloss: print_gloss,
-      title: "Lista de símbolos",
+      element_title: "Lista de símbolos",
       outlined: false,
       symbols_entries,
     ),

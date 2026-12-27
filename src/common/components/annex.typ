@@ -2,7 +2,7 @@
 // NBR 14724:2024 4.2.3.4
 
 #let include_annex(
-  title: "",
+  element_title: "",
   label: none,
   body,
 ) = {
@@ -11,7 +11,7 @@
 
   [
     // When referenced, annexes must have the supplement "Anexo"
-    #heading(supplement: "Anexo", title)#label
+    #heading(supplement: "Anexo", element_title)#label
     #body
   ]
 }

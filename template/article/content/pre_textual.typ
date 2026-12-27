@@ -5,21 +5,14 @@
 #import "../components.typ": *
 #import "../packages.typ": (
   glossarium, quati-abnt.article.components.include_abstracts, quati-abnt.article.components.include_opening,
-  quati-abnt.common.components.print_title,
 )
 
 
 // ## Title in foreign language. Título em língua estrangeira.
-#let title_in_foreign_language = {
-  print_title(
-    title: {
-      foreign_text[Writing guide]
-    },
-    subtitle: {
-      foreign_text[scientific paper]
-    },
-  )
-}
+#let title_in_foreign_language = (
+  main_title: foreign_text[Writing guide],
+  subtitle: foreign_text[scientific paper],
+)
 
 
 // ## Abstract. Resumo.
@@ -34,7 +27,7 @@
       "ABNT",
       "Typst",
     ),
-    title: "Resumo",
+    element_title: "Resumo",
     body: [
       Este exemplo apresenta o uso do `quati-abnt`, modelo de artigo para o Typst segundo as @nbr:pl da @abnt.
     ],
@@ -51,7 +44,7 @@
       "ABNT",
       "Typst",
     ),
-    title: "Abstract",
+    element_title: "Abstract",
     body: [
       #text(
         lang: "en",
@@ -76,9 +69,13 @@
 
 #include_opening(
   authors: authors,
-  subtitle: subtitle,
-  title_in_foreign_language: title_in_foreign_language,
-  title: title,
+  title_in_main_language: (
+    main_title: title,
+    subtitle: subtitle,
+  ),
+  titles_in_foreign_languages: (
+    title_in_foreign_language,
+  ),
 )
 
 #include_abstracts(abstracts: abstracts)

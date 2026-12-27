@@ -23,7 +23,7 @@
       ),
     )
   },
-  title: { "Título do trabalho" },
+  main_title: { "Título do trabalho" },
   subtitle: {
     // "Subtítulo do trabalho"
   },
@@ -95,8 +95,13 @@
 
         #v(1fr)
 
-        // Title
-        #print_title(title: title, subtitle: subtitle, with_weight: true)
+        // Register the one semantic document title and render it with Typst's native title element.
+        #set document(title: print_title(
+          main_title: main_title,
+          subtitle: subtitle,
+          with_weight: true,
+        ))
+        #title()
 
         #if volume_number != none [
           Volume #volume_number

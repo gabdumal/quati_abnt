@@ -3,7 +3,7 @@
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../components/heading.typ": not_start_on_new_page
-#import "../../components/page.typ": not_count_page, not_number_page, should_consider_only_odd_pages
+#import "../../components/page.typ": not_count_page, not_number_page
 
 #let include_custom_cataloging_in_publication(
   body,
@@ -16,13 +16,8 @@
   )
   not_number_page(
     not_start_on_new_page()[
-      #if should_consider_only_odd_pages.get() {
-        not_count_page(
-          body,
-        )
-      } else {
-        body
-      }
+      // The UFJF manual (2023), section 2.4, excludes cataloging data from the page count.
+      #not_count_page(body)
     ],
   )
 }

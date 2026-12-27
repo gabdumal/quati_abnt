@@ -9,7 +9,7 @@
   disable_back_references: true,
   invisible: false,
   print_gloss: none,
-  title: "Glossário",
+  element_title: "Glossário",
   outlined: true,
   entries,
 ) = context {
@@ -17,7 +17,7 @@
     disable_back_references: disable_back_references,
     invisible: invisible,
     print_gloss: print_gloss,
-    title: title,
+    element_title: element_title,
     outlined: outlined,
   )
 

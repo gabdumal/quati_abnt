@@ -30,15 +30,14 @@
 #let format_header(
   should_number_pages: true,
 ) = context {
-  // Regress page counter if this page should not be counted
-  let actual_page_number = here().page()
+  // Keep Typst's physical page counter intact. The custom state below is the
+  // logical sequence used by academic-work pagination.
+  let physical_page_number = here().page()
   let page_number_to_display = quantity_of_counted_pages.get()
 
   if should_count_this_page.get() {
     page_number_to_display += 1
     quantity_of_counted_pages.update(n => n + 1)
-  } else {
-    counter(page).update(n => n - 1)
   }
 
   // NBR 14724:2024 5.3
@@ -46,7 +45,7 @@
   let alignment = if should_consider_only_odd_pages.get() {
     end
   } else {
-    if calc.rem(actual_page_number, 2) == 1 {
+    if calc.rem(physical_page_number, 2) == 1 {
       end
     } else {
       start

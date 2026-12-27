@@ -28,7 +28,7 @@
 #counter(heading).update(0)
 
 #include_appendix(
-  title: [#lorem(20)],
+  element_title: [#lorem(20)],
   label: <apendice:lorem>,
 )[
   #lorem(50)
@@ -43,7 +43,7 @@
 #counter(heading).update(0)
 
 #include_annex(
-  title: [Quod idem licet transferre in voluptatem, ut],
+  element_title: [Quod idem licet transferre in voluptatem, ut],
   label: <anexo:quod>,
 )[
   #lorem(50)

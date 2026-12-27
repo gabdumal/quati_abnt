@@ -2,7 +2,10 @@
 
 Compose documents according to ABNT standards.
 
-For the current architecture, scope, and ABNT/UFJF standards decisions, see [the 0.3.0 design specification](docs/design_0_3_0.md).
+For the current architecture, scope, and ABNT/UFJF standards decisions, see
+[the 0.3.0 design specification](docs/design_0_3_0.md). The planned work is
+organized into milestones M0–M7 in its
+[implementation roadmap](docs/design_0_3_0.md#13-milestone-based-implementation-plan).
 
 ## Initialization
 
@@ -31,6 +34,31 @@ Each folder contains a `main.typ` file, which is the entry point for the documen
 If you do not intend on using one of the templates, you can **delete** the corresponding folder.
 
 After that, select the `main.typ` file on the **desired template** to render the document.
+
+## Reusable features
+
+The package also exports reusable features independently of the `article` and
+`academic_work` templates. The root import alias deliberately uses the package
+name `quati-abnt`; internal module and function names retain the project's
+`snake_case` convention. For example, a custom document or slide deck can use
+the bibliography, editorial notes, footnotes, and link features without applying
+either document profile:
+
+```typst
+#import "@preview/quati-abnt:0.3.0" as quati-abnt
+
+#show: it => quati-abnt.bibliography.template(it)
+#show: it => quati-abnt.note.template(it)
+#show: it => quati-abnt.footnote.template(it)
+#show: it => quati-abnt.link.template(it)
+
+#quati-abnt.note.todo_note[Review the source on this slide.]
+#footnote[An explanatory note can be used here.]
+#bibliography("references.bib")
+```
+
+The templates are compositions of these features and profile-specific formatting;
+they are not prerequisites for using the exported feature modules.
 
 On the `/packages.typ` file inside each template folder, you will find the importing of the `quati-abnt` package.
 
@@ -146,7 +174,7 @@ Then, write the abstract and the keywords in the main language.
       "ABNT",
       "Typst",
     ),
-    title: "Resumo",
+    element_title: "Resumo",
     body: [
       Este exemplo apresenta o uso do `quati-abnt`, modelo de artigo para o Typst segundo as @nbr:pl da @abnt.
     ],
@@ -154,7 +182,10 @@ Then, write the abstract and the keywords in the main language.
 }
 ```
 
-You can optionally set the abstract and keywords in foreign languages on the same file.
+You can optionally set the abstract and keywords in foreign languages on the same file. The
+`element_title` field controls the visible heading of each abstract (for example,
+`"Resumo"` or `"Abstract"`); `main_title` is reserved for the actual title of the
+work and its translations.
 
 ### Content
 
@@ -225,7 +256,8 @@ You can include those files on the `/content/textual/main.typ` file using the `#
 #include "introduction.typ"
 ```
 
-Its usual for a monograph to have these chapters:
+An academic work is organized into sections, not chapters. A monograph commonly
+organizes its main content into sections such as:
 
 - introduction (_introdução_);
 - theoretical foundation (_fundamentação teórica_);
@@ -241,4 +273,4 @@ On the `/content/post_textual.typ` file, you can set the appendices and annexes.
 
 You can learn about Typst and about this template by reading the **guide** accessed by <https://typst.gabdumal.com/>.
 
-Specifically, the **chapter** that explains about this template is this one: <https://typst.gabdumal.com/scholar/>.
+For a detailed guide to this template, see: <https://typst.gabdumal.com/scholar/>.

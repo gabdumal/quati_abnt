@@ -14,7 +14,7 @@
       "terceira palavra-chave",
     )
   },
-  title: { "Resumo" },
+  element_title: { "Resumo" },
   body: { "Conteúdo do resumo." },
 ) = context {
   not_number_page(
@@ -24,7 +24,7 @@
           body: body,
           keywords_title: keywords_title,
           keywords: keywords,
-          title: title,
+          element_title: element_title,
         )
       ]
 

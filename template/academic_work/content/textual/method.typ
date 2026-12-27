@@ -1,10 +1,10 @@
 #import "../../components.typ": *
 #import "../../packages.typ": *
 
-= Material e métodos <capítulo:métodos>
+= Material e métodos <seção:métodos>
 
 
-== Citações <seção:citações>
+== Citações <subseção:citações>
 
 Para incluir uma citação direta, utilize o comando `quote`.
 Ele recebe um argumento posicional.

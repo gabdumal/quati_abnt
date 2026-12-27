@@ -14,7 +14,7 @@
           "terceira palavra-chave",
         )
       },
-      title: { "Resumo" },
+      element_title: { "Resumo" },
       body: { "Conteúdo do resumo." },
     ),
   ),

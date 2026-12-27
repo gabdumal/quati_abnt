@@ -15,7 +15,7 @@
   organization: organization,
   program: program,
   subtitle: subtitle,
-  title: title,
+  main_title: title,
   volume_number: volume_number,
   year: year,
 )

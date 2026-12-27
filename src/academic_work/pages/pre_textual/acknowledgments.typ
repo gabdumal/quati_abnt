@@ -5,6 +5,7 @@
 #import "../../components/page.typ": not_number_page, should_consider_only_odd_pages
 
 #let include_acknowledgments_page(
+  element_title: "Agradecimentos",
   body,
 ) = context {
   not_number_page(
@@ -14,7 +15,7 @@
           numbering: none,
           outlined: false,
         )[
-          Agradecimentos
+          #element_title
         ]
         #body
       ]

@@ -27,7 +27,7 @@ The following decisions are settled and constrain the implementation.
 | Style options | Retain the existing explicit stylistic options and add a new option only when a concrete use case requires it. Do not turn every convention into a user-facing switch. |
 | Bibliographic citation system | Support author–date (alphabetical) citations only. Numeric citations and numeric reference ordering are explicitly out of scope. |
 | Tables and cuadros | Model `tabelas` and `quadros` as different semantic elements with different formatting and list behavior. |
-| Naming | Use `snake_case` for internal file names, variables, functions, and option names. Do not migrate to kebab-case. |
+| Naming | Keep internal file names, exported symbols, variables, functions, and option names in `snake_case`. The public package name and its Typst import alias are `quati-abnt` (kebab-case); this is an intentional exception, not an internal-symbol naming change. See the [Typst identifier syntax](https://typst.app/docs/reference/syntax/#identifiers). Typst permits hyphens in identifiers, so this alias is valid. |
 | Examples | Keep populated demonstration content. It is intentional, teaches document composition, and should become an end-to-end integration fixture. |
 | Investigation scripts | Keep the Hayagriva/CSL scripts as research tools for now. Redesign them when the bibliography pipeline is actively revised. |
 | Development container | Remove the unused `.devcontainer` and Compose setup, along with its dedicated documentation. |
@@ -35,7 +35,7 @@ The following decisions are settled and constrain the implementation.
 
 ### 1.1 What “reusable feature” means
 
-A feature is reusable when a user can import and apply it in a document that does not call `quati_abnt.article.template` or `quati_abnt.academic_work.template`.
+A feature is reusable when a user can import and apply it in a document that does not call `quati-abnt.article.template` or `quati-abnt.academic_work.template`.
 
 For example, a slide deck should be able to compose the bibliography, citation, link, or editorial-note feature without inheriting A4 page geometry, academic-work margins, section-heading rules, page numbering, or front-matter logic.
 
@@ -94,10 +94,10 @@ The critical restriction is that feature modules must not depend on `article` or
 The root namespace should continue to expose the modules as a single package, for example:
 
 ```typst
-#import "@preview/quati-abnt:0.3.0" as quati_abnt
+#import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#show: it => quati_abnt.bibliography.template(it)
-#show: it => quati_abnt.note.template(it)
+#show: it => quati-abnt.bibliography.template(it)
+#show: it => quati-abnt.note.template(it)
 ```
 
 A user may combine those features with their own page, slide, heading, or layout implementation. Importing a feature must not silently apply the academic-work or article page model.
@@ -165,12 +165,12 @@ Examples of legitimate explicit options include:
 
 - font family for body, highlighted text, mathematics, and monospaced text;
 - use of uppercase versus a larger typographic highlight for heading hierarchy;
-- single-sided versus double-sided academic-work pagination;
+- digital versus print-oriented academic-work output (all-anverso pages versus physical anverso/verso pages);
 - whether page numbers are printed;
 - link/cross-reference color where the document context permits it;
 - feature-specific options needed to reuse a module in another kind of document.
 
-A new option should be added only when there is a real, supportable variation. A convention that is selected once for the package should simply be implemented as the package default, not exposed as a configuration matrix.
+A new option should be added only when there is a real, supportable variation. A convention that is selected once for the package should simply be implemented as the package default, not exposed as a configuration matrix. The academic-work choice between a digital, single-sided PDF and a print-oriented, duplex PDF is a supported output option, not a broad configuration profile; it must be preserved through the pagination redesign.
 
 ### 3.3 Font availability
 
@@ -295,6 +295,7 @@ This register is based on inspection of the current source tree. Priority indica
 
 | Problem | Current location | Required work |
 |---|---|---|
+| Section and subsection supplements are duplicated in profiles | `src/article/template.typ`, `src/academic_work/template.typ`, `src/common/template.typ` | Define the shared `Seção` / `Subseção` heading supplements once in the core/common heading layer. Remove the duplicate declarations from both profile templates. Keep academic-work-only page-start behavior in that profile; it is not part of the shared heading-name semantics. |
 | Feature modules require profile state | `src/footnote/main.typ`, `src/note/main.typ`, `src/common/components/font_family.typ`, `src/common/template.typ` | Remove implicit dependencies on `common.template` and shared font states from reusable features. Provide feature-local defaults and explicit options. |
 | Footnotes have a gap between entries | `src/footnote/main.typ` | NBR 14724:2024, 5.2.1 requires no space between footnotes. Change the inter-note gap to zero and verify the continuation line begins below the first letter of the note text, not below the superscript marker. |
 | Footnote body may inherit paragraph indentation | `src/footnote/main.typ` | Explicitly reset first-line indentation for note text. Keep the marker in its own layout column and align continuation lines under the first letter of the note body. |
@@ -319,30 +320,193 @@ This register is based on inspection of the current source tree. Priority indica
 | Page geometry is not tested | `academic_work/components/page.typ` | Verify page numbers are placed 2 cm from the top edge, with the last digit 2 cm from the right edge on anverso and the left edge on verso. Verify all page margins and physical page parity from the PDF. |
 | Article/academic starter imports can drift | `template/*/packages.typ`, public `lib.typ` files | Add compile tests for the two starter projects and for public module imports. |
 
+
+### 6.1 Phase 0 implementation record
+
+Phase 0 applies the P0 corrections identified in the initial repository audit.
+The following changes are implemented in the source tree; they do not imply that
+the package has completed PDF-level or full ABNT certification.
+
+| Area | Phase 0 result | Notes / remaining validation |
+|---|---|---|
+| Article starter API | Updated `include_opening` calls to `title_in_main_language` and `titles_in_foreign_languages`; the foreign-language title is passed as the expected structured value. | The starter no longer imports an unused `print_title` symbol. |
+| Public title helper | Exported `print_title` from `common.components.lib`. | The helper accepts `main_title`; repeated visual copies remain helper calls. |
+| Academic-work title | The title page registers the canonical document title and renders it with Typst's native `#title()` element. | Cover, approval page, and cataloging data continue to render visual copies through `print_title`. |
+| Academic-work structure | Heading supplements use `Seção` and `Subseção`. Example labels and cross-reference prose use section terminology; README guidance no longer calls the main divisions chapters. | The terminology is corrected, but the supplement declarations remain duplicated across the two profile templates for now. Move them into core as specified in section 7.3. |
+| Cataloging page | Built-in and custom cataloging pages are both excluded from the logical page sequence and remain unnumbered. | The implementation no longer decrements Typst's physical page counter. Physical page parity is retained for duplex placement. PDF sequence and recto/verso behavior still require visual verification. |
+| Bibliography paragraph | Explicitly disables justification and first-line indentation while retaining single line spacing and one blank single-spaced line between entries. | Requires PDF output review for actual font metrics and inter-entry spacing. |
+| CSL publisher data | Both CSL styles use `[S. l.]`, `[s. n.]`, and `[S. l.: s. n.]` according to which publication fields are missing. | The old `[S.l.]` / `[S.n.]` spellings were removed. |
+| CSL publication date | The reference-list macro no longer invents a generic `[S.d.]` marker. It renders supplied `issued` dates; missing dates must be supplied as an estimated/uncertain date in the reference data as required by NBR 6023:2025 8.6.1.3. | The separate `date-year` macro remains for author–date citation rendering; it is not the reference-list date formatter. |
+| CSL digital identifiers | The shared access macro emits a DOI and URL when both are present; access date is printed with a URL. Branch-level DOI calls were removed to avoid duplicate DOI output. | Every reference type still needs fixture-based output verification; this corrects the cross-branch suppression/omission defect but is not a full CSL certification. |
+| Article appendix label | The article example now uses a distinct appendix label rather than reusing its annex label. | Cross-reference behavior should be verified by compiling the starter. |
+| Documentation and naming | Replaced the stale `TODO.md` roadmap with a pointer to this design register; updated README guidance for standalone features and section terminology; restored the public template import alias to the required `quati-abnt` kebab-case spelling. | Internal file names, exported feature names, functions, variables, and options remain `snake_case`; the package name and its root import alias remain `quati-abnt`. |
+
+The CSL changes reflect NBR 6023:2025's publication-place/publisher missing-data forms,
+its guidance to use an estimated date when the year cannot be identified, and
+examples where DOI and URL are both present. The standard does not authorize
+software to infer a publication date; the reference author must supply the
+appropriate bracketed date.
+
+#### Phase 0 verification
+
+- CSL XML well-formedness is checked for both regular and prose styles.
+- Static source checks cover updated API names, distinct appendix/annex labels,
+  removal of physical page-counter mutation, and absence of chapter terminology
+  in the academic-work profile and its starter content.
+- `git diff --check` is used to catch whitespace errors.
+- Typst compilation and PDF visual checks remain outstanding when the Typst CLI
+  is unavailable; no render-level correctness is claimed by this source-only phase.
+
 ---
 
-## 7. Title API convergence
+## 7. Planned cross-cutting redesign
 
-The article implementation has already moved toward Typst's native title semantics:
+The changes in this section are **planned work**, not claims about the current implementation. Phase 0 corrected immediate source defects. The next redesign must establish shared semantics before attempting a broader refactor of layout and state.
+
+### 7.1 Preserve and clarify digital versus print output
+
+The academic-work template already exposes `should_consider_only_odd_pages`. Its current meaning is:
+
+- `true`: a digital/single-sided document; every PDF page is treated as an **anverso**;
+- `false`: a print-oriented/duplex document; PDF pages alternate between **anverso** and **verso**.
+
+This is a supported and intentional user-facing option. It must not disappear during the redesign. The boolean name is indirect, so the target API should express the choice directly:
 
 ```typst
-#set document(title: [Main document title])
-#title()
+#show: it => quati-abnt.academic_work.template(
+  it,
+  output_mode: "digital", // or "print"
+)
 ```
 
-The academic-work template still uses the older custom `print_title` helper as its central title pathway. This is an API divergence, but the migration should not mean replacing every visual rendering of a title with `#title()`.
+The target behavior is:
 
-The intended model is:
+| Concern | `digital` | `print` |
+|---|---|---|
+| Physical page side | Every page is anverso. | Physical pages alternate between anverso and verso. |
+| Horizontal margins | Fixed left/right margins: 3 cm left and 2 cm right, following the UFJF electronic-file convention. | Mirrored inner/outer margins: 3 cm inner and 2 cm outer. |
+| Page-number position | Upper-right position on pages whose number is displayed. | Upper-right on anverso and upper-left on verso, using the physical side. |
+| Primary academic-work sections | Start on a new page. | Start on an anverso page; insert a parity page only when needed. |
+| Verso-specific content | There is no verso side in the PDF's page model. The cataloging-data page is emitted as its own digital PDF page in the required position, while its counting treatment remains explicit. | Cataloging data occupies the verso of the title-page sheet, in accordance with the applicable standard and the verified UFJF convention. |
 
-1. The document has one canonical semantic title, registered with `set document(title: ...)` and emitted using native `#title()` once.
-2. Cover, title page, approval page, and cataloging-data examples may need repeated visual copies. Those use a formatting helper that receives title/subtitle content but does not redefine the document's semantic title.
-3. Foreign-language title renderings remain separately formatted content and must not overwrite the canonical document title.
-4. The two public document-template APIs use consistent names for main title, subtitle, foreign-language titles, and title metadata.
-5. The starter examples call only documented public exports.
+`digital` should remain the default because that preserves the current default behavior and the UFJF manual's electronic-file workflow. `print` is an explicit output mode, not a third document profile and not a generic configuration preset. The choice initially belongs to `academic_work`; do not impose duplex behavior on `article` without a separate standards or publication requirement.
 
-The API should use `snake_case` consistently, for example `title_in_main_language` and `titles_in_foreign_languages`, matching the current article implementation rather than reviving the older `title`/`subtitle` argument combination.
+Migration rule: keep `should_consider_only_odd_pages` working until `output_mode` is implemented and tested. During the transition, map `true` to `"digital"` and `false` to `"print"`. If both arguments are supplied, reject the ambiguous combination or define and document an explicit precedence; do not silently choose one. Once starter examples and documentation use `output_mode`, retire the boolean only in a deliberate compatibility change.
 
-Typst's native title element is semantic document structure, not a generic reusable heading. It should not be emitted repeatedly on every front-matter page.
+### 7.2 Define physical pages, logical pagination, and visible numbering separately
+
+The current implementation has begun separating the native Typst page counter from a custom count, but the model and page-role policy need to be formalized before more changes are made. Three concepts must remain independent:
+
+1. **Physical page index** — the position of an emitted page in the PDF. It advances for every actual PDF page, including covers, cataloging pages, intentionally blank parity pages, and pages that are not part of the logical pagination sequence. It is supplied by Typst's physical page position (for example, `here().page()`) and must never be decremented or reset to fake a logical count.
+2. **Logical page number** — the sequential number assigned to a page when the applicable ABNT/UFJF pagination rules say that page participates in the document count. It is independent of physical parity and of whether the number is printed.
+3. **Visible page number** — whether the logical number is displayed on a particular page. Pre-textual pages can contribute to the logical sequence while hiding the number; the first textual page displays the logical number reached after the front matter.
+
+The implementation should attach an explicit page role or page policy to structural pages, rather than infer all behavior from the physical page index. The initial policy matrix is:
+
+| Page role | Physical page exists? | Advances logical count? | Displays number? |
+|---|---:|---:|---:|
+| Cover | Yes | No | No |
+| Title page | Yes | Yes | No |
+| Cataloging data | Yes | No, following the UFJF convention and the NBR exception for cataloging data on the title-page verso | No |
+| Other pre-textual pages | Yes | Yes | No |
+| Textual pages | Yes | Yes | Yes |
+| Post-textual pages (references, appendices, annexes, etc.) | Yes | Yes | Yes |
+| Deliberately inserted blank parity page in print output | Yes | No if it is before the title page; yes if it is after the title page and within the counted sequence | No |
+
+The cataloging-data placement differs by output mode: it is the title-page verso in `print`, while the digital PDF must represent it as a separate anverso page in the required location. In both modes, its exclusion from the logical sequence is a deliberate page-role rule; it is not achieved by altering Typst's physical page counter. The cover and any blank parity page inserted before the title page are also physically present but precede the start of logical pagination.
+
+Implementation requirements:
+
+- Keep Typst's physical page counter native and monotonic. Physical parity, margin mirroring, blank-page insertion, and recto/verso number placement must use that physical index.
+- Introduce a dedicated logical pagination counter or equivalent deterministic mapping. Advance it only for page roles marked as counted.
+- Keep `count_this_page` and `display_this_page_number` as separate decisions. Hiding a number must not stop the logical count; excluding a page from the count must not alter physical parity.
+- Apply logical-page increments at deterministic page-start positions in document flow, not by mutating state from a header that may be reevaluated during layout. Prototype and test the exact Typst mechanism before choosing the final implementation.
+- Ensure the first textual page displays the correct logical number after all pre-textual pages, while the cover and cataloging data remain excluded as defined above.
+- Treat automatically inserted blank pages as real physical pages. Their logical-count treatment must be explicit, tested, and consistent in the page-role policy; do not let them silently shift only the physical parity while leaving the logical sequence undefined.
+- Do not decide anverso/verso from the logical page number. An excluded cataloging page and an inserted blank page still occupy physical positions and therefore affect physical parity in print mode. The cover is a physical page in the generated starter PDF but does not begin logical pagination; the title page begins logical page 1. A blank parity page before the title page remains outside the logical sequence, while a blank page inserted later is counted once unless a specific standards-based exception is recorded.
+
+Required test sequence for both output modes: cover; title page; cataloging data; approval page; optional dedication/acknowledgments/epigraph; lists and contents; first textual page; a primary section that needs an inserted parity page in print mode; references; appendix; annex. Tests must assert physical page index, physical side, logical number, and visibility separately for every page role.
+
+### 7.3 Centralize shared section and subsection semantics in core
+
+Both supported profiles use the same heading terminology: **Seção** for level 1 and **Subseção** for level 2 and deeper levels. This is shared document semantics, not an academic-work-only or article-only styling decision.
+
+Move the `heading.supplement` declarations into the common/core heading layer (the shared template or shared heading component). Remove the duplicate declarations from `src/article/template.typ` and `src/academic_work/template.typ`. The common layer owns:
+
+- the shared `Seção` / `Subseção` labels;
+- the default progressive-numbering semantics and common heading formatting;
+- consistent labels in document headings, references, and generated outlines.
+
+Profiles may still configure presentation where the requirements genuinely differ. In particular, `academic_work` retains its rule that primary sections start on a new page and, in print mode, on an anverso page. That page-flow policy belongs to the academic-work profile and must not be moved into the shared heading-name definition. The article profile must not inherit academic-work page breaks merely because it shares heading terminology.
+
+Acceptance checks: compile both starters and verify the same level-1/level-2 supplements in visible headings and outlines; verify that academic-work page-start behavior varies with `output_mode` while article pagination is unchanged.
+
+### 7.4 Replace parallel title arguments with structured multilingual metadata
+
+The current article API has separate `title_in_main_language` and `titles_in_foreign_languages` arguments, while academic-work pages receive title/subtitle separately at several call sites. This works for simple cases but spreads title data across multiple APIs and makes multiple translations and abstracts harder to keep consistent.
+
+Design one shared metadata structure with exactly one main-language title, zero or more translated titles, and an independently ordered list of abstracts. A proposed shape is:
+
+```typst
+#let document_metadata = (
+  main_title: (
+    main: (
+      language: "pt-BR",
+      main_title: [Título principal],
+      subtitle: none,
+    ),
+    translations: (
+      (
+        language: "en",
+        main_title: [Main title in English],
+        subtitle: none,
+      ),
+      (
+        language: "es",
+        main_title: [Título principal en español],
+        subtitle: none,
+      ),
+    ),
+  ),
+  abstracts: (
+    (
+      language: "pt-BR",
+      element_title: "Resumo",
+      body: [Texto do resumo em língua principal.],
+      keywords_title: "Palavras-chave",
+      keywords: ("primeira palavra-chave", "segunda palavra-chave"),
+    ),
+    (
+      language: "en",
+      element_title: "Abstract",
+      body: [Abstract text in English.],
+      keywords_title: "Keywords",
+      keywords: ("first keyword", "second keyword"),
+    ),
+  ),
+)
+```
+
+The final public schema should use the package's `snake_case` naming convention and Typst content values for titles and abstract bodies. Language tags should be explicit (prefer standard language tags such as `pt-BR` and `en`), and the rendered content must set the corresponding language metadata where needed for hyphenation and PDF text semantics.
+
+The data model and rendering responsibilities are:
+
+- `main_title.main` is the sole canonical title used to set the Typst document's semantic `title` metadata.
+- `main_title.translations` is an ordered collection of visual title translations. A translated title must never overwrite the document's canonical title.
+- `abstracts` is its own ordered collection. Each abstract explicitly carries its language, `element_title`, body, keyword label, and keywords. Do not infer an abstract from a translated title or require positional correspondence between the two collections.
+- Profile rules determine which title translations and abstracts are required and where they appear. The academic-work and article templates may render the same metadata differently where their structures differ, but they consume the same shape.
+- The shared rendering layer provides title/abstract formatting primitives; profiles decide placement and surrounding page structure.
+- Validate that there is exactly one main title, that language tags and collection entries are well-formed, and that profile-specific mandatory abstract languages are present. Word-count recommendations remain warnings, not hard failures.
+- Preserve `print_title` (or its successor) as a visual formatting helper for repeated copies on covers, title pages, approval pages, and cataloging data. It must not set document metadata or emit a second semantic document title.
+- Use Typst's native `#title()` once at the appropriate semantic title location in each profile. The native title element is not a general-purpose mechanism for repeating a title on multiple front-matter pages.
+
+This gives the article and academic-work APIs one source of truth for multilingual metadata while retaining their distinct page designs. It also makes the metadata useful to other document compositions without forcing those documents to use either profile.
+
+### 7.5 Relationship to the milestone roadmap
+
+The numbered implementation milestones, their dependencies, deliverables, status, and acceptance gates are maintained in [Section 13: Milestone-based implementation plan](#13-milestone-based-implementation-plan). That roadmap is the execution plan; this section remains the technical design record for the output-mode, pagination, heading, and multilingual metadata decisions.
+
+Do not mark the page redesign complete based only on source inspection or successful compilation. It is accepted only after generated PDFs demonstrate the physical and logical sequence in both output modes.
 
 ---
 
@@ -432,7 +596,60 @@ The native Typst `title` element (available since Typst 0.14) should be used as 
 
 See [Typst title reference](https://typst.app/docs/reference/model/title/) and [document reference](https://typst.app/docs/reference/model/document/).
 
-### 9.3 Compatibility rule
+
+### 9.3 Naming document titles and element titles
+
+The native Typst `title` element is the semantic main title of the document. In
+quati-abnt APIs, use `main_title` only for the work's actual title and its
+translations (for example, the title rendered on the cover, title page,
+approval page, or cataloging page). The `print_title` helper therefore continues
+to accept `main_title`.
+
+Use `element_title` for the displayed title/name of a structural document
+element, rather than `main_title`, `title`, or `heading`. This applies to
+abstracts, acknowledgments, errata, the table of contents, lists of
+illustrations and tables, appendixes, annexes, glossary and glossary-derived
+lists, and the bibliography heading. For example:
+
+```typst
+#include_abstract(
+  element_title: "Resumo",
+  body: [Texto do resumo.],
+)
+
+#include_appendix(
+  element_title: [Instrumento de coleta de dados],
+  label: <apendice:instrumento>,
+)[
+  ...
+]
+
+#show: it => quati-abnt.bibliography.template(
+  it,
+  element_title: "Referências",
+)
+```
+
+`element_title` describes the visible name supplied to a component; it does not
+rename or replace Typst's semantic `heading` element. Implementations may use
+`heading(...)` to create the structural heading or Typst's `outline(title: ...)`
+for generated lists, and pass `element_title` to the corresponding native API.
+
+This rule does not rename arguments required by Typst's own APIs. In particular,
+`document(title: ...)`, `bibliography(title: ...)`, `outline(title: ...)`, and
+the native `#title()` command retain their Typst-defined names and semantics.
+The bibliography feature exposes `element_title` and forwards it to Typst's
+native `bibliography(title: ...)` argument. Nor does this rule rename unrelated
+domain fields such as a bibliographic record's `title`, a degree's grammatical
+`title` forms, or the glossary package's `user-print-title` callback.
+
+This naming distinction is a public API change for components that previously
+accepted `main_title` for a structural element: callers must now use
+`element_title`. The document's actual title remains `main_title`. Keep all
+examples, metadata records, wrappers, and forwarded arguments synchronized
+with the exported signatures.
+
+### 9.4 Compatibility rule
 
 A newer Typst feature is not automatically a reason to rewrite existing code. Adopt a feature when it:
 
@@ -542,7 +759,273 @@ The ABNT standards are copyrighted documents. This design records the relevant r
 
 ---
 
-## 13. Change log for this specification
+## 13. Milestone-based implementation plan
+
+This section is the execution roadmap for the 0.3.0 redesign. It turns the design decisions and source audit above into reviewable delivery units. Milestones are ordered by dependency and acceptance evidence, not by calendar estimates. A milestone should normally be delivered as its own Git patch so that API changes, regressions, and review feedback remain attributable.
+
+### 13.1 Roadmap summary and current status
+
+| Milestone | Focus | Depends on | Status |
+|---|---|---|---|
+| M0 | Close and verify the Phase 0 baseline | Existing Phase 0 changes | Source changes recorded; compilation/PDF verification pending |
+| M1 | Establish a reproducible build and test foundation | M0 | Planned |
+| M2 | Consolidate core heading semantics and multilingual metadata APIs | M1 | Planned |
+| M3 | Implement explicit digital/print output mode and pagination model | M1; coordinate with M2 where page headings are rendered | Planned |
+| M4 | Make reusable feature modules independent of document profiles | M1 and the public API conventions from M2 | Planned |
+| M5 | Complete ABNT presentation behavior for shared components and both profiles | M1, M2; use M3 pagination contracts and M4 feature boundaries | Planned |
+| M6 | Redesign and verify the author–date bibliography pipeline | M1 and M4 | Planned |
+| M7 | Full integration, documentation, regression verification, and release readiness | M2–M6 | Planned |
+
+The intended dependency flow is:
+
+```text
+M0 -> M1
+      | \
+      |  +--> M4 ----+----> M5 ----+
+      |       |      |             |
+      |       +----> M6 -----------+--> M7
+      +--> M2 -------+
+      +--> M3 -------+
+```
+
+M2, M3, and M4 may proceed in parallel after M1 if their public contracts are agreed first. M5 and M6 may also proceed in parallel after their stated prerequisites. M7 is an integration gate and cannot be considered complete while any required milestone remains unaccepted.
+
+### 13.2 Milestone delivery rules
+
+A milestone is complete only when all of the following are true:
+
+1. Its source and documentation changes are committed in a reviewable patch.
+2. Its acceptance checks have been executed against the stated Typst baseline and dependencies.
+3. Any visual requirement has been checked in generated PDFs, not inferred from source code.
+4. The README, examples, API comments, and design specification agree with the implemented public API.
+5. Known limitations are recorded instead of being silently treated as passed requirements.
+
+Use these status labels consistently: **Planned**, **In progress**, **Blocked**, **Implemented — verification pending**, and **Complete**. A source edit alone is not enough to change a milestone to Complete.
+
+### 13.3 M0 — Close and verify the Phase 0 baseline
+
+**Objective:** Establish a trustworthy starting point before the larger redesign. Phase 0 source changes have been recorded, but the current repository has not yet been certified by compilation and rendered-output inspection.
+
+**Scope and deliverables:**
+
+- Confirm that the article starter calls the current `include_opening` API and that public exports match the imports used by both starters.
+- Confirm the shared native Typst document-title usage and the distinction between `main_title` (the work's title) and `element_title` (the displayed name of a structural element).
+- Confirm that `Seção` / `Subseção` terminology is reflected in the academic-work source and examples, without claiming that the shared heading redesign is already complete.
+- Confirm the article appendix and annex labels are unique.
+- Review the cataloging-page counting change to ensure it does not decrement or reset Typst's physical page counter.
+- Verify the Phase 0 bibliography layout and CSL edits against their intended NBR 6023:2025 behavior.
+- Record every remaining source-level or output-level discrepancy in this design register.
+
+**Acceptance gate:**
+
+- Both populated starters compile with the target Typst version and their declared dependencies.
+- Every public import used by the starters resolves.
+- No duplicate labels or stale structural-title parameter names remain in the examples.
+- The academic-work cataloging-data page is unnumbered and follows the documented logical-count rule, while physical page order remains intact.
+- The bibliography fixture demonstrates left alignment, single spacing, no first-line indentation, DOI/URL output, and the expected missing-data forms.
+- A short verification record identifies the compiler/dependency versions and links or filenames for the generated PDFs.
+
+**Exit condition:** The baseline is reproducible and its known behavior is captured. If compilation or PDF checks expose defects, fix them in M0 before using the baseline for later visual comparisons.
+
+### 13.4 M1 — Establish the reproducible build and test foundation
+
+**Objective:** Make later refactors verifiable without relying on a developer-specific setup. The removed development container must not be reintroduced as a prerequisite.
+
+**Scope and deliverables:**
+
+- Define and pin the Typst compiler baseline (initially 0.15.1) used for local verification and CI. Re-evaluate the selected version deliberately when upgrading; do not silently float to a new compiler.
+- Pin or lock Typst package dependencies and record the fonts required by the populated fixtures. Prefer fonts that users can obtain and redistribute; do not depend on proprietary Microsoft fonts.
+- Add a small repeatable validation entry point for compiling the two starters and isolated fixtures. It may be a shell script and/or CI workflow; it must not require a container.
+- Add public-import smoke fixtures for every exported namespace.
+- Add independent feature fixtures, including a slide-like/custom document that imports bibliography and editorial notes without importing `article` or `academic_work`.
+- Preserve the populated article and academic-work starters as end-to-end fixtures. Capture representative baseline PDFs for visual comparison after confirming their output is correct.
+- Record test commands and prerequisites in the developer documentation.
+
+**Acceptance gate:**
+
+- A clean checkout can run the documented validation commands with the pinned toolchain.
+- Both starters and public namespace fixtures compile.
+- At least one custom/slide-like composition compiles using reusable features without either document profile.
+- Test outputs identify the exact Typst and package versions.
+- The workflow runs without `.devcontainer`, Compose, or another container-only dependency.
+
+**Exit condition:** There is a repeatable compile and fixture baseline for every subsequent milestone.
+
+### 13.5 M2 — Consolidate core headings and multilingual document metadata
+
+**Objective:** Put shared document semantics in core and replace parallel title/abstract parameters with one coherent metadata contract.
+
+**Scope and deliverables:**
+
+- Move the shared `Seção` / `Subseção` supplements and common progressive-numbering semantics into the core/common heading layer. Remove duplicate semantic declarations from `article` and `academic_work`.
+- Keep profile-specific presentation out of the shared semantic layer. In particular, academic-work page-start rules remain in `academic_work`; article headings must not inherit those page breaks.
+- Define and implement one metadata structure containing exactly one main-language title, an ordered collection of translated titles, and an independently ordered collection of abstracts.
+- Keep `main_title` for the actual document title and its translations; use `element_title` for the visible name of an abstract, bibliography, glossary, appendix, annex, list, or other structural element. Keep Typst-native `title` and `heading` arguments unchanged.
+- Each title/abstract entry must carry an explicit language tag. Each abstract must carry its own element title, body, keyword label, and keywords; the title-translation list and abstract list must not depend on matching positions.
+- Set the native Typst document title from the one canonical main-language title. Use visual helpers for repeated cover/title-page/approval/cataloging copies; do not emit multiple semantic document-title elements.
+- Define validation for exactly one main title, well-formed language tags, unique or explicitly handled duplicate languages, non-empty required bodies, and profile-specific mandatory abstract languages.
+- Migrate both populated starters, API examples, README guidance, and component documentation in the same milestone.
+
+**Acceptance gate:**
+
+- Both starters compile with the new shared metadata contract.
+- Headings and generated outlines use the same level-1/level-2 terminology in both profiles.
+- Article pagination remains unchanged by shared heading semantics; academic-work page-start behavior remains profile-owned.
+- Tests cover one main title, zero/multiple translated titles, one/multiple abstracts, different title/abstract language orderings, and missing/invalid language metadata.
+- Repeated visual title copies are rendered without duplicating the semantic document title.
+- All structural element APIs use `element_title`; only actual work-title data uses `main_title`.
+
+**Exit condition:** Heading terminology and multilingual title/abstract data have one documented core contract consumed by both profiles.
+
+### 13.6 M3 — Implement explicit output mode and deterministic pagination
+
+**Objective:** Preserve the existing digital-versus-print choice while making physical page position, logical pagination, and visible numbering independent and testable.
+
+**Scope and deliverables:**
+
+- Add `output_mode: "digital" | "print"` to the academic-work template. `digital` is the default and maps to the existing all-anverso behavior; `print` maps to alternating anverso/verso behavior.
+- Retain `should_consider_only_odd_pages` as a compatibility adapter during migration: `true` maps to `digital`; `false` maps to `print`. Define an explicit error or precedence when both old and new parameters are supplied. Remove the old parameter only in a deliberate documented breaking change.
+- Model every emitted PDF page using three separate values: physical page index, logical page number (or none), and visible-number flag. Physical index must remain Typst's native monotonic page position.
+- Assign explicit page roles: cover, title page, cataloging data, other pre-textual pages, textual pages, post-textual pages, and inserted blank parity pages.
+- Implement the page-role policy already specified in Section 7.2, including the digital and print placement of cataloging data and its UFJF logical-count exclusion.
+- Derive recto/verso, mirrored margins, parity blank insertion, and page-number side from physical position. Derive displayed numbers only from logical pagination. Hiding a number must not suppress counting; excluding a page must not alter physical parity.
+- Keep the output-mode choice scoped to academic work. Do not make it a third document profile or silently apply duplex behavior to articles.
+- Update examples, comments, and documentation to show `output_mode`; explain migration from the boolean.
+
+**Acceptance gate:**
+
+- The complete page-role sequence in Section 7.2 is compiled in both output modes.
+- Tests assert physical index, physical side, logical number, and number visibility independently for every page role.
+- Digital PDFs use fixed left/right margins and treat every page as anverso.
+- Print PDFs alternate physical sides, mirror inner/outer margins, place page numbers on the correct side, and insert blank pages only when required to start primary sections on anverso.
+- The cover and cataloging page do not advance logical pagination under the agreed policy; pre-textual pages that are counted but unnumbered still advance it.
+- The first textual page, references, appendices, and annexes display the correct logical sequence.
+- Legacy boolean-only calls continue to produce the previous corresponding behavior during the compatibility period.
+
+**Exit condition:** Digital and print page geometry and logical numbering are demonstrated by generated PDFs, not only by successful compilation.
+
+### 13.7 M4 — Make reusable features independent of document profiles
+
+**Objective:** Ensure that users can compose features in custom documents and slides without inheriting article or academic-work layout.
+
+**Scope and deliverables:**
+
+- Audit `bibliography`, `footnote`, `note` (editorial notes), `link`, glossary support, figures, tables/quadros, and equations for imports or hidden state that require `common.template`, `article`, or `academic_work` initialization.
+- Give each feature a documented local default and explicit options only for genuine variation (for example visibility, font family/size, separator, link color, or placement where necessary). Do not introduce broad `strict` / `institutional` / `custom` profiles or expose every internal style variable.
+- Ensure show rules are scoped to the feature's behavior and do not reset page geometry, margins, document numbering, or unrelated typography.
+- Separate reusable semantic constructors from profile-specific presentation wrappers where the current API combines them.
+- Keep sequential state only where the feature genuinely needs it; do not use shared state merely as a hidden configuration channel.
+- Make editorial notes safe for long and multi-page content; decide how breakability and clipping work in a slide-like layout.
+- Document public exports in each module's `lib.typ` and the package README/API examples.
+
+**Acceptance gate:**
+
+- Each feature's standalone fixture compiles without either profile namespace.
+- A slide-like fixture composes bibliography, editorial notes, footnotes, and links without acquiring A4 margins, academic-work page numbering, or article opening rules.
+- A feature's documented options are sufficient for the fixture; no undocumented global state initialization is needed.
+- Importing or enabling one feature does not unexpectedly alter unrelated components.
+- Public exports and examples match function signatures.
+
+**Exit condition:** Reusable features are independently composable capabilities, not modules that only work after a profile has initialized hidden state.
+
+### 13.8 M5 — Complete ABNT presentation behavior in shared components and profiles
+
+**Objective:** Resolve the outstanding formatting defects and ensure that shared components implement the standards consistently while profile-specific requirements remain in the two supported templates.
+
+**Scope and deliverables:**
+
+- Separate line leading, paragraph spacing, heading spacing, and block spacing in the common style implementation.
+- Correct footnote spacing/indentation and block-quotation indentation while preserving the UFJF 4 cm quotation offset and smaller single-spaced text.
+- Apply single line spacing to illustration/table titles at ordinary body size; apply the appropriate smaller size and single spacing to sources/legends.
+- Correct appendix/annex heading centering and number/title spacing.
+- Correct the IBGE-oriented `tabela` formatter: boundary/header rules only, intentional per-column alignment, and no automatic shrinking of all cell content without justification.
+- Formalize `quadro` as an illustration semantic path, separate from `tabela`; verify counters, captions, source/notes, and list-of-illustrations/list-of-tables behavior.
+- Default links and citations to black/inherited text color in the ABNT profiles while retaining the existing explicit color option.
+- Add article submission and approval dates to structured article metadata and render them according to NBR 6022:2018.
+- Validate abstract paragraph/keyword behavior and word-count recommendations as warnings, with distinct recommended ranges for article and academic work.
+- Review the cover, title page, approval page, cataloging page, lists, outlines, captions, and page-number geometry against the ABNT/UFJF decisions in Sections 3–5.
+
+**Acceptance gate:**
+
+- Component fixtures demonstrate the expected paragraph, heading, footnote, quote, figure, table, and quadro behavior.
+- A numeric `tabela` and a textual `quadro` are visually and semantically distinct and appear in the correct lists.
+- Abstract validation warns on recommended word-count deviations without rejecting content solely for that reason.
+- Article submission and approval dates are represented and rendered; absent required dates produce a clear validation failure or explicit incomplete-metadata warning as decided in the API.
+- Each item is mapped to its ABNT clause or UFJF convention in the compliance matrix, and the rendered fixture is checked.
+
+**Exit condition:** The common presentation components and profile-specific pages meet the documented requirement matrix, with deviations and recommendations identified honestly.
+
+### 13.9 M6 — Redesign and verify the author–date bibliography pipeline
+
+**Objective:** Replace exploratory assumptions and fragile CSL edits with a tested BibLaTeX → Hayagriva → CSL → Typst bibliography workflow.
+
+**Scope and deliverables:**
+
+- Keep author–date citations and alphabetical reference ordering as the supported system. Numeric citation style and numeric reference ordering remain explicitly out of scope.
+- Revisit `gen_prose_csl.py` and the Hayagriva audit/inspection/render scripts as a connected investigation and generation toolchain. Use XML-aware CSL transformations and assertions rather than blind string replacement.
+- Document which BibLaTeX fields/entry types Hayagriva preserves, transforms, or cannot represent. Do not promise unsupported reference types.
+- Rebuild the CSL macros for author/editor names, title/container title, edition, publication place/publisher, dates, volume/issue/pages, DOI, URL, access date, and missing-data fallbacks according to NBR 6023:2025.
+- Ensure that DOI/URL/access-date selection cannot suppress the only available identifier and that every reference-type branch emits the identifiers it is meant to support.
+- Implement and test the author–date citation edge cases under NBR 10520:2023, including multiple works, multiple authors, same-author/same-year suffixes, organizational authors, and citation of citation where supported.
+- Forward `element_title` to Typst's native bibliography title argument without exposing Typst's `title` parameter as the package's structural-element API.
+- Evaluate Typst multiple-bibliography `target`/`group` support as an optional capability for custom documents and presentations. Do not make multiple bibliographies mandatory for article or academic-work profiles.
+- Build the reference fixture matrix in Section 8.4 and record expected output for every advertised reference type.
+
+**Acceptance gate:**
+
+- Every fixture records its source data, Hayagriva result, CSL path/branch, and expected formatted reference.
+- The generated CSL files parse as valid XML and pass transformation assertions.
+- DOI, URL, and access-date combinations are verified for every supported reference type.
+- Missing place/publisher/date and other missing-data cases use forms allowed by NBR 6023:2025.
+- Citation formatting and reference ordering match the author–date scope; no numeric citation behavior is documented as supported.
+- Bibliography works in the academic-work profile, article profile, and standalone/custom-document fixture.
+
+**Exit condition:** The supported reference coverage is evidence-based and reproducible; unsupported inputs are documented rather than silently misformatted.
+
+### 13.10 M7 — Full integration, documentation, and release readiness
+
+**Objective:** Demonstrate that the redesigned capabilities work together in both supported templates and independently in custom documents, and that users can follow the documentation without relying on historical assumptions.
+
+**Scope and deliverables:**
+
+- Compile the populated `article` and `academic_work` starters with the pinned Typst/dependency set.
+- Compile standalone and slide-like feature fixtures, including bibliography and editorial notes without either profile.
+- Compile academic work in both `digital` and `print` modes and verify the full physical/logical page matrix.
+- Run bibliography fixtures for every advertised reference type and citation edge case.
+- Run PDF geometry checks for paper size, margins, page number position, page parity, caption spacing, footnote alignment, and page-role sequence.
+- Run visual regression on representative pages from front matter, body, figures, tables, quadros, bibliography, appendices, and annexes.
+- Update README, API examples, package template instructions, design specification, and the implementation register. Ensure examples use the final public names (`quati-abnt`, `main_title`, and `element_title`) and the final output-mode API.
+- Publish a compliance matrix that distinguishes mandatory ABNT requirements, UFJF conventions, project conventions, optional recommendations, and verified test evidence.
+- Record remaining limitations before declaring release readiness.
+
+**Acceptance gate:**
+
+- All required compile, fixture, and PDF checks pass on the pinned toolchain.
+- Both supported templates compile, and reusable features compile outside both templates.
+- Digital and print academic-work output passes the page-role assertions.
+- No known P0/P1 issue remains without an explicit accepted limitation.
+- Documentation and examples match the tested public API.
+- The package archive contains the intended source/templates and excludes development-only files according to `typst.toml`.
+
+**Exit condition:** The 0.3.0 redesign is release-ready only after M7 evidence is recorded. If a test cannot be run, the corresponding requirement remains unverified and the release note must say so.
+
+### 13.11 Explicitly out of scope for this roadmap
+
+- Numeric citation style and numeric bibliography ordering.
+- A third document profile, including a presentation/slides, report, or research-project template. Reusable features may be composed in such user documents, but the package will formally support only `article` and `academic_work` templates.
+- Splitting the repository into separately published Typst packages.
+- Three broad configuration presets such as `strict`, `institutional`, and `custom`.
+- Requiring proprietary Microsoft fonts or managing their distribution.
+- Reintroducing the removed development container as a required workflow.
+- Rewriting the bibliography investigation scripts before M6; until then, retain them as exploratory tools.
+
+### 13.12 How to maintain this roadmap
+
+When a milestone begins, change its status in Section 13.1 to **In progress** and identify the patch or commit implementing it. When source work is finished but compilation or PDF evidence is incomplete, use **Implemented — verification pending**. Mark it **Complete** only after its acceptance gate passes, and add a concise result to the change log. If implementation reveals that a design decision must change, update the relevant design section and the milestone acceptance criteria in the same patch. Do not use this plan as a substitute for the ABNT/UFJF compliance matrix or for rendered-PDF evidence.
+
+---
+
+## 14. Change log for this specification
 
 - Consolidates the 0.3.0 architectural direction and scope.
 - Records that the reusable modules must work independently of the two document templates.
@@ -554,3 +1037,7 @@ The ABNT standards are copyrighted documents. This design records the relevant r
 - Aligns title semantics around native Typst `#title()` without using it for repeated visual title copies.
 - Preserves filled examples and defers bibliography script redesign to the bibliography workstream.
 - Removes the unused development-container workflow.
+- Adds a milestone-based implementation roadmap (M0–M7) with dependencies, deliverables, acceptance gates, statuses, and explicit out-of-scope items.
+
+- Follow-up planning: restored the required kebab-case public import alias `quati-abnt`; documented the digital/print output-mode migration, an explicit physical/logical/visible pagination model, core-owned section terminology, and structured multilingual title/abstract metadata.
+- Phase 0 implementation: aligned article and academic-work title APIs; adopted native Typst title semantics for academic work; corrected academic-work section terminology; fixed cataloging-page logical counting; corrected bibliography paragraph alignment/indentation and shared NBR 6023:2025 CSL macros; fixed the article appendix label; and replaced the obsolete TODO roadmap with this implementation register.

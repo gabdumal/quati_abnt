@@ -316,26 +316,22 @@
 
     <!--
         `date-full`: data completa "DD mês. AAAA".
-        Ausência: [S.d.] em itálico — NBR 6023:2025.
+        Quando a data não puder ser identificada, a referência deve receber uma
+        data estimada entre colchetes, informada nos dados da obra conforme a
+        NBR 6023:2025, 8.6.1.3. Não inventar um marcador genérico de ausência.
     -->
     <macro name="date-full">
-        <choose>
-            <if variable="issued" match="any">
-                <date variable="issued">
-                    <date-part name="day" suffix=" " />
-                    <date-part name="month" form="short" suffix=" " />
-                    <date-part name="year" />
-                </date>
-            </if>
-            <else>
-                <text value="[S.d.]" font-style="italic" />
-            </else>
-        </choose>
+        <date variable="issued">
+            <date-part name="day" suffix=" " />
+            <date-part name="month" form="short" suffix=" " />
+            <date-part name="year" />
+        </date>
     </macro>
 
     <!--
-        `date-year`: apenas o ano — para citações e obras sem data completa.
-        Ausência: [S.d.] em itálico.
+        `date-year`: apenas o ano — usado nas citações autor-data.
+        Ausência: [S.d.] em itálico. Esta macro não formata a lista de referências;
+        a macro `date-full` é usada para as referências.
     -->
     <macro name="date-year">
         <choose>
@@ -355,20 +351,26 @@
         ============================================================ -->
 
     <!--
-        `access`: URL e data de acesso para recursos online.
-        Formato: Disponível em: URL. Acesso em: DD mês. AAAA. — NBR 6023:2025.
+        `access`: DOI, URL e data de acesso para recursos online.
+        DOI e URL podem coexistir na mesma referência (NBR 6023:2025). A data
+        de acesso é apresentada quando há URL.
     -->
     <macro name="access">
         <choose>
-            <if variable="DOI" match="none">
-                <text variable="URL" prefix="Disponível em: " suffix=". " />
+            <if variable="DOI">
+                <text macro="doi" suffix=". " />
             </if>
         </choose>
-        <date variable="accessed" prefix="Acesso em: " suffix=".">
-            <date-part name="day" suffix=" " />
-            <date-part name="month" form="short" suffix=" " />
-            <date-part name="year" />
-        </date>
+        <choose>
+            <if variable="URL">
+                <text variable="URL" prefix="Disponível em: " suffix=". " />
+                <date variable="accessed" prefix="Acesso em: " suffix=".">
+                    <date-part name="day" suffix=" " />
+                    <date-part name="month" form="short" suffix=" " />
+                    <date-part name="year" />
+                </date>
+            </if>
+        </choose>
     </macro>
 
     <!--
@@ -411,27 +413,33 @@
 
     <!--
         `publisher`: local, editora e data de publicação.
-        Formato: Local: Editora, Data — NBR 6023:2025.
-        Ausências substituídas por [S.l.], [S.n.], [S.d.] em itálico.
+        Ausências: [S. l.] para local, [s. n.] para editora e
+        [S. l.: s. n.] quando ambos não forem identificados — NBR 6023:2025.
+        A data estimada deve ser informada nos dados da referência.
     -->
     <macro name="publisher">
-        <choose>
-            <if variable="publisher-place">
-                <text variable="publisher-place" suffix=": " />
-            </if>
-            <else>
-                <text value="[S.l.]" font-style="italic" suffix=": " />
-            </else>
-        </choose>
-        <choose>
-            <if variable="publisher">
-                <text variable="publisher" suffix=", " />
-            </if>
-            <else>
-                <text value="[S.n.]" font-style="italic" suffix=", " />
-            </else>
-        </choose>
-        <text macro="date-full" />
+        <group delimiter=", ">
+            <group>
+                <choose>
+                    <if variable="publisher-place publisher" match="all">
+                        <text variable="publisher-place" suffix=": " />
+                        <text variable="publisher" />
+                    </if>
+                    <else-if variable="publisher-place">
+                        <text variable="publisher-place" suffix=": " />
+                        <text value="[s. n.]" font-style="italic" />
+                    </else-if>
+                    <else-if variable="publisher">
+                        <text value="[S. l.]" font-style="italic" suffix=": " />
+                        <text variable="publisher" />
+                    </else-if>
+                    <else>
+                        <text value="[S. l.: s. n.]" font-style="italic" />
+                    </else>
+                </choose>
+            </group>
+            <text macro="date-full" />
+        </group>
     </macro>
 
     <!--
@@ -711,7 +719,6 @@
                     <text variable="publisher-place" suffix=", " />
                     <text macro="locators" suffix=", " />
                     <text macro="date-full" suffix=". " />
-                    <text macro="doi" suffix=". " />
                     <text macro="access" />
                 </else-if>
 
@@ -749,7 +756,6 @@
                     <text macro="event-proceedings" />
                     <text macro="publisher" />
                     <text macro="locators" prefix=", " />
-                    <text macro="doi" prefix=". " suffix=". " />
                     <text macro="access" prefix=". " />
                 </else-if>
 
@@ -1000,7 +1006,6 @@
                     <text macro="title" suffix=". " />
                     <text variable="version" prefix="Versão " suffix=". " />
                     <text macro="publisher" suffix=". " />
-                    <text macro="doi" suffix=". " />
                     <text macro="access" />
                 </else-if>
 

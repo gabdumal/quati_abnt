@@ -2,7 +2,7 @@
 #import "../../packages.typ": *
 
 
-= Introdução <capítulo:introdução>
+= Introdução <seção:introdução>
 
 Este projeto visa a fornecer um modelo para redação de trabalhos acadêmicos por meio da ferramenta Typst @typst:2025:typst segundo as @nbr:pl da @abnt.
 As normas a seguir são contempladas.
@@ -95,16 +95,16 @@ Em seguida,
 + com o caminho referente à página a incluir.
 
 
-== Referências a outros capítulos
+== Referências a outras seções
 
 É comum encerrar a introdução fazendo uma descrição da estrutura do projeto.
-Para isso, você pode definir e chamar os rótulos (ou #foreign_text[labels]) dos capítulos e das seções.
+Para isso, você pode definir e chamar os rótulos (ou #foreign_text[labels]) das seções e subseções.
 Esses indicativos são determinados pela @abnt @nbr 6024:2012 @abnt:2012:nbr_6024_2012.
 
 Um rótulo é aberto com o símbolo `<` e fechado com o símbolo `>`.
-Após definir o título de um capítulo ou seção, utilize os símbolos `<>` e escreve o nome do rótulo entre eles.
+Após definir o título de uma seção ou subseção, utilize os símbolos `<>` e escreve o nome do rótulo entre eles.
 
-Então, você pode utilizar o símbolo `@` para incluir uma referência para o capítulo ou seção no texto.
+Então, você pode utilizar o símbolo `@` para incluir uma referência para a seção ou subseção no texto.
 
-Por exemplo, este capítulo de introdução é o @capítulo:introdução.
-Já o capítulo de fundamentação teórica é o @capítulo:fundamentação.
+Por exemplo, esta seção de introdução é a @seção:introdução.
+Já a seção de fundamentação teórica é a @seção:fundamentação.

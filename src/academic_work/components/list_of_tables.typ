@@ -4,7 +4,9 @@
 #import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../components/entry_on_outline_lists.typ": format_outline_entry
 
-#let include_list_of_tables() = context {
+#let include_list_of_tables(
+  element_title: "Lista de tabelas",
+) = context {
   set text(
     font: font_family_for_highlighted_text_state.get(),
   )
@@ -12,7 +14,7 @@
   show outline.entry: format_outline_entry
 
   outline(
-    title: "Lista de tabelas",
+    title: element_title,
     target: figure.where(kind: table),
   )
 }

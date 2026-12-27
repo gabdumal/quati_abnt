@@ -23,7 +23,7 @@
       ),
     )
   },
-  title: { "Título do trabalho" },
+  main_title: { "Título do trabalho" },
   subtitle: {
     // "Subtítulo do trabalho"
   },
@@ -86,7 +86,7 @@
 
 #let page_definitions(
   authors: parameters.authors,
-  title: parameters.title,
+  main_title: parameters.main_title,
   subtitle: parameters.subtitle,
   volume_number: parameters.volume_number,
   address: parameters.address,
@@ -120,7 +120,7 @@
     #print_person(person: authors.at(0), last_name_first: true).
     #parbreak()
 
-    #print_title(title: title, subtitle: subtitle, with_weight: false)
+    #print_title(main_title: main_title, subtitle: subtitle, with_weight: false)
     #sym.slash
     #print_people(people: authors).
     #sym.dash.en
@@ -182,7 +182,7 @@
 
 #let include_cataloging_in_publication(
   authors: parameters.authors,
-  title: parameters.title,
+  main_title: parameters.main_title,
   subtitle: parameters.subtitle,
   volume_number: parameters.volume_number,
   address: parameters.address,
@@ -197,28 +197,11 @@
 ) = context {
   not_number_page(
     not_start_on_new_page()[
-      #if should_consider_only_odd_pages.get() {
-        not_count_page(
-          page_definitions(
-            authors: authors,
-            title: title,
-            subtitle: subtitle,
-            volume_number: volume_number,
-            address: address,
-            year: year,
-            advisors: advisors,
-            type_of_work: type_of_work,
-            degree: degree,
-            organization: organization,
-            institution: institution,
-            program: program,
-            keywords_in_main_language: keywords_in_main_language,
-          ),
-        )
-      } else {
+      // The UFJF manual (2023), section 2.4, excludes cataloging data from the page count.
+      #not_count_page(
         page_definitions(
           authors: authors,
-          title: title,
+          main_title: main_title,
           subtitle: subtitle,
           volume_number: volume_number,
           address: address,
@@ -230,8 +213,8 @@
           institution: institution,
           program: program,
           keywords_in_main_language: keywords_in_main_language,
-        )
-      }
+        ),
+      )
     ],
   )
 }

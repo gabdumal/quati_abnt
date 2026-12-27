@@ -37,7 +37,7 @@
       ),
     )
   },
-  title: { "Título do trabalho" },
+  main_title: { "Título do trabalho" },
   subtitle: {
     // "Subtítulo do trabalho"
   },
@@ -80,7 +80,7 @@
 
           // Title
           #print_title(
-            title: title,
+            main_title: main_title,
             subtitle: subtitle,
             with_weight: true,
           )

@@ -7,7 +7,9 @@
 #import "../../components/heading.typ": not_start_on_new_page
 #import "../../components/page.typ": not_number_page, should_consider_only_odd_pages
 
-#let include_outline_page() = context {
+#let include_outline_page(
+  element_title: "Sumário",
+) = context {
   let font_family_for_highlighted_text = font_family_for_highlighted_text_state.get()
 
   set text(
@@ -79,6 +81,7 @@
         }
 
         #outline(
+          title: element_title,
           depth: 5,
           indent: 0cm,
         )

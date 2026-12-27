@@ -58,8 +58,8 @@
   show heading: set heading(
     supplement: "Subseção",
   )
-  show heading.where(level: 1): set heading(supplement: "Capítulo")
-  show heading.where(level: 2): set heading(supplement: "Seção")
+  show heading.where(level: 1): set heading(supplement: "Seção")
+  show heading.where(level: 2): set heading(supplement: "Subseção")
 
   // ### Format. Formatação.
   show heading: it => {

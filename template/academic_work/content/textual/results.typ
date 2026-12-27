@@ -1,7 +1,7 @@
 #import "../../components.typ": *
 #import "../../packages.typ": *
 
-= Resultados <capítulo:resultados>
+= Resultados <seção:resultados>
 
 
 == Alíneas

@@ -14,7 +14,7 @@
       disable_back_references: true,
       invisible: invisible,
       print_gloss: print_gloss,
-      title: "Lista de abreviaturas e siglas",
+      element_title: "Lista de abreviaturas e siglas",
       outlined: false,
       abbreviations_entries,
     ),

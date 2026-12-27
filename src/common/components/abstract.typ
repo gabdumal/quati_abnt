@@ -12,7 +12,7 @@
       "terceira palavra-chave",
     )
   },
-  title: { "Resumo" },
+  element_title: { "Resumo" },
   body: { "Conteúdo do resumo." },
 ) => {
   [
@@ -20,7 +20,7 @@
       numbering: none,
       outlined: false,
     )[
-      #title
+      #element_title
     ]
 
     #align(left)[

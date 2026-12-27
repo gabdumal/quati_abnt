@@ -2,7 +2,7 @@
 #import "../../packages.typ": *
 
 
-= Fundamentação teórica <capítulo:fundamentação>
+= Fundamentação teórica <seção:fundamentação>
 
 
 == Notas
@@ -105,7 +105,7 @@ Para fazer isso, basta preencher o parâmetro `prefixes` com uma lista de defini
 
 === Notas de estado
 
-A biblioteca `quati_abnt` define algumas notas úteis para definir o estado de progressão de partes do texto.
+A biblioteca `quati-abnt` define algumas notas úteis para definir o estado de progressão de partes do texto.
 
 A primeira é chamada `todo_note`, e deve ser utilizada para indicar um afazer que ainda não teve início.
 #todo_note[

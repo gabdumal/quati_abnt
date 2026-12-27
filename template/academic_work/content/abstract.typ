@@ -14,7 +14,7 @@
       "ABNT",
       "Typst",
     ),
-    title: "Resumo",
+    element_title: "Resumo",
     body: [
       Este exemplo apresenta o uso do `quati-abnt`, modelo de artigo para o Typst segundo as @nbr:pl da @abnt.
     ],
@@ -32,7 +32,7 @@
       "ABNT",
       "Typst",
     ),
-    title: "Abstract",
+    element_title: "Abstract",
     body: [
       #text(
         lang: "en",
@@ -60,6 +60,6 @@
     body: abstract.body,
     keywords_title: abstract.keywords_title,
     keywords: abstract.keywords,
-    title: abstract.title,
+    element_title: abstract.element_title,
   )
 }

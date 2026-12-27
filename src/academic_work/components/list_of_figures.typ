@@ -4,7 +4,9 @@
 #import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../components/entry_on_outline_lists.typ": format_outline_entry
 
-#let include_list_of_figures() = context {
+#let include_list_of_figures(
+  element_title: "Lista de ilustrações",
+) = context {
   set text(
     font: font_family_for_highlighted_text_state.get(),
   )
@@ -17,7 +19,7 @@
   }
 
   outline(
-    title: "Lista de ilustrações",
+    title: element_title,
     target: figure,
   )
 }

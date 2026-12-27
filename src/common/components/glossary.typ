@@ -8,7 +8,7 @@
   invisible: false,
   print_gloss: none,
   outlined: true,
-  title: "Glossário",
+  element_title: "Glossário",
   entries,
 ) = context {
   let arguments = (
@@ -36,7 +36,7 @@
       numbering: none,
       outlined: outlined,
     )
-    heading(level: 1, title)
+    heading(level: 1, element_title)
     print_glossary()
   } else {
     print_glossary()

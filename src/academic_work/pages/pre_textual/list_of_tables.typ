@@ -5,11 +5,13 @@
 #import "../../components/list_of_tables.typ": include_list_of_tables
 #import "../../components/page.typ": not_number_page, should_consider_only_odd_pages
 
-#let include_list_of_tables_page() = context {
+#let include_list_of_tables_page(
+  element_title: "Lista de tabelas",
+) = context {
   not_number_page(
     not_start_on_new_page()[
       #page()[
-        #include_list_of_tables()
+        #include_list_of_tables(element_title: element_title)
       ]
 
       #if not should_consider_only_odd_pages.get() {
