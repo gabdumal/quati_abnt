@@ -6,5 +6,8 @@
 
 // Abstract order is independent of translated-title order and follows this array.
 #for abstract in document_metadata.abstracts {
-  include_abstract_page(abstract: abstract)
+  include_abstract_page(
+    abstract: abstract,
+    main_language: document_metadata.main_title.language,
+  )
 }

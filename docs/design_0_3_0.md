@@ -135,6 +135,7 @@ The repository should have a small standalone fixture for each feature. At least
 Keep the following concepts separate:
 
 - **Bibliography/citations:** academic source citation and reference formatting. For 0.3.0, the supported citation system is author–date only.
+  The `cite_prose` helper mirrors Typst's native `cite` calling convention: its first positional `key` must be one Typst label; strings and arrays are rejected. This does not add numeric citation support.
 - **Footnotes:** numbered document notes, usually tied to the page and to the relevant ABNT formatting rules.
 - **Editorial notes:** author/editor workflow annotations such as TODO, progress, status, or discussion notes. These are not bibliographic citations and are not footnotes.
 - **Links and cross-references:** navigation behavior that can be reused by any document.
@@ -1071,3 +1072,76 @@ When a milestone begins, change its status in Section 13.1 to **In progress** an
 
 - Follow-up planning: restored the required kebab-case public import alias `quati-abnt`; documented the digital/print output-mode migration, an explicit physical/logical/visible pagination model, core-owned section terminology, and structured multilingual title/abstract metadata.
 - Phase 0 implementation: aligned article and academic-work title APIs; adopted native Typst title semantics for academic work; corrected academic-work section terminology; fixed cataloging-page logical counting; corrected bibliography paragraph alignment/indentation and shared NBR 6023:2025 CSL macros; fixed the article appendix label; and replaced the obsolete TODO roadmap with this implementation register.
+
+
+### Validation helpers do not produce document content
+
+All `require_*` helpers are assertion-only: successful validation returns `none`,
+not the validated value. Typst joins the values of expressions in a code block,
+so returning a string, content block, or dictionary from a standalone validation
+call can leak visible text, duplicate content, or corrupt a function's intended
+return value. The language-tag parser exposed this when `require_string` returned
+the input string and the function then returned a dictionary: Typst attempted to
+join the string and dictionary. The term lookup component now validates its result
+and explicitly returns the original content afterward. A component that needs to
+return validated data must always do the same.
+
+### Public API validation contract
+
+All public configuration arguments follow the Typst named-argument rule:
+parameters intended to be named have a default in the signature. A required
+configuration value uses `: none` as a syntactic sentinel and is rejected by
+an explicit validator at function entry with the argument name and reason.
+Defaults are reserved for genuinely optional settings. Supplied optional
+values are still validated for type, allowed values, and applicable range or
+structure constraints. Every public API validates all configuration arguments
+before using them. Nested dictionaries have explicit required/allowed-field
+schemas; required fields, field value types, enumerated values, and unknown keys
+are checked so misspellings fail at the API boundary. Diagnostic messages name
+the argument or nested field and explain the corrective action. The local test
+runner audits named-parameter signatures across public module functions and
+compiles intentional invalid-input fixtures; only a trailing content-block
+argument remains positional.
+
+A final Typst content-block parameter remains required positional/trailing
+content, because this is the idiomatic block composition syntax. It is not a
+configuration option; it is supplied as `#component(...)[content]`.
+
+The standalone `foreign_text` API defaults `language_tag` to `"en-US"`; callers
+may override it for passages in another language. The article opening and the shared abstract renderer
+own language tagging and foreign-language emphasis for translated titles and
+abstracts. Template authors must not manually apply `#emph`, `#text(lang: ...)`,
+or `#foreign_text` to those metadata values.
+
+
+### Public API validation hardening
+
+- Standardized invalid-argument failures through the shared `fail_argument` and `require_*` helpers; remaining direct panics in public validation paths were removed.
+- Added field-level validation for stroke dictionaries, note prefixes, glossary entries, terms, people, institutions, approval dates, and academic-work title/approval metadata. Unknown nested keys and invalid optional values now produce argument-specific diagnostics.
+- Added a local source-level signature audit for 63 public module functions. Every configuration argument is named and has a default; only the final Typst content-block argument remains positional.
+- The abstract renderer and article opening own language tagging and foreign-language emphasis for abstract and translated-title metadata. Examples must not manually wrap those fields in `#emph`, `#text(lang: ...)`, or `#foreign_text`. Standalone `foreign_text` defaults to `language_tag: "en-US"` and accepts an explicit override.
+- Added expected-failure fixtures for invalid glossary fields, academic author gender, note fill/stroke values, and approval-date fields.
+- Verification in the current build environment: dependency/font audit and Python source-level checks pass; Typst compilation remains pending because the CLI is not installed here.
+
+- API-validation follow-up: required named parameters use `none` sentinels and fail with argument-path diagnostics; nested schemas reject unknown keys; optional values are validated; standalone `foreign_text` defaults to `language_tag: "en-US"` and accepts overrides; opening/abstract components apply language-aware emphasis internally. The local suite now includes 20 invalid API fixtures, including invalid width types/ranges.
+
+
+### Template and foreign-text calling convention
+
+- Every document `template` function declares `doc` as its first positional parameter. All template configuration remains named and must have a default in the Typst signature. Call templates as `template(doc, option: value)`, never as `template(doc: doc)`.
+- `foreign_text` declares its content block (`it`) as its first positional parameter and `language_tag: "en-US"` as an optional named parameter. English passages can use `#foreign_text[passage]`; other languages pass an explicit `language_tag`. This ordering is required so the trailing Typst content block binds to the body rather than being confused with the language setting.
+- The regression suite compiles a default-language `foreign_text` fixture and uses positional `doc` calls for every template wrapper.
+
+### Typst dictionary membership
+
+When validating dictionaries, use Typst's key-membership operator (`key in
+ dictionary`). Typst dictionaries have no `.has()` method. Keep content
+introspection distinct: supported content-field checks are not dictionary key
+checks. The development test runner rejects dictionary-style `.has()` calls.
+
+- Note-prefix validation follow-up: `validate_note_prefixes` is assertion-only and returns `none` for both omitted and supplied prefix arrays. Returning `()` or the original array from a standalone validator call would leak that array into Typst's implicit code-block join, causing `cannot join array with content` in note components. Added a positive compilation fixture for omitted prefixes, multiple prefixes, and status-note composition.
+
+
+### Validation return contract
+
+All public `require_*` and `validate_*` functions are assertion-only: they validate their inputs, raise an argument-specific error on failure, and return `none` on success. They must not return the validated dictionary, array, string, or content. A caller that needs a transformed value must use a separately named parser/normalizer and bind its return value explicitly (for example, `let parsed_language = parse_language_tag(...)`). This prevents standalone validation expressions from leaking non-content values into Typst's implicit block join.

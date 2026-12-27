@@ -5,12 +5,15 @@
   font_size_for_smaller_text, simple_leading_for_smaller_text, simple_spacing_for_smaller_text,
 )
 #import "../common/components/font_family.typ": base_font_size_state
+#import "../common/components/validation.typ": require_content
 
 
 // ## Template. Modelo.
 #let template(
   doc,
 ) = {
+  require_content(doc, "doc")
+
   set footnote.entry(
     gap: simple_leading_for_smaller_text,
     clearance: simple_spacing_for_smaller_text,

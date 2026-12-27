@@ -58,6 +58,8 @@ python3 scripts/test.py
 
 The dependency check compares every package reference in `src/`, `template/`, `tests/`, `docs/`, and `README.md` against `tooling/toolchain.json`, rejects unpinned or conflicting versions, checks the declared font families, and checks that the package's own version matches `typst.toml`.
 
+Validation helpers are assertion-only: successful `require_*` and `validate_*` calls return `none`. In particular, `validate_document_metadata` must not return the metadata dictionary. Callers use the original metadata value after validation; returning a dictionary from a standalone validation expression would make Typst join that dictionary with subsequent state-update content or the rendered document. The `document_metadata_validator_is_silent` fixture protects this contract, and compiling the full academic-work and article starters also exercises the validator in their templates.
+
 The test runner then:
 
 1. Verifies the exact Typst compiler version and required fonts.
@@ -66,7 +68,7 @@ The test runner then:
 4. Compiles the public API smoke fixture and a custom, slide-like document using reusable features without either document profile.
 5. Compiles metadata fixtures for one abstract/no translated titles and multiple translated titles/abstracts in an independent order.
 6. Compiles the populated article and academic-work starters.
-7. Compiles negative fixtures and requires the expected validation errors for missing titles, malformed or duplicate language tags, missing main-language abstracts, empty abstract bodies, and the academic-work foreign-language abstract requirement.
+7. Compiles negative fixtures and requires the expected validation errors for malformed metadata, missing required arguments, unsupported enum values, invalid dimensions, malformed nested dictionaries, incorrect types, and missing required content.
 8. Writes a verification report containing toolchain, package, font, successful output, and expected-failure information.
 
 Generated files are written to `.build/phase-2/` and are ignored by Git:
@@ -95,7 +97,7 @@ The first run needs network access if a pinned third-party package is not yet pr
 
 **Status: passed and visually reviewed (2026-12-27).** The maintainer ran the M1 suite with Typst `0.15.1` and Python `3.15.3`. The dependency audit passed across 98 Typst files and four exact package versions. Typst found all required system font families: Liberation Serif, Liberation Sans, and Liberation Mono. All four M1 compilation targets succeeded with deterministic creation timestamp `0`.
 
-The M2 implementation extends the runner with two metadata success fixtures, thirteen expected-failure fixtures, and source-level checks for canonical title and shared heading semantics. Those additions require a fresh run of `python3 scripts/test.py`; the previous M1 report does not validate the M2 additions.
+The M2 implementation extends the runner with metadata success fixtures, expected-failure fixtures, source-level checks for canonical title and shared heading semantics, and a signature audit covering the public module functions. The API-hardening follow-up adds argument-validation fixtures for required named arguments, invalid enum values, incorrect value types, invalid width values, malformed stroke/style dictionaries, unknown nested fields, and required collection entries. The audit ensures that configuration parameters are named and have defaults; only a final content-block argument may remain positional. These additions require a fresh run of `python3 scripts/test.py`; the previous M1 report does not validate the M2/API-hardening additions.
 
 | Output | Pages | Size | Review note |
 | --- | ---: | ---: | --- |
@@ -118,7 +120,9 @@ The M2 runner writes to `.build/phase-2/` by default. The script sets a determin
 | `tests/fixtures/reusable_features.typ` | Demonstrate reusable features in a custom page layout without article/academic-work initialization |
 | `tests/fixtures/metadata/single_abstract.typ` | Verify zero translated titles and one main-language abstract |
 | `tests/fixtures/metadata/multiple_languages.typ` | Verify multiple translated titles, multiple abstracts, independent ordering, language rendering, and section supplements |
+| `tests/fixtures/api/validated_arguments.typ` | Exercise valid named arguments, explicit optional values, stroke dictionaries, and positive length/ratio/relative widths |
 | `tests/fixtures/invalid_metadata/*.typ` | Verify metadata validation rejects invalid cases with specific diagnostics |
+| `tests/fixtures/invalid_api/*.typ` | Verify public APIs reject missing arguments, invalid values, invalid widths, and malformed nested dictionaries with specific diagnostics |
 | `template/article/main.typ` | End-to-end article starter compilation |
 | `template/academic_work/main.typ` | End-to-end academic-work starter compilation |
 
@@ -131,7 +135,115 @@ Compilation is a necessary check, not proof of visual or ABNT compliance. Review
 3. Run `python3 scripts/check_dependencies.py`.
 4. Run `python3 scripts/test.py` using the proposed compiler and fonts.
 5. Inspect all generated PDFs, including the new metadata fixtures. Record intentional visual changes and fix regressions before accepting the update.
-6. Confirm every expected-failure fixture reports its intended validation message.
+6. Confirm every expected-failure fixture reports its intended validation message, including the `invalid_api` and `invalid_metadata` suites.
 7. Update this document and the milestone status in [`design_0_3_0.md`](design_0_3_0.md).
 
 Do not use an unbounded `latest` compiler or unversioned package imports for the reproducible fixture suite.
+
+
+## Public API argument and validation rules
+
+Typst only treats parameters with defaults as named parameters. Therefore, every
+required configuration argument in a quati-abnt public API uses a `none`
+sentinel in its signature and rejects omission at the start of the function
+with an argument-specific diagnostic. For example:
+
+```typst
+#let include_opening(
+  authors: none,
+  document_metadata: none,
+) = {
+  require_array(authors, "authors", allow_empty: false)
+  require_dictionary(document_metadata, "document_metadata")
+  // Continue only after validation.
+}
+```
+
+`none` is not a fallback for required data. It exists to make the argument
+callable by name; validation must reject it when the value is mandatory.
+Optional parameters may retain meaningful defaults, but every supplied value
+must still be type-checked and constrained to the supported choices. Every
+public API must validate all configuration arguments before using them. Nested
+dictionaries are schema-checked: required fields are checked, supported fields
+are enumerated, field values are validated, and unknown keys are rejected rather
+than silently ignored. For an optional dictionary field, a present key whose
+value is `none` is equivalent to omitting that field; required fields must still
+reject `none` and empty content. When a component passes a rich record (such as
+an advisor or examiner) to a narrower formatter, it must project the shared
+fields explicitly rather than weakening the formatter's allowlist. Glossary
+entries follow the pinned Glossarium schema: `key` is required; `short` and
+`long` are semi-optional; descriptive and plural fields accept strings or
+content; `group` is a string; and `custom` is opaque user data. Use
+`prepare_glossary_entries` before registering entries so optional `none` values
+are removed before forwarding them to Glossarium. The expected diagnostic shape is
+`Invalid argument <argument_path>: <reason>`: a path such as `document_metadata.abstracts[1].language`
+followed by a reason that tells the caller how to correct it.
+
+The final content parameter remains a required positional/trailing content
+block where that is the idiomatic Typst composition syntax (for example,
+`#include_appendix(element_title: [...])[body]`). Such content blocks are not
+configuration arguments and do not need to be converted into named parameters.
+
+The bibliography feature's `cite_prose` follows Typst's native citation API:
+its first argument, `key`, is required and positional, and must be a single Typst
+`label` such as `<source_key>`. It does not accept a string citation key or an
+array of keys. Optional citation supplements remain named:
+
+```typst
+#cite_prose(<source_key>, supplement: [p. 12])
+```
+
+### Language-aware opening and abstracts
+
+Do not manually wrap translated titles or foreign-language abstracts in
+`#emph`, `#text(lang: ...)`, or `#foreign_text`. `include_opening` renders
+translated titles through the title helper, and the shared abstract component
+applies the language tag and foreign-language emphasis using `foreign_text`.
+The language in each metadata record is the source of truth. This avoids
+incorrect emphasis and keeps the document language metadata consistent.
+
+The standalone `foreign_text` helper defaults to `language_tag: "en-US"`.
+Pass a `language_tag` explicitly only when the passage uses another language.
+Use it for individual foreign words or passages outside the managed title and
+abstract APIs. Its content block is the first positional argument.
+
+
+### Template function calls
+
+All document `template` functions receive `doc` as their first positional argument.
+Configuration remains named, for example `template(doc, document_metadata: metadata)`.
+Do not pass the document as `doc: ...`.
+
+
+For `foreign_text`, the content block is the first positional argument. Its
+`language_tag` named argument defaults to `"en-US"`, so English passages can be
+written as `#foreign_text[an English phrase]`. Supply `language_tag: "pt-BR"`
+(or another supported tag) only when the passage uses another language.
+
+
+### Validation helper return contract
+
+All `require_*` helpers are assertion-only and return `none` on success. They must
+not leak validated values into Typst's implicit code-block join. For example,
+`parse_language_tag` must return its language dictionary without a string emitted
+by an earlier `require_string` call. Components that need to return validated data
+must explicitly return that data after validation. The `validation_helpers_are_silent`
+fixture checks this contract and imports the academic-work terms module that
+previously exposed the parser error.
+
+## Typst dictionary key checks
+
+Typst dictionaries do not provide a `.has()` method. Test for an optional or
+required key with the `in` operator, for example `"gender" in person` or
+`field in entry`; use `.at(key, default: none)` when retrieving a key that may
+be absent. The only `.has()` uses retained in the source inspect Typst content
+fields, not dictionaries. The local test runner enforces this distinction and
+includes a negative fixture for a missing abbreviation-list key.
+
+## Assertion-only component validators
+
+Component-local validators such as `validate_note_prefixes` must return `none` on
+success, including when optional collections are omitted. Returning a validated
+array from a standalone call in a component that later returns content causes
+Typst to join the array with that content. The `note_prefix_validation` fixture
+covers omitted prefixes, multiple prefixes, and status-note prefix composition.

@@ -63,6 +63,13 @@ either document profile:
 The templates are compositions of these features and profile-specific formatting;
 they are not prerequisites for using the exported feature modules.
 
+Prose citations use the same key type and positional convention as Typst's native
+`#cite`: pass one Typst label (not a string or an array of keys). For example:
+
+```typst
+#quati-abnt.bibliography.cite_prose(<source_key>, supplement: [p. 12])
+```
+
 On the `/packages.typ` file inside each template folder, you will find the importing of the `quati-abnt` package.
 
 ```typst
@@ -309,3 +316,33 @@ On the `/content/post_textual.typ` file, you can set the appendices and annexes.
 You can learn about Typst and about this template by reading the **guide** accessed by <https://typst.gabdumal.com/>.
 
 For a detailed guide to this template, see: <https://typst.gabdumal.com/scholar/>.
+
+## API validation and multilingual text
+
+Required named configuration arguments use a `none` signature sentinel and
+fail explicitly when omitted or invalid. `none` is not a fallback value: it
+exists so callers can use the argument by name, after which the function checks
+whether a value is required and reports the exact argument or nested field.
+Optional arguments retain defaults only where omission is supported, and every
+supplied value is checked for its type, allowed values, and relevant constraints.
+Nested dictionaries reject missing required fields and unknown keys instead of
+silently ignoring misspellings. Typst content blocks use their idiomatic positional form. All document
+`template` functions take the document as their first positional argument
+(e.g. `#quati-abnt.link.template(it, color_of_links: blue)`). Other component
+content blocks remain trailing content arguments (for example,
+`#include_appendix(element_title: [...])[body]`).
+
+Validation diagnostics use the form `Invalid argument <argument_path>: <reason>` followed by the
+argument path and a concrete reason, such as a missing field, unsupported value,
+or expected type. Public API fixtures cover both valid optional values and
+intentional failures; see `docs/development.md` for the local test workflow.
+
+For translated titles and abstracts, provide the appropriate language in
+`document_metadata`. The article opening and abstract components apply language
+metadata and foreign-language emphasis automatically. Do not manually wrap
+those values in `#emph`, `#text(lang: ...)`, or `#foreign_text`. The standalone `foreign_text` helper defaults to
+`language_tag: "en-US"`; pass `language_tag: "pt-BR"` or another supported tag
+when the passage uses a different language.
+
+
+Validation helpers are assertion-only and return `none` on success; components explicitly return validated values when needed. This avoids leaking strings or content into Typst's implicit code-block joins.

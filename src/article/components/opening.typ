@@ -1,9 +1,7 @@
 // # Opening. Abertura.
 // NBR 6022:2018 5.1.
 
-#import "../../common/components/font_family.typ": (
-  font_family_for_highlighted_text_state,
-)
+#import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../common/components/title.typ": print_title_entry
 #import "../../common/style.typ": (
   font_size_for_common_text, font_size_for_larger_text, leading_for_common_text, leading_for_larger_text,
@@ -11,20 +9,17 @@
 )
 #import "../../common/template.typ": should_use_larger_text_instead_of_uppercase_to_highlight_state
 #import "people.typ": print_people
+#import "../../common/components/document_metadata.typ": validate_document_metadata
+#import "../../common/components/validation.typ": require_array, require_dictionary
 
 #let include_opening(
-  authors: {
-    (
-      (
-        first_name: "Fulano",
-        middle_name: none,
-        last_name: "Fonseca",
-        curriculum: [E-mail: #link("mailto:fulano@email.com").],
-      ),
-    )
-  },
-  document_metadata,
+  authors: none,
+  document_metadata: none,
 ) = context {
+  require_array(authors, "authors", allow_empty: false)
+  require_dictionary(document_metadata, "document_metadata")
+  validate_document_metadata(document_metadata: document_metadata, profile: "article")
+
   set text(
     font: font_family_for_highlighted_text_state.get(),
   )
@@ -55,7 +50,7 @@
 
     // Translated titles are visual title copies, not additional document titles.
     #for translated_title in document_metadata.translated_titles [
-      #print_title_entry(translated_title)
+      #print_title_entry(title_entry: translated_title)
       #parbreak()
     ]
 

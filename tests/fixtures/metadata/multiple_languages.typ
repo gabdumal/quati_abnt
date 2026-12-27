@@ -67,7 +67,7 @@
   ),
   document_metadata: document_metadata,
 )
-#quati-abnt.article.components.include_abstracts(document_metadata)
+#quati-abnt.article.components.include_abstracts(document_metadata: document_metadata)
 #outline()
 
 = Seção principal

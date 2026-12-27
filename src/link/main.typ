@@ -1,5 +1,7 @@
 // # Link. Ligação.
 
+#import "../common/components/validation.typ": require_color, require_content
+
 
 // ## Style. Estilo.
 #let color_of_links = oklch(15%, 0.17, 264.05deg)
@@ -7,11 +9,13 @@
 
 // ## Template. Modelo.
 #let template(
+  doc,
   // Color to format links.
   color_of_links: none,
-  //
-  doc,
 ) = {
+  require_content(doc, "doc")
+  if color_of_links != none { require_color(color_of_links, "color_of_links") }
+
   // ### Links. Ligações.
   show link: it => {
     // TODO: use if type(it.dest) != label

@@ -18,7 +18,10 @@ Para incluir uma referência nessa forma, utilize o comando `cite_prose`.
 ==== Exemplo
 
 No livro "O que eu vi, o que nós veremos",
-#cite_prose(supplement: [p. 49], <dumont:1918:o_que_eu_vi_o_que_nos_veremos>) escreveu
+#cite_prose(
+  <dumont:1918:o_que_eu_vi_o_que_nos_veremos>,
+  supplement: [p. 49],
+) escreveu
 #quote[
   Perguntar-me-á o leitor porque não o construí mais cedo, ao mesmo tempo que os meus dirigíveis
 ].
@@ -36,7 +39,8 @@ Para isso, apenas utilize o símbolo `@` antes do nome da referência.
 ==== Exemplo
 
 #quote(
-  attribution: [@dumont:1918:o_que_eu_vi_o_que_nos_veremos[p. 49].],
+  attribution: [@dumont:1918:o_que_eu_vi_o_que_nos_veremos[p.
+      49].],
   block: true,
 )[
   Perguntar-me-á o leitor porque não o construí mais cedo, ao mesmo tempo que os meus dirigíveis.
@@ -53,10 +57,14 @@ De acordo com a seção 5.8 da @nbr:short 14724:2024, uma ilustração se trata 
   designação genérica de imagem, que ilustra ou elucida um texto
 ].
 Incluem-se nessa categoria desenhos, esquemas, fluxogramas,
-fotografias, gráficos, mapas, organogramas, plantas, quadros, retratos, figuras e imagens #cite(<ibge:2023:manual_elaboracao_trabalhos>).
+fotografias, gráficos, mapas, organogramas, plantas, quadros, retratos, figuras e imagens #cite(
+  <ibge:2023:manual_elaboracao_trabalhos>,
+).
 
 Acima de cada ilustração deve constar uma legenda que descreva brevemente seu conteúdo, iniciada em letra maiúscula e sem finalização com ponto final.
-Ela deve ser precedida do termo que melhor a descreve, como "Figura", "Quadro", "Gráfico", etc., seguido de seu número sequencial #cite(<abnt:2025:nbr_14724_2024>).
+Ela deve ser precedida do termo que melhor a descreve, como "Figura", "Quadro", "Gráfico", etc., seguido de seu número sequencial #cite(
+  <abnt:2025:nbr_14724_2024>,
+).
 Em geral, o Typst é capaz de identificar automaticamente o tipo de ilustração e gerar a legenda correta.
 
 Para inserir uma ilustração, deve-se utilizar o comando `figure()`.
@@ -76,8 +84,10 @@ Em seguida está um exemplo de figura.
   supplement: "Texto",
   kind: "text",
   par()[
-    Essa ilustração se trata de uma sequência de frases.\
-    Sim, uma ilustração pode ser composta de texto.\
+    Essa ilustração se trata de uma sequência de frases.
+    \
+    Sim, uma ilustração pode ser composta de texto.
+    \
     Ela pode ser utilizada para ilustrar uma ideia ou conceito.
   ],
 )
@@ -104,7 +114,9 @@ Ela é importada por meio do caminho relativo `./../../assets/images/black_squar
 
 === Ambiente de descrição
 
-Todas as ilustrações devem ser citadas no texto e inseridas o mais próximo possível da sua primeira citação #cite(<abnt:2025:nbr_14724_2024>).
+Todas as ilustrações devem ser citadas no texto e inseridas o mais próximo possível da sua primeira citação #cite(
+  <abnt:2025:nbr_14724_2024>,
+).
 
 Para isso, deve-se atribuir um rótulo à ilustração.
 Pode-se fazê-lo abrindo aspas angulares (`<>`) após o comando `figure()`, da seguinte forma: `<nome_da_ilustração>`.
@@ -127,7 +139,9 @@ Essa também é uma referência para a @figura:quadrado_preto_sem_fonte.
 A @nbr:short 14724:2024 determina que todas as ilustrações apresentem sua fonte.
 Elas também podem contar com uma nota explicativa.
 Ambas as informações devem ser apresentadas após a ilustração e alinhadas à sua margem esquerda.
-Elas também  devem ser apresentadas em fonte menor que a do texto principal e limitadas pela largura da ilustração #cite(<abnt:2025:nbr_14724_2024>).
+Elas também devem ser apresentadas em fonte menor que a do texto principal e limitadas pela largura da ilustração #cite(
+  <abnt:2025:nbr_14724_2024>,
+).
 
 Para cumprir essa exigência, devemos utilizar o ambiente `describe_figure()` em torno da ilustração.
 Esse comando recebe como parâmetros opcionais:
@@ -154,7 +168,7 @@ A @figura:quadrado_vermelho_com_fonte_implícita mostra o uso desses parâmetros
 )
 
 Caso você queira eliminar totalmente a descrição da fonte de uma imagem, defina o atributo `source` com o valor `false`, como na @figura:quadrado_vermelho_sem_fonte.
-Perceba, porém, que a @abnt exige que sempre seja  descrita a fonte.
+Perceba, porém, que a @abnt exige que sempre seja descrita a fonte.
 
 #describe_figure(
   source: false,
@@ -196,7 +210,8 @@ Nesse caso, é recomendado utilizar o comando `cite_prose` para incluir uma refe
         Quando Ismália enlouqueceu,\
         Pôs-se na torre a sonhar...\
         Viu uma lua no céu,\
-        Viu outra lua no mar.\
+        Viu outra lua no mar.
+        \
         No sonho em que se perdeu,\
         Banhou-se toda em luar...\
         Queria subir ao céu,\
@@ -413,7 +428,9 @@ O @quadro:exemplo_de_quadro ilustra o uso esperado.
 
 == Tabelas
 
-A formatação de tabelas é definida pelas Normas de apresentação tabular do @ibge #cite(<ibge:1993:normas_apresentacao_tabular>).
+A formatação de tabelas é definida pelas Normas de apresentação tabular do @ibge #cite(
+  <ibge:1993:normas_apresentacao_tabular>,
+).
 Para inclui-las no documento, utilizamos os comandos `describe_figure` e `figure`.
 
 Dentro desse bloco, abrimos um ambiente de formatação da tabela com o comando `format_table`.
@@ -428,7 +445,7 @@ A @tabela:ingredientes se trata de uma tabela simples, com poucas linhas de dado
     block(
       width: 50%,
       format_table(
-        table(
+        body: table(
           columns: (5fr, 3fr),
           table.header([Ingrediente], [Quantidade]),
           [Farinha de trigo], [2 xícaras],
@@ -454,7 +471,7 @@ Dessa forma, ambos são incluídos em todas as páginas que a tabela ocupar.
   [#figure(
     caption: "Dados de vendas mensais por região no Brasil (2023-2024)",
     format_table(
-      table(
+      body: table(
         columns: (1.25fr, 1fr, 1fr, 1fr, 1fr),
         table.header([Região], [Mês/Ano], [Vendas (R#sym.dollar)], [Unidades], [Crescimento (%)]),
         [Norte], [Jan/2023], [R#sym.dollar 125.430,00], [1.254], [--],
@@ -531,7 +548,8 @@ Dessa forma, ambos são incluídos em todas as páginas que a tabela ocupar.
 
 == Equações
 
-Equações podem ser escritas dentro de um ambiente cercado por `$ ... $`.
+Equações podem ser escritas dentro de um ambiente cercado por `$ ... $`
+.
 
 $ a^2 + b^2 = c^2 $
 
@@ -614,10 +632,13 @@ Esses ambientes são exemplificados pelo @esquema:uct_adaptada abaixo, que é co
   source: [
     adaptado de
     #cite_prose(
-      supplement: [p. 2505],
       <swiechowski:2022:monte_carlo_tree_search>,
+      supplement: [p. 2505],
     )
-    #cite_prose(supplement: [p. 486], <silver:2016:mastering_game_go>).
+    #cite_prose(
+      <silver:2016:mastering_game_go>,
+      supplement: [p. 486],
+    ).
   ],
 )[
   #figure(
@@ -641,7 +662,9 @@ Esses ambientes são exemplificados pelo @esquema:uct_adaptada abaixo, que é co
         - $m^*$ é o nó que representa o @movimento ótimo selecionado pela diretriz;
         - $M(s)$ é o conjunto de nós que representam os @movimento:pl válidos a partir do @estado $s$, segundo as regras do @jogo;
         - $Q(s,m)$ é a qualidade da @partida calculada por meio de simulações ao jogar o @movimento $m$ no @estado $s$;
-        - $X(s,m)$ é o componente de @exploração (#glossarium.gls-custom("exploração")) calculado ao jogar o @movimento $m$ no @estado $s$;
+        - $X(s,m)$ é o componente de @exploração (#glossarium.gls-custom(
+            "exploração",
+          )) calculado ao jogar o @movimento $m$ no @estado $s$;
         - $V(s)$ é quantidade de vezes em que o nó que guarda o @estado $s$ foi visitado nas iterações anteriores;
         - $V(s,m)$ é a quantidade de vezes em que o nó que representa o @movimento $m$ foi visitado nas interações anteriores;
         - $P(s,m)$ é a qualidade previamente atribuída pelo modelo de @resnet para jogar o @movimento $m$ no estado $s$;

@@ -9,7 +9,11 @@
 
 // ## Glossary. Glossário.
 #show: glossarium.make-glossary
-#glossarium.register-glossary(glossaries_entries)
+#let prepared_glossaries_entries = quati-abnt.common.components.prepare_glossary_entries(
+  entries: glossaries_entries,
+  argument_name: "glossaries_entries",
+)
+#glossarium.register-glossary(prepared_glossaries_entries)
 
 
 // ## Template. Modelo.

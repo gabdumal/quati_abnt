@@ -2,8 +2,11 @@
 // NBR 14724:2024 5.9, IBGE Apresentação tabular 1993
 
 #import "../style.typ": font_size_for_smaller_text, simple_leading_for_smaller_text, simple_spacing_for_smaller_text
+#import "validation.typ": require_content
 
-#let format_table(body) = {
+#let format_table(body: none) = {
+  require_content(body, "body")
+
   // IBGE Apresentação tabular 1993 4.3.3
   // Tables should not have vertical lines
   // Tables should have horizontal lines only around header and at bottom of the table

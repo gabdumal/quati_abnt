@@ -158,19 +158,19 @@
   )
 }
 
-// Type of work — required. The type of academic work, such as "trabalho de conclusão de curso", "dissertação", or "tese".
-// Tipo de trabalho — obrigatório. O tipo de trabalho acadêmico, como "trabalho de conclusão de curso", "dissertação" ou "tese".
+// Type of work — required. The type of academic work.
+// Tipo de trabalho — obrigatório. O tipo de trabalho acadêmico.
 #let type_of_work = {
   (
-    name: "trabalho de conclusão de curso",
+    name: "Trabalho de Conclusão de Curso",
     gender: "m",
   )
   //   (
-  //     name: "dissertação",
+  //     name: "Dissertação",
   //     gender: "f",
   //   )
   //   (
-  //     name: "tese",
+  //     name: "Tese",
   //     gender: "f",
   //   )
 }

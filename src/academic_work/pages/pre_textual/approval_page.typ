@@ -15,100 +15,81 @@
 #import "../../components/nature.typ": print_nature
 #import "../../components/page.typ": not_number_page, should_consider_only_odd_pages
 #import "../../components/people.typ": print_people
+#import "../../../common/components/document_metadata.typ": validate_document_metadata
+#import "../../../common/components/validation.typ": (
+  require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of, require_optional_content, require_optional_one_of,
+)
 
 #let include_approval_page(
-  authors: {
-    (
-      (
-        first_name: "Fulano",
-        middle_name: none,
-        last_name: "Fonseca",
-        gender: "m",
-      ),
-    )
-  },
-  document_metadata,
-  volume_number: {
-    // "1"
-  },
-  organization: {
-    (
-      name: "Nome da organização",
-      gender: "m",
-    )
-  },
-  program: {
-    // (
-    //   name: "Nome do programa",
-    //   gender: "m",
-    // )
-  },
-  type_of_work: {
-    (
-      name: "trabalho de conclusão de curso",
-      gender: "m",
-    )
-  },
-  degree: {
-    // (
-    //   name: "bacharelado",
-    //   title: (
-    //     masculine: "bacharel",
-    //     feminine: "bacharela",
-    //   ),
-    // )
-  },
-  degree_topic: { "Tema do trabalho" },
-  area_of_concentration: {
-    // "Área de concentração"
-  },
-  advisors: {
-    (
-      (
-        first_name: "Ciclana",
-        middle_name: "de",
-        last_name: "Castro",
-        gender: "f",
-        prefix: {
-          // "Profª Drª"
-        },
-        organization: (
-          name: "Nome da organização",
-          gender: "f",
-        ),
-      ),
-    )
-  },
-  examination_committee: {
-    (
-      (
-        first_name: "Beltrano",
-        middle_name: none,
-        last_name: "Borges",
-        gender: "m",
-        prefix: {
-          "Prof. Dr."
-        },
-        organization: (
-          name: "Nome da organização",
-          gender: "f",
-        ),
-      ),
-    )
-  },
-  address: { "Local" },
-  year: { "Ano" },
-  custom_nature: {
-    "Natureza do trabalho."
-  },
-  approval_date: {
-    (
-      day: [dia],
-      month: [mês por extenso],
-      year: [ano],
-    )
-  },
+  authors: none,
+  document_metadata: none,
+  volume_number: none,
+  organization: none,
+  program: none,
+  type_of_work: none,
+  degree: none,
+  degree_topic: none,
+  area_of_concentration: none,
+  advisors: none,
+  examination_committee: none,
+  address: none,
+  year: none,
+  custom_nature: none,
+  approval_date: none,
 ) = context {
+  require_array(authors, "authors", allow_empty: false)
+  require_dictionary(document_metadata, "document_metadata")
+  validate_document_metadata(document_metadata: document_metadata, profile: "academic_work")
+  require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
+  require_content(organization.name, "organization.name")
+  if custom_nature == none {
+    require_one_of(organization.at("gender", default: none), "organization.gender", ("m", "f"))
+  } else if "gender" in organization {
+    require_optional_one_of(organization.gender, "organization.gender", ("m", "f"))
+  }
+  require_dictionary_fields(type_of_work, "type_of_work", ("gender",), allowed_fields: ("name", "gender"))
+  require_one_of(type_of_work.gender, "type_of_work.gender", ("m", "f"))
+  if "name" in type_of_work { require_optional_content(type_of_work.name, "type_of_work.name") }
+  require_array(advisors, "advisors", allow_empty: false)
+  require_array(examination_committee, "examination_committee")
+  require_content(address, "address")
+  require_content(year, "year")
+  require_dictionary_fields(
+    approval_date,
+    "approval_date",
+    ("day", "month", "year"),
+    allowed_fields: ("day", "month", "year"),
+  )
+  for field in ("day", "month", "year") {
+    require_content(approval_date.at(field, default: none), "approval_date." + field)
+  }
+  if volume_number != none { require_content(volume_number, "volume_number") }
+  if area_of_concentration != none { require_content(area_of_concentration, "area_of_concentration") }
+  if custom_nature != none { require_content(custom_nature, "custom_nature") }
+  if program != none {
+    require_dictionary_fields(program, "program", ("name", "gender"), allowed_fields: ("name", "gender"))
+    require_content(program.name, "program.name")
+    require_one_of(program.gender, "program.gender", ("m", "f"))
+  }
+  if degree != none {
+    require_dictionary_fields(degree, "degree", ("name", "title"), allowed_fields: ("name", "title"))
+    require_content(degree.name, "degree.name")
+    require_dictionary_fields(
+      degree.title,
+      "degree.title",
+      ("masculine", "feminine"),
+      allowed_fields: ("masculine", "feminine"),
+    )
+    require_content(degree.title.masculine, "degree.title.masculine")
+    require_content(degree.title.feminine, "degree.title.feminine")
+  }
+  if degree_topic != none { require_content(degree_topic, "degree_topic") }
+  if custom_nature == none {
+    require_dictionary_fields(program, "program", ("name", "gender"), allowed_fields: ("name", "gender"))
+    require_dictionary_fields(degree, "degree", ("name", "title"), allowed_fields: ("name", "title"))
+    require_content(degree_topic, "degree_topic")
+  }
+
   not_number_page(
     not_start_on_new_page()[
       #page()[
@@ -128,7 +109,7 @@
         #v(0.25fr)
 
         // Title
-        #print_title_entry(document_metadata.main_title)
+        #print_title_entry(title_entry: document_metadata.main_title, emphasize: false)
 
         #if volume_number != none [
           Volume #volume_number
@@ -167,7 +148,7 @@
 
         #align(start)[
           #set par(first-line-indent: 0cm)
-          Aprovad#get_gender_ending(type_of_work.gender) em
+          Aprovad#get_gender_ending(gender: type_of_work.gender) em
           #approval_date.day
           de #approval_date.month
           de #approval_date.year

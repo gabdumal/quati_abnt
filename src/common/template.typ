@@ -9,6 +9,9 @@
 #import "components/heading.typ": format_heading
 #import "components/document_metadata.typ": parse_language_tag
 #import "components/title.typ": get_title_content
+#import "components/validation.typ": (
+  require_boolean, require_content, require_dictionary_fields, require_font_family, require_text_size,
+)
 #import "components/quote.typ": format_quote
 #import "style.typ": (
   base_font_size, indentation_for_paragraphs, indentation_for_subparagraphs, leading_for_common_text, paper_size,
@@ -26,7 +29,7 @@
   doc,
   //
   // Shared document metadata. Profile templates validate profile-specific requirements.
-  document_metadata,
+  document_metadata: none,
   //
   // Base font size.
   base_font_size: base_font_size,
@@ -40,6 +43,18 @@
   // Whether to use uppercase as typographic highlight.
   should_use_larger_text_instead_of_uppercase_to_highlight: false,
 ) = {
+  require_content(doc, "doc")
+  require_dictionary_fields(document_metadata, "document_metadata", ("main_title",))
+  require_text_size(base_font_size, "base_font_size")
+  require_font_family(font_family_for_common_text, "font_family_for_common_text")
+  require_font_family(font_family_for_highlighted_text, "font_family_for_highlighted_text")
+  require_font_family(font_family_for_math_text, "font_family_for_math_text")
+  require_font_family(font_family_for_monospaced_text, "font_family_for_monospaced_text")
+  require_boolean(
+    should_use_larger_text_instead_of_uppercase_to_highlight,
+    "should_use_larger_text_instead_of_uppercase_to_highlight",
+  )
+
   font_family_for_common_text_state.update(font_family_for_common_text)
   font_family_for_highlighted_text_state.update(font_family_for_highlighted_text)
   font_family_for_math_text_state.update(font_family_for_math_text)
@@ -51,10 +66,10 @@
   base_font_size_state.update(base_font_size)
 
   // ## Document metadata and language. Metadados e idioma do documento.
-  let language = parse_language_tag(document_metadata.main_title.language)
+  let language = parse_language_tag(language_tag: document_metadata.main_title.language)
   // Typst's native document title is the single semantic source of truth.
   // Other pages may render visual copies with print_title_entry.
-  set document(title: get_title_content(document_metadata.main_title))
+  set document(title: get_title_content(title_entry: document_metadata.main_title))
   set text(
     lang: language.lang,
     region: language.region,

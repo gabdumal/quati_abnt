@@ -4,16 +4,19 @@
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../components/heading.typ": not_start_on_new_page
 #import "../../components/page.typ": not_count_page, not_number_page
+#import "../../../common/components/validation.typ": require_content
 
 #let include_custom_cataloging_in_publication(
   body,
 ) = context {
+  require_content(body, "body")
   set page(
     margin: 0cm,
   )
   set text(
     font: font_family_for_highlighted_text_state.get(),
   )
+
   not_number_page(
     not_start_on_new_page()[
       // The UFJF manual (2023), section 2.4, excludes cataloging data from the page count.

@@ -7,43 +7,41 @@
 #import "../../components/institutional_information.typ": print_institutional_information
 #import "../../components/page.typ": not_count_page, not_number_page, should_consider_only_odd_pages
 #import "../../components/people.typ": print_people
+#import "../../../common/components/document_metadata.typ": validate_document_metadata
+#import "../../../common/components/validation.typ": (
+  require_array, require_content, require_dictionary, require_dictionary_fields, require_optional_one_of,
+)
 
 #let include_cover(
-  organization: {
-    (
-      name: "Nome da organização",
-      gender: "m",
-    )
-  },
-  institution: {
-    // (
-    //   name: "Nome da instituição",
-    //   gender: "m",
-    // )
-  },
-  program: {
-    // (
-    //   name: "Nome do programa",
-    //   gender: "m",
-    // )
-  },
-  authors: {
-    (
-      (
-        first_name: "Fulano",
-        middle_name: none,
-        last_name: "Fonseca",
-        gender: "m",
-      ),
-    )
-  },
-  document_metadata,
-  volume_number: {
-    // "1"
-  },
-  address: { "Local" },
-  year: { "Ano" },
+  organization: none,
+  institution: none,
+  program: none,
+  authors: none,
+  document_metadata: none,
+  volume_number: none,
+  address: none,
+  year: none,
 ) = context {
+  require_array(authors, "authors", allow_empty: false)
+  require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
+  require_content(organization.name, "organization.name")
+  if "gender" in organization { require_optional_one_of(organization.gender, "organization.gender", ("m", "f")) }
+  require_dictionary(document_metadata, "document_metadata")
+  validate_document_metadata(document_metadata: document_metadata, profile: "academic_work")
+  require_content(address, "address")
+  require_content(year, "year")
+  if institution != none {
+    require_dictionary_fields(institution, "institution", ("name",), allowed_fields: ("name", "gender"))
+    require_content(institution.name, "institution.name")
+    if "gender" in institution { require_optional_one_of(institution.gender, "institution.gender", ("m", "f")) }
+  }
+  if program != none {
+    require_dictionary_fields(program, "program", ("name",), allowed_fields: ("name", "gender"))
+    require_content(program.name, "program.name")
+    if "gender" in program { require_optional_one_of(program.gender, "program.gender", ("m", "f")) }
+  }
+  if volume_number != none { require_content(volume_number, "volume_number") }
+
   not_number_page(
     not_count_page(
       not_start_on_new_page()[
@@ -76,7 +74,7 @@
           #v(0.5fr)
 
           // Title
-          #print_title_entry(document_metadata.main_title)
+          #print_title_entry(title_entry: document_metadata.main_title, emphasize: false)
 
           #v(1fr)
 

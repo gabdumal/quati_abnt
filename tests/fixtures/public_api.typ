@@ -23,5 +23,14 @@
 
 Public API smoke test.
 
-#assert(quati-abnt.common.components.parse_language_tag("pt-BR").canonical == "pt-br")
-#assert(quati-abnt.common.components.parse_language_tag("zh-Hant-TW").canonical == "zh-hant-tw")
+#let portuguese_tag = quati-abnt.common.components.parse_language_tag(language_tag: "pt-BR")
+#assert(portuguese_tag.lang == "pt")
+#assert(portuguese_tag.script == auto)
+#assert(portuguese_tag.region == "BR")
+#assert(portuguese_tag.canonical == "pt-br")
+
+#let traditional_chinese_tag = quati-abnt.common.components.parse_language_tag(language_tag: "zh-Hant-TW")
+#assert(traditional_chinese_tag.lang == "zh")
+#assert(traditional_chinese_tag.script == "hant")
+#assert(traditional_chinese_tag.region == "TW")
+#assert(traditional_chinese_tag.canonical == "zh-hant-tw")

@@ -15,7 +15,7 @@
 
 #include_glossary_page(
   disable_back_references: true,
-  glossary_entries,
+  entries: glossary_entries,
 )
 
 // ====================

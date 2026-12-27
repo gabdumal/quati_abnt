@@ -15,4 +15,4 @@
   document_metadata: document_metadata,
 )
 
-#include_abstracts(document_metadata)
+#include_abstracts(document_metadata: document_metadata)

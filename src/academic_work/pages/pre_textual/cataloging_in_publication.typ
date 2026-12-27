@@ -3,106 +3,31 @@
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../../common/components/text.typ": capitalize_first_letter
-#import "../../../common/components/document_metadata.typ": get_abstract_for_language
+#import "../../../common/components/document_metadata.typ": get_abstract_for_language, validate_document_metadata
 #import "../../../common/components/title.typ": print_title_entry
+#import "../../../common/components/validation.typ": (
+  require_array, require_content, require_dictionary, require_dictionary_fields, require_optional_one_of,
+)
 #import "../../../common/style.typ": font_size_for_smaller_text, simple_leading_for_smaller_text
-#import "../../components/advisors.typ": get_advisor_role
+#import "../../components/advisors.typ": get_advisor_role, validate_advisor
 #import "../../components/heading.typ": not_start_on_new_page
 #import "../../components/page.typ": (
   not_count_page, not_number_page, quantity_of_counted_pages, should_consider_only_odd_pages,
 )
-#import "../../components/people.typ": print_people, print_person
-
-#let parameters = (
-  authors: {
-    (
-      (
-        first_name: "Fulano",
-        middle_name: none,
-        last_name: "Fonseca",
-        gender: "m",
-      ),
-    )
-  },
-  document_metadata: (
-    main_title: (
-      language: "pt-BR",
-      text: [Título do trabalho],
-      subtitle: none,
-    ),
-    translated_titles: (),
-    abstracts: (
-      (
-        language: "pt-BR",
-        element_title: [Resumo],
-        body: [Conteúdo do resumo.],
-        keywords_title: [Palavras-chave],
-        keywords: ("primeira palavra-chave",),
-      ),
-    ),
-  ),
-  volume_number: {
-    // "1"
-  },
-  address: { "Local" },
-  year: { "Ano" },
-  advisors: {
-    (
-      (
-        first_name: "Ciclana",
-        middle_name: "de",
-        last_name: "Castro",
-        gender: "f",
-      ),
-    )
-  },
-  type_of_work: {
-    (
-      name: "trabalho de conclusão de curso",
-      gender: "m",
-    )
-  },
-  degree: {
-    (
-      name: "bacharelado",
-      title: (
-        masculine: "bacharel",
-        feminine: "bacharela",
-      ),
-    )
-  },
-  organization: {
-    (
-      name: "Nome da organização",
-      gender: "m",
-    )
-  },
-  institution: {
-    // (
-    //   name: "Nome da instituição",
-    //   gender: "m",
-    // )
-  },
-  program: {
-    // (
-    //   name: "Nome do programa",
-    //   gender: "m",
-    // )
-  },
-)
+#import "../../components/people.typ": get_person_name_fields, print_people, print_person
 
 #let page_definitions(
-  authors: parameters.authors,
-  document_metadata: parameters.document_metadata,
-  volume_number: parameters.volume_number,
-  address: parameters.address,
-  year: parameters.year,
-  advisors: parameters.advisors,
-  type_of_work: parameters.type_of_work,
-  degree: parameters.degree,
-  organization: parameters.organization,
-  institution: parameters.institution,
-  program: parameters.program,
+  authors: none,
+  document_metadata: none,
+  volume_number: none,
+  address: none,
+  year: none,
+  advisors: none,
+  type_of_work: none,
+  degree: none,
+  organization: none,
+  institution: none,
+  program: none,
 ) = page()[
   #set align(center + bottom)
   #set text(
@@ -122,10 +47,10 @@
   )[
     #set align(start + horizon)
 
-    #print_person(person: authors.at(0), last_name_first: true).
+    #print_person(person: authors.first(), last_name_first: true).
     #parbreak()
 
-    #print_title_entry(document_metadata.main_title, with_weight: false)
+    #print_title_entry(title_entry: document_metadata.main_title, emphasize: false, with_weight: false)
     #sym.slash
     #print_people(people: authors).
     #sym.dash.en
@@ -141,16 +66,24 @@
     #let is_first_advisor = true
     #for advisor in advisors {
       [
-        #capitalize_first_letter(get_advisor_role(gender: advisor.gender, is_co_advisor: not is_first_advisor)):
-        #print_person(person: advisor)
+        #capitalize_first_letter(
+          get_advisor_role(
+            gender: advisor.gender,
+            is_co_advisor: not is_first_advisor,
+          ),
+        ):
+        #print_person(
+          person: get_person_name_fields(
+            person: advisor,
+            argument_name: "advisor",
+          ),
+        )
         #parbreak()
       ]
       is_first_advisor = false
     }
 
-    #if (
-      type_of_work.name == "trabalho de conclusão de curso"
-    ) [Trabalho de Conclusão de Curso] else [#capitalize_first_letter(type_of_work.name)]
+    #type_of_work.name
     (#degree.name)
     #sym.dash.en
     #organization.name#if institution != none { [, #institution.name] }.
@@ -160,8 +93,8 @@
     #parbreak()#linebreak()
 
     #let main_language_abstract = get_abstract_for_language(
-      document_metadata,
-      document_metadata.main_title.language,
+      document_metadata: document_metadata,
+      language_tag: document_metadata.main_title.language,
     )
     #let keywords_counter = 1
     #for keyword in main_language_abstract.keywords {
@@ -172,7 +105,7 @@
     #let notes_counter = 1
     #for advisor in advisors {
       numbering("I. ", notes_counter)
-      [#print_person(person: advisor, last_name_first: true),
+      [#print_person(person: get_person_name_fields(person: advisor, argument_name: "advisor"), last_name_first: true),
         #if notes_counter > 1 { "co" }orient.
       ]
       notes_counter += 1
@@ -190,18 +123,57 @@
 ]
 
 #let include_cataloging_in_publication(
-  authors: parameters.authors,
-  document_metadata: parameters.document_metadata,
-  volume_number: parameters.volume_number,
-  address: parameters.address,
-  year: parameters.year,
-  advisors: parameters.advisors,
-  type_of_work: parameters.type_of_work,
-  degree: parameters.degree,
-  organization: parameters.organization,
-  institution: parameters.institution,
-  program: parameters.program,
+  authors: none,
+  document_metadata: none,
+  volume_number: none,
+  address: none,
+  year: none,
+  advisors: none,
+  type_of_work: none,
+  degree: none,
+  organization: none,
+  institution: none,
+  program: none,
 ) = context {
+  require_array(authors, "authors", allow_empty: false)
+  require_dictionary(document_metadata, "document_metadata")
+  validate_document_metadata(document_metadata: document_metadata, profile: "academic_work")
+  require_content(address, "address")
+  require_content(year, "year")
+  require_array(advisors, "advisors", allow_empty: false)
+  for index in range(advisors.len()) {
+    validate_advisor(advisors.at(index), argument_name: "advisors[" + str(index) + "]")
+  }
+  require_dictionary_fields(type_of_work, "type_of_work", ("name",), allowed_fields: ("name", "gender"))
+  require_content(type_of_work.name, "type_of_work.name")
+  if "gender" in type_of_work { require_optional_one_of(type_of_work.gender, "type_of_work.gender", ("m", "f")) }
+  require_dictionary_fields(degree, "degree", ("name",), allowed_fields: ("name", "title"))
+  require_content(degree.name, "degree.name")
+  if "title" in degree and degree.title != none {
+    require_dictionary_fields(
+      degree.title,
+      "degree.title",
+      ("masculine", "feminine"),
+      allowed_fields: ("masculine", "feminine"),
+    )
+    require_content(degree.title.masculine, "degree.title.masculine")
+    require_content(degree.title.feminine, "degree.title.feminine")
+  }
+  require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
+  require_content(organization.name, "organization.name")
+  if "gender" in organization { require_optional_one_of(organization.gender, "organization.gender", ("m", "f")) }
+  if volume_number != none { require_content(volume_number, "volume_number") }
+  if institution != none {
+    require_dictionary_fields(institution, "institution", ("name",), allowed_fields: ("name", "gender"))
+    require_content(institution.name, "institution.name")
+    if "gender" in institution { require_optional_one_of(institution.gender, "institution.gender", ("m", "f")) }
+  }
+  if program != none {
+    require_dictionary_fields(program, "program", ("name",), allowed_fields: ("name", "gender"))
+    require_content(program.name, "program.name")
+    if "gender" in program { require_optional_one_of(program.gender, "program.gender", ("m", "f")) }
+  }
+
   not_number_page(
     not_start_on_new_page()[
       // The UFJF manual (2023), section 2.4, excludes cataloging data from the page count.

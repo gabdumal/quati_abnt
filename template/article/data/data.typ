@@ -13,8 +13,8 @@
   translated_titles: (
     (
       language: "en-US",
-      text: emph[Writing guide],
-      subtitle: emph[scientific paper],
+      text: [Writing guide],
+      subtitle: [scientific paper],
     ),
   ),
   abstracts: (

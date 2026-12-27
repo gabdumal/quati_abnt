@@ -3,6 +3,9 @@
 #import "../common/style.typ": base_font_size, margin_bottom, margin_end, margin_start, margin_top
 #import "../common/template.typ": template as common_template
 #import "../common/components/document_metadata.typ": validate_document_metadata
+#import "../common/components/validation.typ": (
+  require_boolean, require_content, require_dictionary, require_font_family, require_text_size,
+)
 
 #let template(
   doc,
@@ -25,7 +28,19 @@
   // Whether to number pages and print its number on the header.
   should_number_pages: true,
 ) = {
-  validate_document_metadata(document_metadata, profile: "article")
+  require_content(doc, "doc")
+  require_dictionary(document_metadata, "document_metadata")
+  require_text_size(base_font_size, "base_font_size")
+  require_font_family(font_family_for_common_text, "font_family_for_common_text")
+  require_font_family(font_family_for_highlighted_text, "font_family_for_highlighted_text")
+  require_font_family(font_family_for_math_text, "font_family_for_math_text")
+  require_font_family(font_family_for_monospaced_text, "font_family_for_monospaced_text")
+  require_boolean(
+    should_use_larger_text_instead_of_uppercase_to_highlight,
+    "should_use_larger_text_instead_of_uppercase_to_highlight",
+  )
+  require_boolean(should_number_pages, "should_number_pages")
+  validate_document_metadata(document_metadata: document_metadata, profile: "article")
 
   // ## Page. Página.
   set page(

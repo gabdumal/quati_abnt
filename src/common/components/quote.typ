@@ -5,12 +5,17 @@
   font_size_for_common_text, font_size_for_smaller_text, leading_for_common_text, simple_leading_for_smaller_text,
   simple_spacing_for_smaller_text, spacing_for_common_text,
 )
+#import "validation.typ": require_boolean, require_content
 
 #let format_quote(
   indent: true,
   smaller_text: true,
   body,
 ) = {
+  require_boolean(indent, "indent")
+  require_boolean(smaller_text, "smaller_text")
+  require_content(body, "body")
+
   let font_size = font_size_for_common_text
   let leading = leading_for_common_text
   let spacing = spacing_for_common_text

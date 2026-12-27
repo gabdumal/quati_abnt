@@ -208,7 +208,7 @@
 
 #if (abbreviations_entries.len() > 0) {
   include_list_of_abbreviations_page(
-    abbreviations_entries,
+    abbreviations_entries: abbreviations_entries,
   )
 }
 // ====================
@@ -220,7 +220,7 @@
 
 #if (symbols_entries.len() > 0) {
   include_list_of_symbols_page(
-    symbols_entries,
+    symbols_entries: symbols_entries,
   )
 }
 // ====================

@@ -6,6 +6,9 @@
   simple_spacing_for_smaller_text, spacing_around_figure, spacing_for_common_text,
 )
 #import "figure_footer.typ": figure_footer
+#import "validation.typ": (
+  fail_argument, require_array, require_boolean, require_content, require_one_of, require_relative_width,
+)
 
 #let format_caption_of_figure(
   width: auto,
@@ -56,6 +59,8 @@
   source: none,
   width: auto,
 ) = {
+  require_relative_width(width, "width")
+
   set align(center)
   block(
     above: spacing_for_common_text,
@@ -76,6 +81,15 @@
   sticky: false,
   it,
 ) = {
+  require_boolean(include_information, "include_information")
+  require_boolean(sticky, "sticky")
+  if note != none and type(note) == array {
+    require_array(note, "note", allow_empty: false)
+    for index in range(note.len()) { require_content(note.at(index), "note[" + str(index) + "]") }
+  }
+  if source != none and source != false { require_content(source, "source") }
+  require_content(it.body, "figure.body")
+
   layout(
     size => {
       let width_of_figure_body = measure(
@@ -138,6 +152,19 @@
   sticky: false,
   body,
 ) = {
+  require_one_of(placement, "placement", (none, auto, top, bottom))
+  require_boolean(sticky, "sticky")
+  if note != none {
+    if type(note) == array {
+      require_array(note, "note", allow_empty: false)
+      for index in range(note.len()) { require_content(note.at(index), "note[" + str(index) + "]") }
+    } else {
+      require_content(note, "note")
+    }
+  }
+  if source != none and source != false { require_content(source, "source") }
+  require_content(body, "body")
+
   set block(breakable: true)
   set grid(gutter: spacing_for_common_text)
 
@@ -154,14 +181,12 @@
     if placement == none {
       figure_with_spacing_around(formatted_figure)
     } else {
-      let alignment = if (
-        placement == auto
-      ) {
+      let alignment = if placement == auto {
         auto
       } else if (placement == top or placement == bottom) {
         placement + center
       } else {
-        panic("Placement should be one of the following options: none, auto, top, bottom")
+        fail_argument("placement", "expected one of none, auto, top, or bottom.")
       }
 
       place(

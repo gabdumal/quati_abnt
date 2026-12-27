@@ -39,7 +39,7 @@ Você pode criar uma nota com um prefixo.
 Para isso, utilize o comando `editor_note`, definindo o parâmetro `prefixes` com o texto desejado no parâmetro `body`.
 
 #editor_note(
-  prefixes: (body: [Prefixo]),
+  prefixes: ((body: [Prefixo]),),
 )[
   Nota prefixada.
 ]
@@ -52,7 +52,7 @@ Você pode definir os demais atributos normalmente para uma nota com prefixo.
 
 #editor_note(
   fill: yellow,
-  prefixes: (body: [Prefixo]),
+  prefixes: ((body: [Prefixo]),),
   stroke: blue,
 )[
   Nota prefixada.
@@ -63,8 +63,10 @@ Você também pode definir a cor do prefixo diretamente, utilizando o parâmetro
 
 #editor_note(
   prefixes: (
-    body: [Prefixo],
-    fill: yellow,
+    (
+      body: [Prefixo],
+      fill: yellow,
+    ),
   ),
 )[
   Nota prefixada.
@@ -77,9 +79,11 @@ Sinta-se livre para editar cada uma dessas propriedades independentemente.
   fill: blue.lighten(80%),
   stroke: blue.lighten(60%),
   prefixes: (
-    body: [Prefixo],
-    fill: yellow,
-    stroke: yellow.darken(10%),
+    (
+      body: [Prefixo],
+      fill: yellow,
+      stroke: yellow.darken(10%),
+    ),
   ),
 )[
   Nota prefixada.
@@ -130,12 +134,15 @@ Neste modelo, definimos uma nota utilizada para indicar que se deve revisar dete
 
 === Notas de autores
 
-Você também pode definir no arquivo `/components.typ` notas para cada um dos autores. Definimos neste guia notas para o Gabriel e para a Alice.
+Você também pode definir no arquivo `/components.typ` notas para cada um dos autores.
+Definimos neste guia notas para o Gabriel e para a Alice.
 
 #note_from_gabriel[Nota do Gabriel.]
 #note_from_alice[Nota da Alice.]
 
-As notas de autores podem ser compostas com notas de estado. Para isso, defina o parâmetro `note` com o comando utilizado para criar a nota de estado desejada. O exemplo a seguir cria uma nota do tipo `todo_note` para o Gabriel.
+As notas de autores podem ser compostas com notas de estado.
+Para isso, defina o parâmetro `note` com o comando utilizado para criar a nota de estado desejada.
+O exemplo a seguir cria uma nota do tipo `todo_note` para o Gabriel.
 
 #note_from_gabriel(
   note: todo_note,
@@ -223,7 +230,7 @@ Observe exemplos de termos que representam abreviaturas ou siglas.
 
 === Lista de símbolos
 
-Observe exemplos de  termos que representam símbolos.
+Observe exemplos de termos que representam símbolos.
 É recomendado que eles apresentem uma entrada de descrição, que será exibida no glossário.
 
 #list(

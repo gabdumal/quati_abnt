@@ -40,6 +40,6 @@
     field: field,
     plural: plural,
     terms_entries: terms_entries,
-    term_key,
+    term_key: term_key,
   )
 }

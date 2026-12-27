@@ -9,9 +9,22 @@
 
 // ## Glossary. Glossário.
 #show: glossarium.make-glossary
-#glossarium.register-glossary(abbreviations_entries)
-#glossarium.register-glossary(symbols_entries)
-#glossarium.register-glossary(glossary_entries)
+#let prepared_abbreviations_entries = quati-abnt.common.components.prepare_glossary_entries(
+  entries: abbreviations_entries,
+  argument_name: "abbreviations_entries",
+)
+#let prepared_symbols_entries = quati-abnt.common.components.prepare_glossary_entries(
+  entries: symbols_entries,
+  argument_name: "symbols_entries",
+)
+#let prepared_glossary_entries = quati-abnt.common.components.prepare_glossary_entries(
+  entries: glossary_entries,
+  argument_name: "glossary_entries",
+)
+
+#glossarium.register-glossary(prepared_abbreviations_entries)
+#glossarium.register-glossary(prepared_symbols_entries)
+#glossarium.register-glossary(prepared_glossary_entries)
 
 
 // ## Template. Modelo.

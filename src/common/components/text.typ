@@ -1,8 +1,8 @@
 // # Text. Texto.
 
-#let capitalize_first_letter = text => {
-  if text == none {
-    none
-  }
-  upper(text.at(0)) + text.slice(1)
+#import "validation.typ": require_string
+
+#let capitalize_first_letter(it) = {
+  require_string(it, "it")
+  upper(it.at(0)) + it.slice(1)
 }

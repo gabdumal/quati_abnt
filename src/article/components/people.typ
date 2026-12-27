@@ -1,21 +1,28 @@
 // # People. Pessoas.
 
 #import "../../common/components/font_family.typ": font_family_for_common_text_state
+#import "../../common/components/validation.typ": (
+  require_array, require_content, require_dictionary_fields, require_optional_one_of,
+)
 
 #let print_person(
-  person: (
-    first_name: "Fulano",
-    middle_name: none,
-    last_name: "Fonseca",
-    curriculum: [E-mail: #link("mailto:fulano@email.com").],
-  ),
+  person: none,
 ) = context {
-  person.first_name
-  if person.middle_name != none {
-    sym.space + person.middle_name
-  }
-  sym.space
-  person.last_name
+  require_dictionary_fields(
+    person,
+    "person",
+    ("first_name", "last_name", "curriculum"),
+    allowed_fields: ("first_name", "middle_name", "last_name", "curriculum", "gender"),
+  )
+  require_content(person.first_name, "person.first_name")
+  require_content(person.last_name, "person.last_name")
+  require_content(person.curriculum, "person.curriculum")
+
+  let middle_name = person.at("middle_name", default: none)
+  if middle_name != none { require_content(middle_name, "person.middle_name") }
+  if "gender" in person { require_optional_one_of(person.gender, "person.gender", ("m", "f")) }
+
+  [#person.first_name#if middle_name != none [ #middle_name] #person.last_name]
   text(
     font: font_family_for_common_text_state.get(),
     footnote(
@@ -26,16 +33,12 @@
 }
 
 #let print_people(
-  people: (),
+  people: none,
   joiner: ", ",
 ) = {
-  (
-    people
-      .map(person => print_person(
-        person: person,
-      ))
-      .join(
-        joiner,
-      )
-  )
+  require_array(people, "people", allow_empty: false)
+  require_content(joiner, "joiner")
+
+  let rendered_people = people.map(person => print_person(person: person))
+  rendered_people.join(joiner)
 }

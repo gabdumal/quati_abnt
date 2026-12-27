@@ -1,6 +1,10 @@
 // # Note. Nota.
 
 #import "../common/style.typ": font_family_sans, simple_spacing_for_smaller_text
+#import "../common/components/validation.typ": (
+  require_array, require_boolean, require_content, require_dictionary_fields, require_font_family,
+  require_optional_paint, require_optional_stroke,
+)
 
 
 // ## States. Estados.
@@ -38,6 +42,34 @@
 #let stroke_of_notes = handle_stroke(
   paint_of_stroke_of_notes + thickness_of_stroke_of_notes,
 )
+
+#let validate_note_prefixes(prefixes, argument_name: "prefixes") = {
+  if prefixes == none { return none }
+  require_array(prefixes, argument_name)
+  for index in range(prefixes.len()) {
+    let prefix = prefixes.at(index)
+    let prefix_argument = argument_name + "[" + str(index) + "]"
+    require_dictionary_fields(
+      prefix,
+      prefix_argument,
+      ("body",),
+      allowed_fields: ("body", "fill", "stroke"),
+    )
+    require_content(prefix.body, prefix_argument + ".body")
+    if "fill" in prefix {
+      require_optional_paint(prefix.fill, prefix_argument + ".fill")
+    }
+    if "stroke" in prefix {
+      require_optional_stroke(prefix.stroke, prefix_argument + ".stroke")
+    }
+  }
+  none
+}
+
+#let validate_note_style(fill, stroke, argument_prefix: "") = {
+  require_optional_paint(fill, argument_prefix + "fill")
+  require_optional_stroke(stroke, argument_prefix + "stroke")
+}
 
 
 // ## Layout. Leiaute.
@@ -109,9 +141,11 @@
     none
   }
   if (fill_of_prefix == none) {
-    fill_of_prefix = fill_of_note.mix(
-      color.luma(95%),
-    )
+    fill_of_prefix = if fill_of_note == none {
+      color.luma(95%)
+    } else {
+      fill_of_note.mix(color.luma(95%))
+    }
   }
 
   box(
@@ -126,22 +160,17 @@
   prefix: none,
   stroke_of_note: none,
 ) => {
-  let stroke_of_prefix = if (
-    prefix.keys().contains("stroke")
-  ) {
-    prefix.stroke
-  } else {
+  let stroke_of_prefix = prefix.at("stroke", default: none)
+  if stroke_of_prefix != none {
+    handle_stroke(stroke_of_prefix)
+  } else if stroke_of_note == none {
     none
-  }
-  if (stroke_of_prefix == none) {
-    stroke_of_prefix = join_strokes(
+  } else {
+    handle_stroke(join_strokes(
       old_stroke: stroke_of_note,
-      new_stroke: stroke(
-        paint: stroke_of_note.paint,
-      ),
-    )
+      new_stroke: stroke(paint: stroke_of_note.paint),
+    ))
   }
-  handle_stroke(stroke_of_prefix)
 }
 
 #let block_of_note(
@@ -150,6 +179,10 @@
   stroke: none,
   it,
 ) = context {
+  validate_note_style(fill, stroke)
+  validate_note_prefixes(prefixes)
+  require_content(it, "body")
+
   if (should_display_notes_state.get() == true) {
     set text(
       font: font_family_for_notes_state.get(),
@@ -166,12 +199,7 @@
         rows: 2,
 
         if (prefixes != none) {
-          // Converts a prefix dictionary into an array of a single element, in case the user has inputted the prefixes incorrectly as not an array.
-          let handled_prefixes = if (type(prefixes) == dictionary) {
-            (prefixes,)
-          } else {
-            prefixes
-          }
+          let handled_prefixes = prefixes
 
           set par(
             spacing: simple_spacing_for_smaller_text,
@@ -185,7 +213,7 @@
               )
               grid.cell(
                 stroke: stroke_of_prefix,
-                inset: stroke_of_prefix.thickness / 2,
+                inset: if stroke_of_prefix == none { 0pt } else { stroke_of_prefix.thickness / 2 },
                 box_of_prefix(
                   fill_of_note: fill,
                   prefix: prefix,
@@ -218,10 +246,15 @@
   stroke: stroke_of_notes,
   it,
 ) => {
+  validate_note_style(fill, stroke)
+  validate_note_prefixes(prefixes)
+  require_content(it, "body")
+
+  let normalized_stroke = if stroke == none { none } else { handle_stroke(stroke) }
   block_of_note(
     fill: fill,
     prefixes: prefixes,
-    stroke: handle_stroke(stroke),
+    stroke: normalized_stroke,
     it,
   )
 }
@@ -233,12 +266,18 @@
   stroke: stroke_of_notes,
   it,
 ) => {
+  validate_note_style(fill, stroke)
+  validate_note_prefixes(prefixes)
+  require_content(status, "status")
+  require_content(it, "body")
+
   let prefix_of_status = (body: status)
+  let previous_prefixes = if prefixes == none { () } else { prefixes }
 
   editor_note(
     fill: fill,
     prefixes: (
-      ..prefixes,
+      ..previous_prefixes,
       prefix_of_status,
     ),
     stroke: stroke,
@@ -319,13 +358,16 @@
 
 // ## Template. Modelo.
 #let template(
+  doc,
   // Font family.
   font_family_for_notes: font_family_sans,
   // Whether to display editor notes.
   should_display_notes: true,
-  //
-  doc,
 ) = {
+  require_content(doc, "doc")
+  require_boolean(should_display_notes, "should_display_notes")
+  require_font_family(font_family_for_notes, "font_family_for_notes")
+
   font_family_for_notes_state.update(font_family_for_notes)
   should_display_notes_state.update(should_display_notes)
 
