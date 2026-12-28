@@ -68,12 +68,12 @@ The runner:
 1. Verifies the local Python version, runs `tests/test_gen_prose_csl.py`, and checks that `bibliography_style_prose.csl` is up to date with `bibliography_style.csl`.
 2. Verifies the pinned Typst toolchain and checks that the required fonts are available.
 3. Stages the current working tree as a local `@preview/quati-abnt:0.3.0` package through Typst's `--package-path`, so generated documents use the source being edited rather than a potentially stale package-cache copy.
-4. Compiles standalone module examples, representative API-use documents, metadata examples, and both populated document profiles. Every compile uses `--root` set to the repository root because fixtures import implementation files from sibling `src/` and `template/` directories.
+4. Compiles standalone module examples (except the manually reviewed `bibliography/citation_author_rules.typ` example), representative API-use documents, metadata examples, and both populated document profiles. Every compile uses `--root` set to the repository root because fixtures import implementation files from sibling `src/` and `template/` directories.
 5. Uses PyMuPDF to inspect generated PDFs: extractable content, page geometry, bookmarks, link annotations and destinations, rendered link colors, selected font families, footnote font sizes, and rich-text formatting.
 6. Compiles intentional invalid-input examples and inspects the resulting compiler diagnostics. Diagnostic logs are retained as `.txt` artifacts; fixtures use valid Typst syntax and exercise user-visible validation behavior rather than checking source syntax.
 7. Writes `verification.json` with toolchain details and the results of PDF and diagnostic inspection.
 
-PyMuPDF is required, not optional, because the suite's purpose is to inspect generated PDF artifacts. Install it with:
+The PDF artifact stage requires PyMuPDF. Install it with:
 
 ```bash
 python -m pip install pymupdf
@@ -97,7 +97,6 @@ Generated files are written to `.build/phase-2/` and are ignored by Git:
 ├── api_bibliography_configure.pdf
 ├── bibliography_defaults.pdf
 ├── bibliography_element_title.pdf
-├── bibliography_citation_author_rules.pdf
 ├── metadata_*.pdf
 ├── article.pdf
 ├── academic_work.pdf
@@ -106,6 +105,22 @@ Generated files are written to `.build/phase-2/` and are ignored by Git:
 │   └── metadata/*.txt
 └── verification.json
 ```
+
+For CSL XML checks only (including the citation-versus-reference author policy), run:
+
+```bash
+python3 scripts/test.py --csl-only
+```
+
+This runs the generator's XML unit tests and checks that the generated prose CSL
+is current. It does not require Rust, Typst, or PyMuPDF.
+
+For direct inspection of the pinned Hayagriva CLI behavior without compiling
+PDFs, use the three `scripts/haya_*.sh` helpers. Their invocation examples and
+the known Hayagriva 0.10.1 limitation are documented in
+[`scripts/README.md`](../scripts/README.md). The manual
+`tests/modules/bibliography/citation_author_rules.typ` file remains available to
+inspect integration with Typst's `cite` and bibliography APIs.
 
 Choose another output directory with:
 
@@ -132,7 +147,7 @@ suite is defined by `scripts/test.py`; the current outputs are written to
 | `footnotes_*.pdf` | Embedded footnote font sizes across 10 pt, 12 pt, and 24 pt flows; hyperlink compatibility |
 | `academic_person_validation.pdf` | Capitalized text, preserved emphasis/strong formatting, and hyperlink destination |
 | `prose_citation_label.pdf`, `api_bibliography_configure.pdf` | Default and configured bibliography API, narrative citations, and page supplements |
-| `bibliography_*.pdf` | Standalone bibliography defaults, custom title, links compatibility, all-author citations, and same-surname/year disambiguation |
+| `bibliography_*.pdf` | Standalone bibliography defaults, custom title, and links compatibility |
 | `metadata_*.pdf` | Main- and foreign-language titles, abstracts, and keywords |
 | `article.pdf`, `academic_work.pdf` | In-template bibliography, extractable content, A4 geometry, and PDF outline/bookmarks |
 | Other positive fixture PDFs | Rendered visible content and successful PDF structure |

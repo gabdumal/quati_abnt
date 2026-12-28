@@ -170,7 +170,8 @@
 
     <!--
         `names-citation`: nomes dos responsáveis na citação autor-data.
-        Exibe todos os autores; a desambiguação acrescenta iniciais quando necessário.
+        Para quatro ou mais autores, exibe o primeiro seguido de "et al.".
+        A lista de referências usa `names-bibliography` e sempre mantém todos.
         Fallback: editor → tradutor → título.
     -->
     <macro name="names-citation">
@@ -183,11 +184,15 @@
                 initialize-with=". "
                 delimiter=", "
                 delimiter-precedes-last="never"
+                et-al-min="4"
+                et-al-use-first="1"
+                delimiter-precedes-et-al="never"
                 and="text"
             >
                 <name-part name="family" text-case="capitalize-first" />
                 <name-part name="given" />
             </name>
+            <et-al term="et-al" />
             <substitute>
                 <names variable="editor" />
                 <names variable="translator" />
@@ -560,7 +565,7 @@
 
     <!-- ============================================================
         CITAÇÃO EM PROSA — NBR 10520:2023.
-        Todos os autores são exibidos; iniciais distinguem homônimos quando necessário.
+        Para quatro ou mais autores, exibe o primeiro seguido de "et al.".
         Ordenação: sobrenome do primeiro autor, depois ano.
         ============================================================ -->
 

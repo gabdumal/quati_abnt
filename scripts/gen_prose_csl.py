@@ -231,28 +231,85 @@ def _element_text(document: XmlDocument, element: ElementSpan) -> str:
     return unescape(document.source[element.content_start:element.content_end].decode("utf-8")).strip()
 
 
-def _validate_all_authors(document: XmlDocument) -> None:
-    """The project's chosen ABNT option is to list every responsible person."""
-    if _descendants(document.root, "et-al"):
+def _macro(document: XmlDocument, name: str) -> ElementSpan:
+    return _one(
+        [item for item in _descendants(document.root, "macro") if item.attributes.get("name") == name],
+        f"{name} macro",
+    )
+
+
+def _author_names(macro: ElementSpan, description: str) -> tuple[ElementSpan, ElementSpan]:
+    names = _one(
+        [item for item in _descendants(macro, "names") if item.attributes.get("variable") == "author"],
+        f"author names in {description}",
+    )
+    name = _one(_children(names, "name"), f"name element in {description}")
+    return names, name
+
+
+def _validate_name_truncation(document: XmlDocument) -> None:
+    """Allow et-al abbreviation only in citations; references must list everyone."""
+    citation_macro = _macro(document, "names-citation")
+    bibliography_macro = _macro(document, "names-bibliography")
+    citation_names, citation_name = _author_names(citation_macro, "names-citation")
+    bibliography_names, bibliography_name = _author_names(
+        bibliography_macro, "names-bibliography"
+    )
+
+    if citation_name.attributes.get("et-al-min") != "4":
         raise CslTransformError(
-            "the canonical CSL must list all authors and responsible persons; "
-            "remove every <et-al> element instead of truncating with et al."
+            'names-citation must use et-al-min="4" so citations with four or more authors '
+            "are abbreviated"
+        )
+    if citation_name.attributes.get("et-al-use-first") != "1":
+        raise CslTransformError(
+            'names-citation must use et-al-use-first="1" to retain only the first author'
+        )
+    if citation_name.attributes.get("delimiter-precedes-et-al") != "never":
+        raise CslTransformError(
+            'names-citation must use delimiter-precedes-et-al="never" for "Author et al."'
+        )
+    unexpected_et_al_attributes = {
+        key for key in citation_name.attributes
+        if key.startswith("et-al-") and key not in {"et-al-min", "et-al-use-first"}
+    }
+    if unexpected_et_al_attributes:
+        raise CslTransformError(
+            "names-citation must use only et-al-min and et-al-use-first; unexpected "
+            + ", ".join(sorted(unexpected_et_al_attributes))
+        )
+    citation_et_al = _children(citation_names, "et-al")
+    if len(citation_et_al) != 1 or citation_et_al[0].attributes.get("term", "et-al") != "et-al":
+        raise CslTransformError(
+            'names-citation must contain exactly one <et-al term="et-al" /> element'
         )
 
+    if bibliography_name.attributes.get("et-al-min") or bibliography_name.attributes.get("et-al-use-first"):
+        raise CslTransformError(
+            "names-bibliography must list every author; citation et-al settings must not truncate references"
+        )
+    if _children(bibliography_names, "et-al"):
+        raise CslTransformError(
+            "names-bibliography must list every author and must not contain an <et-al> element"
+        )
+
+    # No abbreviation controls may appear outside the citation-name element.
     for element in [document.root, *_all_elements(document.root)]:
-        for attribute in ("et-al-min", "et-al-use-first"):
-            if attribute in element.attributes:
+        for attribute in element.attributes:
+            if attribute.startswith("et-al-") and element.start != citation_name.start:
                 raise CslTransformError(
-                    f"the canonical CSL must list all authors; remove {attribute!r} "
-                    "instead of truncating name lists"
+                    f"{attribute!r} is only permitted on the names-citation name element; "
+                    "the reference list must retain all authors"
                 )
+    all_et_al = _descendants(document.root, "et-al")
+    if len(all_et_al) != 1 or all_et_al[0].start != citation_et_al[0].start:
+        raise CslTransformError(
+            "<et-al> is only permitted inside names-citation; references must list all authors"
+        )
 
 
 def _validate_names_citation(document: XmlDocument) -> tuple[ElementSpan, ElementSpan]:
-    macro = _one(
-        [item for item in _descendants(document.root, "macro") if item.attributes.get("name") == "names-citation"],
-        "names-citation macro",
-    )
+    macro = _macro(document, "names-citation")
     name = _one(_descendants(macro, "name"), "name element inside names-citation")
     parts = _descendants(name, "name-part")
     part_names = [part.attributes.get("name", "") for part in parts]
@@ -317,7 +374,7 @@ def _validate(document: XmlDocument, *, prose: bool = False) -> None:
         [link for link in _children(info, "link") if link.attributes.get("rel") == "self"],
         "CSL self link",
     )
-    _validate_all_authors(document)
+    _validate_name_truncation(document)
     _validate_names_citation(document)
     _validate_citation(document, prose=prose)
 

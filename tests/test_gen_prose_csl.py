@@ -117,13 +117,35 @@ class ProseCslGeneratorTests(unittest.TestCase):
         self.assertIn('    <name-part name="given" />', self.generated_text)
         self.assertNotIn('<style xmlns="http://purl.org/net/xbiblio/csl" version=', self.generated_text)
 
-    def test_both_styles_enforce_all_authors(self) -> None:
+    def test_both_styles_abbreviate_only_citations_with_four_or_more_authors(self) -> None:
         for document in (self.source, self.generated):
-            root = document.documentElement
-            self.assertEqual(descendants(root, "et-al"), [])
-            for element in [root, *descendants(root, "citation"), *descendants(root, "bibliography"), *descendants(root, "name")]:
-                self.assertFalse(element.hasAttribute("et-al-min"))
-                self.assertFalse(element.hasAttribute("et-al-use-first"))
+            citation_names_matches = [
+                item for item in descendants(named_macro(document, "names-citation"), "names")
+                if item.getAttribute("variable") == "author"
+            ]
+            self.assertEqual(len(citation_names_matches), 1)
+            citation_names = citation_names_matches[0]
+            citation_name = direct_child(citation_names, "name")
+            self.assertEqual(citation_name.getAttribute("et-al-min"), "4")
+            self.assertEqual(citation_name.getAttribute("et-al-use-first"), "1")
+            self.assertEqual(citation_name.getAttribute("delimiter-precedes-et-al"), "never")
+            et_al = direct_child(citation_names, "et-al")
+            self.assertEqual(et_al.getAttribute("term"), "et-al")
+
+            bibliography_names_matches = [
+                item for item in descendants(named_macro(document, "names-bibliography"), "names")
+                if item.getAttribute("variable") == "author"
+            ]
+            self.assertEqual(len(bibliography_names_matches), 1)
+            bibliography_names = bibliography_names_matches[0]
+            bibliography_name = direct_child(bibliography_names, "name")
+            self.assertFalse(bibliography_name.hasAttribute("et-al-min"))
+            self.assertFalse(bibliography_name.hasAttribute("et-al-use-first"))
+            self.assertEqual(direct_children(bibliography_names, "et-al"), [])
+
+            all_et_al = descendants(document.documentElement, "et-al")
+            self.assertEqual(len(all_et_al), 1)
+            self.assertEqual(all_et_al[0].getAttribute("term"), "et-al")
 
     def test_both_citation_forms_keep_given_names_for_disambiguation(self) -> None:
         for document in (self.source, self.generated):
@@ -137,6 +159,65 @@ class ProseCslGeneratorTests(unittest.TestCase):
                 {part.getAttribute("name") for part in descendants(name, "name-part")},
                 {"family", "given"},
             )
+
+    def test_bibliography_xml_keeps_every_author_in_full_name_form(self) -> None:
+        """Both CSL outputs must keep complete, uninitialized names in references."""
+        for document in (self.source, self.generated):
+            macro = named_macro(document, "names-bibliography")
+            names = [
+                item for item in descendants(macro, "names")
+                if item.getAttribute("variable") == "author"
+            ]
+            self.assertEqual(len(names), 1)
+            names_element = names[0]
+            name = direct_child(names_element, "name")
+
+            # ABNT references use full given names and uppercase family names.
+            self.assertEqual(name.getAttribute("initialize"), "false")
+            self.assertEqual(name.getAttribute("name-as-sort-order"), "all")
+            self.assertEqual(name.getAttribute("delimiter"), "; ")
+            self.assertEqual(name.getAttribute("delimiter-precedes-last"), "always")
+            parts = {
+                part.getAttribute("name"): part
+                for part in descendants(name, "name-part")
+            }
+            self.assertEqual(set(parts), {"family", "given"})
+            self.assertEqual(parts["family"].getAttribute("text-case"), "uppercase")
+            self.assertFalse(parts["given"].hasAttribute("text-case"))
+
+            # No CSL truncation control may appear anywhere in the bibliography macro.
+            for element in [macro, *descendants(macro, "names"), *descendants(macro, "name")]:
+                self.assertFalse(
+                    any(attribute.startswith("et-al-") for attribute in element.attributes.keys()),
+                    f"unexpected author truncation on <{element.localName}>",
+                )
+            self.assertEqual(descendants(macro, "et-al"), [])
+
+    def test_citation_abbreviation_is_not_a_bibliography_abbreviation(self) -> None:
+        """The source and generated XML express separate cite/list policies."""
+        for document in (self.source, self.generated):
+            citation_macro = named_macro(document, "names-citation")
+            citation_names = next(
+                item for item in descendants(citation_macro, "names")
+                if item.getAttribute("variable") == "author"
+            )
+            citation_name = direct_child(citation_names, "name")
+            self.assertEqual(citation_name.getAttribute("et-al-min"), "4")
+            self.assertEqual(citation_name.getAttribute("et-al-use-first"), "1")
+            self.assertEqual(
+                [(item.getAttribute("term")) for item in direct_children(citation_names, "et-al")],
+                ["et-al"],
+            )
+
+            bibliography_macro = named_macro(document, "names-bibliography")
+            bibliography_names = next(
+                item for item in descendants(bibliography_macro, "names")
+                if item.getAttribute("variable") == "author"
+            )
+            bibliography_name = direct_child(bibliography_names, "name")
+            self.assertFalse(bibliography_name.hasAttribute("et-al-min"))
+            self.assertFalse(bibliography_name.hasAttribute("et-al-use-first"))
+            self.assertEqual(direct_children(bibliography_names, "et-al"), [])
 
     def test_prose_variant_uses_portuguese_conjunction_and_comma_delimiters(self) -> None:
         name = descendants(named_macro(self.generated, "names-citation"), "name")[0]
@@ -194,18 +275,32 @@ class ProseCslGeneratorTests(unittest.TestCase):
         self.assertIn("CITAÇÃO EM PROSA — NBR 10520:2023", self.generated_text)
         self.assertIn("Para citações parentéticas, use bibliography_style.csl", self.generated_text)
 
-    def test_generator_rejects_et_al_elements(self) -> None:
-        broken = self.source_text.replace(
-            '<name-part name="given" />',
-            '<name-part name="given" />\n            <et-al font-style="italic" />',
-            1,
-        )
-        with self.assertRaisesRegex(gen_prose_csl.CslTransformError, "must list all authors"):
+    def test_generator_rejects_missing_citation_et_al(self) -> None:
+        broken = self.source_text.replace('            <et-al term="et-al" />\n', "", 1)
+        self.assertNotEqual(broken, self.source_text)
+        with self.assertRaisesRegex(gen_prose_csl.CslTransformError, "must contain exactly one <et-al"):
             gen_prose_csl.transform(broken)
 
-    def test_generator_rejects_et_al_truncation_attributes(self) -> None:
-        broken = self.source_text.replace('<citation\n', '<citation et-al-min="4"\n', 1)
-        with self.assertRaisesRegex(gen_prose_csl.CslTransformError, "et-al-min"):
+    def test_generator_rejects_et_al_in_bibliography_names(self) -> None:
+        macro_start = self.source_text.index('<macro name="names-bibliography">')
+        macro_end = self.source_text.index('</macro>', macro_start)
+        prefix = self.source_text[:macro_start]
+        macro = self.source_text[macro_start:macro_end]
+        suffix = self.source_text[macro_end:]
+        macro = macro.replace('</name>', '</name>\n            <et-al term="et-al" />', 1)
+        broken = prefix + macro + suffix
+        with self.assertRaisesRegex(gen_prose_csl.CslTransformError, "must not contain an <et-al>"):
+            gen_prose_csl.transform(broken)
+
+    def test_generator_rejects_et_al_truncation_in_bibliography(self) -> None:
+        macro_start = self.source_text.index('<macro name="names-bibliography">')
+        macro_end = self.source_text.index('</macro>', macro_start)
+        prefix = self.source_text[:macro_start]
+        macro = self.source_text[macro_start:macro_end]
+        suffix = self.source_text[macro_end:]
+        macro = macro.replace('<name\n', '<name\n                et-al-min="4"\n                et-al-use-first="1"\n', 1)
+        broken = prefix + macro + suffix
+        with self.assertRaisesRegex(gen_prose_csl.CslTransformError, "must list every author"):
             gen_prose_csl.transform(broken)
 
     def test_generator_rejects_unexpected_citation_layout(self) -> None:
@@ -244,13 +339,20 @@ class ProseCslGeneratorTests(unittest.TestCase):
     def test_citation_author_fixture_covers_requested_cases(self) -> None:
         bib = BIB_FIXTURE.read_text(encoding="utf-8")
         typ = TYP_FIXTURE.read_text(encoding="utf-8")
+        self.assertIn("Nogueira, Nina and Oliveira, Otto and Pereira, Paula", bib)
         self.assertIn("Almeida, Alice and Barros, Bruno and Costa, Carla and Duarte, Daniel", bib)
         self.assertIn("Silva, Alice Maria", bib)
         self.assertIn("Silva, Bruno Roberto", bib)
+        self.assertIn("Ramos, Rafael Augusto", bib)
+        self.assertEqual(bib.count("author    = {Ramos, Rafael Augusto}"), 2)
+        self.assertIn("@three_authors_2023", typ)
+        self.assertIn("#cite_prose(<three_authors_2023>)", typ)
         self.assertIn("@four_authors_2023", typ)
         self.assertIn("#cite_prose(<four_authors_2023>)", typ)
         self.assertIn("@silva_alice_2023", typ)
         self.assertIn("@silva_bruno_2023", typ)
+        self.assertIn("@ramos_2023_first", typ)
+        self.assertIn("@ramos_2023_second", typ)
         self.assertIn("#bibliography(", typ)
 
     def test_cli_write_and_check_modes(self) -> None:

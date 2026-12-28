@@ -15,8 +15,10 @@ The module combines three parts of Typst's bibliography pipeline:
 
 The package supports author–date citations, in parenthetical and prose forms.
 Numeric citations and numeric reference-list ordering are not part of the
-current scope. The project has chosen to display all authors in citations and
-references; CSL truncation through *et al.* is not used.
+current scope. For in-text citations with four or more authors, the project
+uses the first author followed by *et al.* in both parenthetical and prose
+forms. The reference list always displays every author, regardless of author
+count.
 
 ## Public API
 
@@ -77,8 +79,10 @@ Narrative citations use the returned `cite_prose` helper and the separate
 | `src/bibliography/bibliography_style.csl` | Parenthetical author–date citations and reference-list formatting. |
 | `src/bibliography/bibliography_style_prose.csl` | Prose citation variant; its reference-list section is shared with the main style. |
 | `scripts/gen_prose_csl.py` | Deterministically rebuilds the prose CSL variant from the canonical style, validates the XML structure, and preserves the bibliography subtree byte-for-byte. |
-| `tests/test_gen_prose_csl.py` | Unit tests for transformation invariants, all-author policy, citation disambiguation configuration, and generator CLI behavior. |
-| `scripts/haya_*.sh` | Legacy Hayagriva diagnostics retained as research notes; not used by the automated test runner. |
+| `tests/test_gen_prose_csl.py` | Unit tests for transformation invariants, citation-only *et al.* abbreviation, complete reference author lists, citation disambiguation configuration, and generator CLI behavior. |
+| `scripts/haya_inspect.sh` | Prints the parsed YAML for one BibLaTeX entry using Hayagriva's CLI. |
+| `scripts/haya_audit.sh` | Runs lightweight source heuristics and checks Hayagriva's parsed dates and entry-type mappings. |
+| `scripts/haya_render.sh` | Renders citations or bibliography entries through Hayagriva's CLI using either CSL file. |
 
 The two CSL files remain separate because Typst/Hayagriva's CSL integration
 uses one citation layout per style. The canonical `bibliography_style.csl`
@@ -103,6 +107,9 @@ writes the output atomically.
 The CSL comments also record how BibLaTeX entry types are mapped by Hayagriva
 to CSL types. Preserve this mapping research during the redesign, but treat it
 as an implementation investigation rather than proof of standards compliance.
+The `haya_*.sh` scripts use the Hayagriva CLI itself to inspect the parsed
+intermediate representation and rendered output; they do not introduce a
+second parser or renderer.
 
 ## Current examples and verification coverage
 
@@ -125,8 +132,10 @@ module examples:
   examples intended for manual compilation and visual review. The compatibility
   example configures links before the bibliography transformer, matching the
   order used by the article and academic-work profiles. The author-rules example
-  checks four-author citations and two distinct authors sharing a surname and
-  publication year. The artifact runner compiles and inspects all four examples.
+  demonstrates the intended three-author, four-author, same-surname, and
+  same-author/same-year behavior. It is intentionally excluded from automated
+  PDF assertions for same-surname output because of the pinned Hayagriva 0.10.1
+  defect described below.
 - `tests/fixtures/references.bib` currently contains one `@book` entry.
 - The article template sample bibliography contains a book and a journal
   article.
@@ -135,8 +144,9 @@ module examples:
 - The footnotes/links and bibliography/links integration examples also use
   Typst's native bibliography element; the latter additionally checks that
   the links module styling is retained by parenthetical and prose citations.
-- The artifact suite compiles the automated API fixtures, the standalone
-  bibliography module examples, and both complete templates. It does not yet
+- The artifact suite compiles the automated API fixtures, the regular
+  bibliography module examples (excluding the manual `citation_author_rules.typ`
+  diagnostic example), and both complete templates. It does not yet
   contain a dedicated bibliography reference-type matrix or exhaustive
   formatting assertions for every CSL branch.
 
@@ -148,15 +158,24 @@ it does not establish complete coverage of NBR 6023:2025 or NBR 10520:2023.
 1. **Reference-type coverage is incomplete.** The current sample corpus is not
    sufficient to claim support for every BibLaTeX/Hayagriva type or every
    missing-field combination.
-2. **Given-name disambiguation depends on the pinned CSL processor.** The CSL
-   files request initials when different authors share a family name and year.
-   The rendered author-rule fixture checks this behavior; if the pinned
-   Typst/Hayagriva version does not implement it fully, the fixture exposes the
-   upstream limitation instead of silently treating the style as compliant.
-3. **The Hayagriva CLI helpers are legacy investigation tools.** They are not
-   part of the automated suite. Their future replacement should support a
-   lightweight reference corpus that records BibLaTeX input, Hayagriva's parsed
-   model, and rendered CSL output without compiling full PDFs.
+2. **Known author-disambiguation defect in the pinned processor.** Typst 0.15.1
+   embeds Hayagriva 0.10.1. In this version, when different works have first
+   authors with the same surname and publication year, citation-side name
+   disambiguation can leak its author-suppression state into bibliography
+   rendering. With the package's four-author *et al.* citation rule, the
+   corresponding reference entry can be truncated even though the bibliography
+   macro requests all authors. This violates the package's all-author reference
+   policy and NBR 6023:2025. The fix is merged upstream in
+   [Hayagriva PR #535](https://github.com/typst/hayagriva/pull/535), but is not
+   present in 0.10.1. No reliable CSL-only workaround is known that preserves
+   both initials-on-demand disambiguation and complete reference author lists.
+   Keep the intended CSL rules and document/flag affected outputs; do not claim
+   those cases are compliant.
+3. **Hayagriva CLI tools are the investigation workflow.** Use
+   `haya_inspect.sh`, `haya_audit.sh`, and `haya_render.sh` to inspect parsed
+   BibLaTeX data, mapping behavior, citations, and references through the
+   pinned default processor. They are diagnostic tools, not a compliance
+   validator or substitute for final Typst integration checks.
 
 ## Proposed redesign plan
 
