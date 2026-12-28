@@ -487,6 +487,7 @@ def verify_pdf_module_outputs(
         "links_color": ("Links and references", "Typst"),
         "footnotes_defaults": ("FOOTNOTE_SIZE_CHECK_12PT", "FOOTNOTE_SIZE_CHECK_10PT"),
         "footnotes_links_compatibility": ("FOOTNOTE_SIZE_CHECK_LINKS_12PT", "hyperlink"),
+        "bibliography_links_compatibility": ("Bibliography and links", "project documentation", "Typst Project", "p. 12", "Referências"),
         "footnotes_slides_24pt": ("FOOTNOTE_SIZE_CHECK_24PT", "FOOTNOTE_SIZE_CHECK_24PT_SECOND"),
         "foreign_text_default_language": ("Text without a declared language.",),
         "validation_helpers_output": (
@@ -499,6 +500,9 @@ def verify_pdf_module_outputs(
             "Metadata validation completed.",
         ),
         "prose_citation_label": ("Typst Project", "p. 1"),
+        "api_bibliography_configure": ("API bibliography title", "Typst Project", "p. 12"),
+        "bibliography_defaults": ("Referências", "Typst Project", "p. 12"),
+        "bibliography_element_title": ("Works consulted", "Typst Project", "p. 12"),
         "metadata_single_abstract": (
             "Título principal",
             "RESUMO",
@@ -580,6 +584,30 @@ def verify_pdf_module_outputs(
     if not any("typst.app/docs" in value for value in compatibility_links):
         raise TestFailure("footnotes/links compatibility PDF lost the hyperlink inside the footnote body")
 
+    bibliography_links_artifact = artifacts["bibliography_links_compatibility"]
+    bibliography_links = [
+        str(link.get("uri", ""))
+        for page in bibliography_links_artifact["pages"]
+        for link in page["links"]
+    ]
+    if not any("typst.app/docs" in value for value in bibliography_links):
+        raise TestFailure("bibliography/links compatibility PDF lost its ordinary hyperlink")
+    bibliography_hyperlink_colors = _linked_span_colors(
+        bibliography_links_artifact, "typst.app/docs"
+    )
+    if not bibliography_hyperlink_colors or all(color == 0 for color in bibliography_hyperlink_colors):
+        raise TestFailure("bibliography/links compatibility PDF does not retain the links module color on its hyperlink")
+    citation_spans = [
+        span
+        for span in bibliography_links_artifact["pages"][0]["spans"]
+        if "Typst" in str(span["text"]) or "Project" in str(span["text"])
+    ]
+    if not citation_spans or not any(
+        int(span["color"]) in bibliography_hyperlink_colors
+        for span in citation_spans
+    ):
+        raise TestFailure("bibliography citations do not retain the links module color")
+
     navigation: dict[str, list[str]] = {}
     for name in ("article", "academic_work"):
         toc = artifacts[name]["toc"]
@@ -599,12 +627,15 @@ def verify_pdf_module_outputs(
             raise TestFailure(f"{name} first page is not A4: {width:.2f} × {height:.2f} pt")
         page_geometry[name] = {"width_pt": round(width, 2), "height_pt": round(height, 2)}
 
-    print("PDF module outputs verified: visible notes, font families, link colors and targets, metadata, bookmarks, and A4 geometry.")
+    print("PDF module outputs verified: bibliography titles and citations, visible notes, font families, link colors and targets, metadata, bookmarks, and A4 geometry.")
     return {
         "editorial_note_font_families": ["Liberation Sans", "Liberation Mono"],
         "default_link_color_span_values": default_link_colors,
         "override_link_color_span_values": override_link_colors,
         "footnote_body_links": compatibility_links,
+        "bibliography_links": bibliography_links,
+        "bibliography_hyperlink_colors": bibliography_hyperlink_colors,
+        "bibliography_citation_colors": [int(span["color"]) for span in citation_spans],
         "navigation": navigation,
         "profile_page_geometry": page_geometry,
     }
@@ -660,6 +691,10 @@ def main() -> int:
                 ("validation_helpers_output", ROOT / "tests" / "fixtures" / "api" / "validation_helpers_output.typ"),
                 ("document_metadata_validator_output", ROOT / "tests" / "fixtures" / "api" / "document_metadata_validator_output.typ"),
                 ("prose_citation_label", ROOT / "tests" / "fixtures" / "api" / "prose_citation_label.typ"),
+                ("api_bibliography_configure", ROOT / "tests" / "fixtures" / "api" / "bibliography_configure.typ"),
+                ("bibliography_defaults", ROOT / "tests" / "modules" / "bibliography" / "defaults.typ"),
+                ("bibliography_element_title", ROOT / "tests" / "modules" / "bibliography" / "element_title.typ"),
+                ("bibliography_links_compatibility", ROOT / "tests" / "modules" / "bibliography" / "links_compatibility.typ"),
                 ("metadata_single_abstract", ROOT / "tests" / "fixtures" / "metadata" / "single_abstract.typ"),
                 ("metadata_multiple_languages", ROOT / "tests" / "fixtures" / "metadata" / "multiple_languages.typ"),
                 ("article", ROOT / "template" / "article" / "main.typ"),
@@ -707,6 +742,7 @@ def main() -> int:
                 ("invalid_editorial_note_stroke_field", "unknown field `unknown`"),
                 ("invalid_editorial_note_stroke_cap", "expected one of"),
                 ("missing_citation_key", "Invalid argument `key`: this argument is required; provide a Typst label (for example, <citation-key>)."),
+                ("invalid_bibliography_element_title", "Invalid argument `element_title`: expected content or a string, but received int."),
                 ("invalid_citation_key_string", "Invalid argument `key`: expected type label, but received str."),
                 ("invalid_citation_key_array", "Invalid argument `key`: expected type label, but received array."),
                 ("invalid_links_color", "expected type color"),

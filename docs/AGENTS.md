@@ -15,11 +15,41 @@ These instructions define how an LLM must inspect, modify, test, and deliver cha
 - Start every Typst module or data file with a comment naming that file/module: `// # English Name. Nome em português.` Use one `#` for the main file heading, two for a subsection (`// ##`), three for a sub-subsection (`// ###`), etc. The starter metadata files use `// # Academic Work Metadata. Metadados para Trabalho Acadêmico.` Markdown files use the corresponding Markdown heading levels. A required executable-script shebang remains the first line of that script.
 - Prefer descriptive function and parameter names. Never name a parameter after a Typst built-in function such as `text`.
 - Prefer named arguments for configuration. Typst parameters with defaults are named; do not pass them positionally. Required named configuration arguments use a `none` sentinel and are validated explicitly. Retain deliberate positional APIs such as the first `doc` argument of template functions and the label argument of `cite_prose(key)`.
-- Use one shared `print_title` function for every visible main- and foreign-language title. Pass `title_language_metadata` (the title's complete language bundle) and `main_language` (the document's complete main-language bundle); compare their canonical language tags inside the function and apply `foreign_text` only when they differ. Do not create a separate foreign-title function or a boolean emphasis/language flag. Keep semantic `document(title: ...)` metadata registered once from the main-language bundle; do not use native `#title()` as a separate visible rendering path.
 - In markup/content blocks, reference variables using `#` (for example, `[#body]`). A bare word or quoted string is literal content, not variable interpolation. Quoted parameter names are appropriate only as literal diagnostic labels or other actual string values.
 - Preserve Unicode diacritics in Typst labels when they belong to the identifier (for example, `<apêndice:instrumento>`); do not transliterate them unnecessarily.
 - Keep interpolated title and bookmark content adjacent to the opening `[` when leading whitespace is significant. Newlines and indentation inside square-bracket content are content whitespace and can become part of PDF navigation labels.
-- Keep language responsibilities separate: `with_language(it, language_tag: ...)` owns Typst language metadata (`lang`, `script`, and `region`); `foreign_text(it, language_tag: ...)` owns foreign-text emphasis and delegates language tagging to `with_language`. Both functions take content as their first positional argument, named `it`. Do not parse language tags or construct `text(lang: ...)` independently in `foreign_text`.
+
+### Public API and validation contracts
+
+- A Typst parameter with a default is named. Required configuration parameters use a `none` sentinel and are validated before use; do not silently treat `none` as valid required data. Optional parameters retain meaningful defaults and validate supplied values.
+- Template functions receive `doc` as their first positional argument. Content-block helpers receive content as their first positional argument, conventionally named `it`. Keep deliberate positional APIs such as `cite_prose(key)` aligned with the native Typst API; keep configuration named.
+- Validate nested dictionaries against explicit required/allowed fields. Reject unknown keys and invalid values with an argument-specific diagnostic. An optional dictionary key with value `none` may be treated as omitted only when the field is genuinely optional.
+- Validation helpers return `none` on success. A helper that parses and returns a value must explicitly return that value after validation, so incidental helper results do not leak into Typst's implicit content join.
+- Dictionary membership uses `in`; `.has()` is for Typst content introspection, not dictionary keys. Use `.at(key, default: none)` when a dictionary field may be absent.
+- Component-local validators return `none`, including when optional collections are omitted. A returned array or dictionary can otherwise be joined into the component's output.
+- `capitalize_first_letter(it)` accepts a string or rich Typst content. It capitalizes the first textual character while preserving nested formatting and link destinations.
+- When a component receives a rich record (for example, an advisor or examiner), project the fields it consumes into a narrower record rather than weakening that component's validation allowlist.
+- Glossary entries require `key`; `short`, `long`, `plural`, `longplural`, and `description` are optional content; `group` is an optional string; and `custom` is opaque user data. Run entries through `prepare_glossary_entries` before forwarding them to Glossarium so optional `none` sentinels are omitted.
+- Validation diagnostics use the shape `Invalid argument <argument_path>: <reason>`. Include a field/index path where useful and describe how the caller can correct the value.
+- Required trailing content blocks remain positional where that is idiomatic Typst composition (for example, `include_appendix(element_title: [...])[body]`). They are not configuration parameters.
+
+### Language-aware text and titles
+
+- `with_language(it, language_tag: ...)` applies Typst language metadata. `foreign_text(it, language_tag: ...)` adds foreign-text emphasis and delegates language tagging to `with_language`; its default language is `en-US`. Both take content as their first positional argument, named `it`.
+- Use `print_title` for every visible main- and foreign-language title. Pass the full `title_language_metadata` bundle and the full `main_language` bundle. It compares canonical language tags and applies `foreign_text` only when they differ. Do not add a separate foreign-title function or a boolean that duplicates this comparison.
+- `get_title_content(title_language_metadata: ...)` returns language-tagged title content for semantic `document(title: ...)` metadata. It does not decide the visible main-versus-foreign treatment. Register semantic document title metadata once from the main-language bundle; do not create a second visible rendering path with native `#title()`.
+- The shared abstract component applies the language-aware treatment to foreign-language abstracts. Do not manually wrap translated titles or managed abstracts in `emph`, `text(lang: ...)`, or `foreign_text`.
+
+### Shared typography and footnote flow
+
+- The ABNT profiles establish `base_font_size` as the document-wide baseline (12 pt by default) and normalize heading/title text to that baseline. Reusable modules must inherit the active flow and must not assume the ABNT baseline or transport it through state.
+- Footnote entries inherit the style of their containing content flow. Establish the flow's text size before page content; use a page break before a new page run with a different size.
+- Typst 0.15.1 applies an additional `0.85em` scale to `footnote.entry`. The `footnotes` module compensates for this before applying the shared `0.916667em` smaller-text factor. Revisit the compensation when the pinned compiler changes; the PDF artifact tests verify 11 pt, approximately 9.167 pt, and 22 pt outputs from 12 pt, 10 pt, and 24 pt flows respectively.
+- The `links` and `footnotes` transformations are independent: links formats hyperlink elements and footnote markers/backlinks; footnotes formats `footnote.entry`. Both are installed before page content.
+
+### Text composition and typography conventions
+
+- Keep author-name components separated by one ordinary space. Do not introduce a configurable `name_separator` or double spaces. In title/subtitle output, keep the colon adjacent to the title and retain one following space; place punctuation next to the preceding expression so Typst markup whitespace cannot introduce an unwanted gap.
 
 ## 3. Comments and documentation
 

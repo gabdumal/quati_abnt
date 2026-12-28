@@ -32,7 +32,7 @@
   color_of_links: quati-abnt.links.style.color_of_links,
 )
 #show: quati-abnt.footnotes.configure()
-#show: it => quati-abnt.bibliography.template(it)
+#show: apply_bibliography
 #show: it => quati-abnt.academic_work.template(
   it,
   document_metadata: document_metadata,

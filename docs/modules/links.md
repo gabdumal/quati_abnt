@@ -36,3 +36,7 @@ The examples in `tests/modules/links/` are compiled individually by
 `scripts/test.py`. Their generated PDFs are inspected for external link
 annotations and rendered colors, covering the shared style default and an
 explicit color override across hyperlinks, references, citations, and footnotes.
+Cross-module compositions are covered by
+`tests/modules/footnotes/links_compatibility.typ` and
+`tests/modules/bibliography/links_compatibility.typ`; both configure links before
+the collaborating module, matching the order used by the document profiles.

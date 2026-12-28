@@ -2,13 +2,13 @@
 
 | Property | Value |
 |---|---|
-| Status | Design specification for the 0.3.0 development cycle |
+| Status | Historical design specification for the 0.3.0 development cycle |
 | Package | `@preview/quati-abnt` |
 | Target Typst compiler | 0.15.1 |
 | Primary document templates | `article` and `academic_work` |
 | Normative baseline reviewed | 27 December 2026 |
 
-This document records the architectural decisions, standards interpretation, known implementation problems, and verification work for `quati-abnt` 0.3.0. It supersedes older repository roadmaps and should be treated as the current design reference when they disagree. The README remains a getting-started document; this file is the design and audit record.
+This document preserves the architectural decisions, standards interpretation, known implementation problems, and milestone plan recorded during the `quati-abnt` 0.3.0 development cycle. It is an archive, not the current implementation specification. Current reusable-module contracts live in `docs/modules/`, local build and artifact-test instructions live in `docs/development.md`, and maintainer conventions live in `docs/AGENTS.md`. The README is the user-facing getting-started guide.
 
 The inspection is source-based. Unless explicitly marked as verified, a behavior described below still requires a Typst compilation and inspection of the resulting PDF. A standards clause being represented in a source comment is not evidence that its output complies.
 
@@ -506,6 +506,10 @@ Do not mark the page redesign complete based only on source inspection or succes
 ---
 
 ## 8. Bibliography scope and future redesign
+
+> Historical 0.3.0 design record. The current inspection, implementation map,
+> known limitations, API questions, and next-work plan are maintained in
+> [`docs/modules/bibliography.md`](modules/bibliography.md).
 
 ### 8.1 What is in scope
 

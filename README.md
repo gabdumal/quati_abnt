@@ -49,7 +49,8 @@ either document profile:
 ```typst
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#show: it => quati-abnt.bibliography.template(it)
+#let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
+#show: apply_bibliography
 #show: quati-abnt.footnotes.configure()
 #show: quati-abnt.links.configure(
   color_of_links: blue
@@ -66,18 +67,23 @@ either document profile:
 #bibliography("references.bib")
 ```
 
-The templates are compositions of these features and profile-specific formatting;
-they are not prerequisites for using the exported feature modules. See the
-[editorial-notes module contract](docs/modules/editorial_notes.md) for its
-configuration options and independent examples, the [links module contract](docs/modules/links.md)
-for its configure API and style defaults, and the [footnotes module contract](docs/modules/footnotes.md)
-for standalone footnote formatting.
+The templates compose these features with profile-specific formatting; they
+are not prerequisites for using the modules independently. The current module
+contracts are documented in [`docs/modules/`](docs/modules/):
+[editorial notes](docs/modules/editorial_notes.md),
+[footnotes](docs/modules/footnotes.md), [links](docs/modules/links.md), and
+[bibliography](docs/modules/bibliography.md). Each reusable module exposes its
+configuration through a `configure` function.
 
-Prose citations use the same key type and positional convention as Typst's native
-`#cite`: pass one Typst label (not a string or an array of keys). For example:
+The bibliography configuration returns both the document transformer and the
+prose-citation helper. Prose citations use the same key type and positional
+convention as Typst's native `#cite`: pass one Typst label (not a string or an
+array of keys). For example:
 
 ```typst
-#quati-abnt.bibliography.cite_prose(<source_key>, supplement: [p. 12])
+#let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
+#show: apply_bibliography
+#cite_prose(<source_key>, supplement: [p. 12])
 ```
 
 On the `/packages.typ` file inside each template folder, you will find the importing of the `quati-abnt` package.
@@ -99,10 +105,11 @@ This file initializes the template, offering options to configure it.
 ```typst
 #import "data/data.typ": document_metadata
 
+#let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
+#show: apply_bibliography
 #show: quati-abnt.links.configure(
   color_of_links: quati-abnt.links.style.color_of_links,
 )
-#show: it => quati-abnt.bibliography.template(it)
 #show: it => quati-abnt.article.template(
   it,
   document_metadata: document_metadata,

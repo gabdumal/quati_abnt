@@ -1,3 +1,4 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#quati-abnt.bibliography.cite_prose(none)
+#let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
+#cite_prose(none)
