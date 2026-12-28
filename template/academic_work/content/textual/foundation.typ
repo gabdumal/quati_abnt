@@ -10,35 +10,35 @@
 Você pode adicionar notas de editor para comunicar com seus colaboradores o progresso do trabalho.
 
 No momento de exportar seu trabalho, lembre-se de desativar a exibição das notas.
-Faça isso alterando a definição do modelo no arquivo `/main.typ`.
-Defina o parâmetro `should_display_notes: false`.
+Faça isso no arquivo `/components.typ`, alterando a configuração do módulo
+`editorial_notes` para `display: false`.
 
 Para incluir uma nota auxiliar, deve-se utilizar um dos ambientes de definição de nota.
 
-O primeiro ambiente é o `editor_note`.
+O primeiro ambiente é o `editorial_note`.
 Ele permite abrir uma caixa de texto, na qual você pode escrever sua nota.
 
-#editor_note[
-  Nota criada com o comando `editor_note`.
+#editorial_note[
+  Nota criada com o comando `editorial_note`.
 ]
 
 Você também pode definir os seguintes parâmetros nas notas:
 + `fill`: cor de preenchimento da nota;
 + `stroke`: definições da borda da nota.
 
-#editor_note(
+#editorial_note(
   fill: red.lighten(75%),
   stroke: red,
 )[
-  Nota criada com o comando `editor_note`, definindo as cores de preenchimento e da borda.
+  Nota criada com o comando `editorial_note`, definindo as cores de preenchimento e da borda.
 ]
 
 === Notas prefixadas
 
 Você pode criar uma nota com um prefixo.
-Para isso, utilize o comando `editor_note`, definindo o parâmetro `prefixes` com o texto desejado no parâmetro `body`.
+Para isso, utilize o comando `editorial_note`, definindo o parâmetro `prefixes` com o texto desejado no parâmetro `body`.
 
-#editor_note(
+#editorial_note(
   prefixes: ((body: [Prefixo]),),
 )[
   Nota prefixada.
@@ -50,7 +50,7 @@ Você pode definir os demais atributos normalmente para uma nota com prefixo.
 + Se definir uma cor com o parâmetro `fill`, o prefixo utilizará um tom mais acinzentado dessa mesma cor.
 + Já a cor do parâmetro `stroke` é utilizada com o mesmo tom para a borda do prefixo.
 
-#editor_note(
+#editorial_note(
   fill: yellow,
   prefixes: ((body: [Prefixo]),),
   stroke: blue,
@@ -61,7 +61,7 @@ Você pode definir os demais atributos normalmente para uma nota com prefixo.
 
 Você também pode definir a cor do prefixo diretamente, utilizando o parâmetro `fill` dentro da sua definição.
 
-#editor_note(
+#editorial_note(
   prefixes: (
     (
       body: [Prefixo],
@@ -75,7 +75,7 @@ Você também pode definir a cor do prefixo diretamente, utilizando o parâmetro
 
 Sinta-se livre para editar cada uma dessas propriedades independentemente.
 
-#editor_note(
+#editorial_note(
   fill: blue.lighten(80%),
   stroke: blue.lighten(60%),
   prefixes: (
@@ -96,7 +96,7 @@ Sinta-se livre para editar cada uma dessas propriedades independentemente.
 Uma nota pode ter vários prefixos.
 Para fazer isso, basta preencher o parâmetro `prefixes` com uma lista de definições de `body` e os demais atributos de prefixo --- `fill`, e `stroke`.
 
-#editor_note(
+#editorial_note(
   prefixes: (
     (body: [Primeiro]),
     (body: [Segundo], fill: yellow),
@@ -154,7 +154,7 @@ O exemplo a seguir cria uma nota do tipo `todo_note` para o Gabriel.
 
 Se preferir, você ainda pode aninhar notas de diversas formas.
 
-#editor_note[
+#editorial_note[
   #todo_note[
     Nota de afazeres.
   ]

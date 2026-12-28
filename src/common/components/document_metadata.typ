@@ -2,8 +2,7 @@
 // Shared metadata contract for the article and academic-work profiles.
 
 #import "validation.typ": (
-  fail_argument, require_content, require_dictionary, require_dictionary_fields, require_one_of,
-  require_string,
+  fail_argument, require_content, require_dictionary, require_dictionary_fields, require_one_of, require_string,
 )
 
 #let matches_entire(value, pattern) = {
@@ -80,7 +79,10 @@
   )
 }
 
-#let with_language(language_tag: none, body: none) = {
+#let with_language(
+  body,
+  language_tag: none,
+) = {
   require_string(language_tag, "language_tag")
   require_content(body, "body")
 

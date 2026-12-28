@@ -35,15 +35,6 @@
   color_of_links: quati-abnt.link.color_of_links,
 )
 #show: it => quati-abnt.bibliography.template(it)
-#show: it => quati-abnt.note.template(
-  it,
-  // Define the font family.
-  // Defina a família tipográfica.
-  font_family_for_notes: quati-abnt.common.style.font_family_sans,
-  // Define whether to display editor notes.
-  // Defina se deve exibir as notas de editor.
-  should_display_notes: true,
-)
 #show: it => quati-abnt.academic_work.template(
   it,
   document_metadata: document_metadata,

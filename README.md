@@ -2,10 +2,9 @@
 
 Compose documents according to ABNT standards.
 
-For the current architecture, scope, and ABNT/UFJF standards decisions, see
-[the 0.3.0 design specification](docs/design_0_3_0.md). The planned work is
-organized into milestones M0–M7 in its
-[implementation roadmap](docs/design_0_3_0.md#13-milestone-based-implementation-plan).
+The [0.3.0 design specification and M0–M7 roadmap](docs/design_0_3_0.md) are
+preserved as the historical baseline. The redesign's current module contracts
+are being documented under [`docs/modules/`](docs/modules/).
 
 For local development and validation (without hosted CI or containers), see the
 [development and testing guide](docs/development.md).
@@ -51,17 +50,24 @@ either document profile:
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: it => quati-abnt.bibliography.template(it)
-#show: it => quati-abnt.note.template(it)
 #show: it => quati-abnt.footnote.template(it)
 #show: it => quati-abnt.link.template(it)
 
-#quati-abnt.note.todo_note[Review the source on this slide.]
+#let (editorial_note, todo_note) = quati-abnt.editorial_notes.configure(
+  font_family: "Liberation Sans",
+  display: true,
+)
+
+#editorial_note[Add a collaborator's comment here.]
+#todo_note[Review the source on this slide.]
 #footnote[An explanatory note can be used here.]
 #bibliography("references.bib")
 ```
 
 The templates are compositions of these features and profile-specific formatting;
-they are not prerequisites for using the exported feature modules.
+they are not prerequisites for using the exported feature modules. See the
+[editorial-notes module contract](docs/modules/editorial_notes.md) for its
+configuration options and independent examples.
 
 Prose citations use the same key type and positional convention as Typst's native
 `#cite`: pass one Typst label (not a string or an array of keys). For example:
@@ -96,15 +102,6 @@ This file initializes the template, offering options to configure it.
   color_of_links: quati-abnt.link.color_of_links,
 )
 #show: it => quati-abnt.bibliography.template(it)
-#show: it => quati-abnt.note.template(
-  it,
-  // Define the font family.
-  // Defina a família tipográfica.
-  font_family_for_notes: quati-abnt.common.style.font_family_sans,
-  // Define whether to display editor notes.
-  // Defina se deve exibir as notas de editor.
-  should_display_notes: true,
-)
 #show: it => quati-abnt.article.template(
   it,
   document_metadata: document_metadata,
@@ -135,11 +132,31 @@ This template depends on these packages, which are already re-exported to your p
 ### Components
 
 You can define your own components on the `/components.typ` file.
-We have already set some examples of editor notes for you to edit.
+We have already set some examples of editorial notes for you to edit.
+
+The editorial-note module is configured there through
+`quati-abnt.editorial_notes.configure`. Its `font_family` parameter is independent
+of the document font family; omit it (or set it to `none`) to inherit the font
+family from the note's surrounding context. The module does not set font size,
+paragraph spacing, or other text-style properties. Set `display: false` in the
+configuration to hide editorial notes in the final/print document.
 
 ```typst
+#let (
+  editorial_note,
+  create_status_note,
+  todo_note,
+  progress_note,
+  done_note,
+  open_discussion_note,
+  closed_discussion_note,
+) = quati-abnt.editorial_notes.configure(
+  font_family: none,
+  display: true,
+)
+
 #let note_from_alice = (
-  note: editor_note,
+  note: editorial_note,
   it,
 ) => {
   let color = oklch(80.43%, 0.1, 278.25deg)

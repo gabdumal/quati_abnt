@@ -4,17 +4,19 @@
 
 #quati-abnt.common.components.foreign_text(language_tag: "en-GB")[A passage in English.]
 
+#let (editorial_note,) = quati-abnt.editorial_notes.configure()
+
 #quati-abnt.common.components.equation(placement: none, width: 50%)[
   $1 + 1 = 2$
 ]
 
-#quati-abnt.note.editor_note(
+#editorial_note(
   fill: none,
   stroke: none,
   prefixes: ((body: [Sem contorno],),),
 )[A nota pode omitir o preenchimento e o contorno explicitamente.]
 
-#quati-abnt.note.editor_note(
+#editorial_note(
   stroke: (paint: blue, thickness: 0.5pt, cap: "round", join: "bevel", dash: "dashed", miter-limit: 4.0),
 )[A nota também aceita uma configuração válida de traço.]
 

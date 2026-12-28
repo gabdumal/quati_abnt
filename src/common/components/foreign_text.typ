@@ -8,6 +8,6 @@
 ) => emph(
   with_language(
     language_tag: language_tag,
-    body: it,
+    it,
   ),
 )

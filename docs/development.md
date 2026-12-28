@@ -254,8 +254,10 @@ includes a negative fixture for a missing abbreviation-list key.
 Component-local validators such as `validate_note_prefixes` must return `none` on
 success, including when optional collections are omitted. Returning a validated
 array from a standalone call in a component that later returns content causes
-Typst to join the array with that content. The `note_prefix_validation` fixture
-covers omitted prefixes, multiple prefixes, and status-note prefix composition.
+Typst to join the array with that content. The
+`editorial_note_prefix_validation` fixture covers omitted prefixes, multiple
+prefixes, and status-note prefix composition. Module-level examples and
+configuration contracts live in `tests/modules/` and are compiled separately.
 
 ## Source, formatting, and contribution conventions
 

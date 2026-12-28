@@ -38,13 +38,12 @@
 
   let abstract_heading = with_language(
     language_tag: language_entry.language,
-    body: heading(
+    heading(
       numbering: none,
       outlined: false,
-    )[
-      #abstract.element_title
-    ],
+    )[#abstract.element_title],
   )
+
   let abstract_content = [
     #abstract.body
     #v(leading_for_common_text)
@@ -54,20 +53,19 @@
       #abstract.keywords.join("; ").
     ]
   ]
-  let language_aware_abstract_content = if is_foreign {
-    foreign_text(
-      abstract_content,
-      language_tag: language_entry.language,
-    )
-  } else {
-    with_language(
-      language_tag: language_entry.language,
-      body: abstract_content,
-    )
-  }
 
   [
     #abstract_heading
-    #align(left)[#language_aware_abstract_content]
+    #if is_foreign {
+      foreign_text(
+        language_tag: language_entry.language,
+        abstract_content,
+      )
+    } else {
+      with_language(
+        language_tag: language_entry.language,
+        abstract_content,
+      )
+    }
   ]
 }

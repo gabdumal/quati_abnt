@@ -2,6 +2,17 @@
 // fail when a public namespace or one of the documented public exports moves.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
+#let configured_editorial_notes = quati-abnt.editorial_notes.configure()
+#let (
+  closed_discussion_note,
+  create_status_note,
+  done_note,
+  editorial_note,
+  open_discussion_note,
+  progress_note,
+  todo_note,
+) = configured_editorial_notes
+
 #let public_api = (
   academic_work_template: quati-abnt.academic_work.template,
   article_template: quati-abnt.article.template,
@@ -14,11 +25,22 @@
   title_component: quati-abnt.common.components.print_title,
   footnote_template: quati-abnt.footnote.template,
   link_template: quati-abnt.link.template,
-  editorial_note_template: quati-abnt.note.template,
-  todo_note: quati-abnt.note.todo_note,
+  editorial_notes_configure: quati-abnt.editorial_notes.configure,
+  editorial_note: editorial_note,
+  todo_note: todo_note,
 )
 
-#assert(public_api.len() == 13)
+#assert(public_api.len() == 14)
+#assert("configure" in quati-abnt.editorial_notes)
+#assert(not ("editorial_note" in quati-abnt.editorial_notes))
+#assert(not ("todo_note" in quati-abnt.editorial_notes))
+#assert("editorial_note" in configured_editorial_notes)
+#assert("create_status_note" in configured_editorial_notes)
+#assert("todo_note" in configured_editorial_notes)
+#assert("progress_note" in configured_editorial_notes)
+#assert("done_note" in configured_editorial_notes)
+#assert("open_discussion_note" in configured_editorial_notes)
+#assert("closed_discussion_note" in configured_editorial_notes)
 
 Public API smoke test.
 

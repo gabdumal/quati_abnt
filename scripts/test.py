@@ -130,9 +130,9 @@ def compile_fixture(
 
 
 
-def verify_note_prefix_validation_contract() -> None:
-    """Ensure note-prefix validation is assertion-only and never leaks an array into content."""
-    source = (ROOT / "src" / "note" / "main.typ").read_text(encoding="utf-8")
+def verify_editorial_notes_contract() -> None:
+    """Keep editorial-note configuration local and contextual typography inherited."""
+    source = (ROOT / "src" / "editorial_notes" / "main.typ").read_text(encoding="utf-8")
     match = re.search(
         r"#let\s+validate_note_prefixes\s*\(.*?\)\s*=\s*\{(.*?)\n\}",
         source,
@@ -141,6 +141,43 @@ def verify_note_prefix_validation_contract() -> None:
     if not match:
         raise TestFailure("could not find the validate_note_prefixes implementation")
     body = match.group(1)
+    if "state(" in source:
+        raise TestFailure("editorial notes must not use state to transport module configuration")
+    if "common/style.typ" in source or "font_size" in source or "simple_spacing" in source:
+        raise TestFailure("editorial notes must inherit typography other than the optional font-family override")
+    if "set par(" in source:
+        raise TestFailure("editorial notes must inherit paragraph defaults from their surrounding context")
+    note_renderer = re.search(
+        r"#let\s+block_of_note\s*\(.*?\n\s*\)\s*=\s*\{(.*?)\n\}\n\n\n// ## Configuration",
+        source,
+        re.S,
+    )
+    if not note_renderer:
+        raise TestFailure("could not find the block_of_note content scope")
+    if not re.search(
+        r"^\s*set\s+text\(font:\s*font_family\)\s+if\s+font_family\s*!=\s*none\s*$",
+        note_renderer.group(1),
+        re.M,
+    ):
+        raise TestFailure(
+            "font_family must use a set-if rule in the same content scope as the note body"
+        )
+    if re.search(
+        r"if\s+font_family\s*!=\s*none\s*\{\s*set\s+text\(font:\s*font_family\)",
+        note_renderer.group(1),
+        re.S,
+    ):
+        raise TestFailure("font_family must not be scoped to an empty conditional branch")
+    if "options:" in source or "validate_options" in source:
+        raise TestFailure("editorial-notes configure must accept direct named parameters, not an options dictionary")
+    configure_signature = re.search(r"#let\s+configure\s*\((.*?)\)\s*=", source, re.S)
+    if not configure_signature or not re.search(r"font_family\s*:\s*none", configure_signature.group(1)) or not re.search(r"display\s*:\s*true", configure_signature.group(1)):
+        raise TestFailure("configure must expose font_family and display as direct parameters")
+    if "default_components" in source:
+        raise TestFailure("editorial-notes must not create implicit default constructors")
+    public_module = (ROOT / "src" / "editorial_notes" / "lib.typ").read_text(encoding="utf-8")
+    if not re.search(r'#import\s+"main\.typ":\s*configure\s*$', public_module.strip()):
+        raise TestFailure("the public editorial_notes namespace must export only configure")
     if "if prefixes == none { return none }" not in body:
         raise TestFailure("validate_note_prefixes must return `none` when prefixes are omitted")
     if not re.search(r"\n\s*none\s*$", body):
@@ -154,9 +191,9 @@ def verify_note_prefix_validation_contract() -> None:
     # Every call is a standalone assertion. If this validator returned an array, Typst would
     # attempt to join that array with the content returned by the note component.
     calls = len(re.findall(r"validate_note_prefixes\(", source)) - 1
-    if calls < 3:
-        raise TestFailure("expected note-prefix validation in block_of_note, editor_note, and create_status_note")
-    print("Note-prefix validation is assertion-only and cannot leak arrays into note content.")
+    if calls < 2:
+        raise TestFailure("expected note-prefix validation in editorial_note and create_status_note")
+    print("Editorial-note validation is assertion-only; configuration is state-free, font-family overrides scope over note content, and other typography is inherited.")
 
 
 def verify_dictionary_membership_contract() -> None:
@@ -268,7 +305,15 @@ def verify_pdf_navigation_contract() -> None:
     shared_source = (ROOT / "src" / "common" / "components" / "supplementary_material.typ").read_text(encoding="utf-8")
     if "#block(sticky: true)[#heading(" not in shared_source:
         raise TestFailure("supplementary headings must stick to the following body block")
-    if "#context { if should_insert_odd_page_break_before_supplementary_material.get()" not in shared_source:
+    page_break_context = shared_source.find("#context {")
+    odd_page_condition = shared_source.find(
+        "if should_insert_odd_page_break_before_supplementary_material.get()"
+    )
+    odd_page_break = shared_source.find('pagebreak(weak: true, to: "odd")')
+    sticky_heading = shared_source.find("#block(sticky: true)[#heading(")
+    if min(page_break_context, odd_page_condition, odd_page_break, sticky_heading) < 0:
+        raise TestFailure("supplementary material must define an odd-page break before its sticky heading")
+    if not page_break_context < odd_page_condition < odd_page_break < sticky_heading:
         raise TestFailure("the supplementary page break must be emitted before the sticky heading container")
     if shared_source.find("pagebreak(") < 0 or shared_source.find("pagebreak(") > shared_source.find("#block(sticky: true)"):
         raise TestFailure("the supplementary-material page break must precede the sticky heading container")
@@ -278,9 +323,11 @@ def verify_pdf_navigation_contract() -> None:
     article_template = (ROOT / "src" / "article" / "template.typ").read_text(encoding="utf-8")
     if "should_start_supplementary_material_on_new_page.update(false)" not in article_template:
         raise TestFailure("article supplementary material must preserve its in-flow page placement")
-    if 'bookmarked: false' not in shared_source or 'outlined: false, bookmarked: true' not in shared_source:
+    if 'bookmarked: false' not in shared_source or not re.search(
+        r"outlined:\s*false,\s*bookmarked:\s*true", shared_source
+    ):
         raise TestFailure("supplementary material must use a visible heading and a separate PDF-only bookmark")
-    if ')[#upper(heading_supplement) #counter(heading).display("A") #sym.dash.em #element_title]' not in shared_source:
+    if not re.search(r"\)\[#upper\(\s*heading_supplement\s*,", shared_source):
         raise TestFailure("supplementary PDF bookmark content must start inline, without indentation whitespace")
 
     for relative_path, function_name, heading_supplement in (
@@ -526,7 +573,7 @@ def verify_public_named_argument_contract() -> None:
         "src/common/components/title.typ": ("get_title_content", "print_title"),
         "src/footnote/main.typ": ("template",),
         "src/link/main.typ": ("template",),
-        "src/note/main.typ": ("editor_note", "create_status_note", "todo_note", "progress_note", "done_note", "open_discussion_note", "closed_discussion_note", "template"),
+        "src/editorial_notes/main.typ": ("configure",),
     }
     content_block_parameters = {"body", "it"}
     positional_first_parameters = {
@@ -571,7 +618,7 @@ def verify_public_named_argument_contract() -> None:
     for relative_path, names in public_functions.items():
         source = (ROOT / relative_path).read_text(encoding="utf-8")
         for function_name in names:
-            match = re.search(rf"^#let\s+{re.escape(function_name)}\s*(?:=\s*)?\(", source, re.MULTILINE)
+            match = re.search(rf"^\s*#?let\s+{re.escape(function_name)}\s*(?:=\s*)?\(", source, re.MULTILINE)
             if not match:
                 raise TestFailure(f"public API {function_name} is missing from {relative_path}")
             opening = source.find("(", match.start())
@@ -617,7 +664,6 @@ def verify_public_named_argument_contract() -> None:
         "src/common/template.typ",
         "src/footnote/main.typ",
         "src/link/main.typ",
-        "src/note/main.typ",
     ):
         source = (ROOT / relative_path).read_text(encoding="utf-8")
         match = re.search(r"^#let\s+template\s*\(", source, re.MULTILINE)
@@ -768,7 +814,7 @@ def main() -> int:
         verify_python(manifest)
         run((sys.executable, ROOT / "scripts" / "check_dependencies.py"))
         verify_dictionary_membership_contract()
-        verify_note_prefix_validation_contract()
+        verify_editorial_notes_contract()
         verify_metadata_title_contract()
         verify_pdf_navigation_contract()
         verify_validation_helper_order_contract()
@@ -800,7 +846,11 @@ def main() -> int:
                 ("academic_person_validation", ROOT / "tests" / "fixtures" / "api" / "academic_person_validation.typ"),
                 ("glossary_entry_validation", ROOT / "tests" / "fixtures" / "api" / "glossary_entry_validation.typ"),
                 ("terms_optional_none_fields", ROOT / "tests" / "fixtures" / "api" / "terms_optional_none_fields.typ"),
-                ("note_prefix_validation", ROOT / "tests" / "fixtures" / "api" / "note_prefix_validation.typ"),
+                ("editorial_note_prefix_validation", ROOT / "tests" / "fixtures" / "api" / "editorial_note_prefix_validation.typ"),
+                ("editorial_notes_defaults", ROOT / "tests" / "modules" / "editorial_notes" / "defaults.typ"),
+                ("editorial_notes_font_family", ROOT / "tests" / "modules" / "editorial_notes" / "font_family.typ"),
+                ("editorial_notes_visibility", ROOT / "tests" / "modules" / "editorial_notes" / "visibility.typ"),
+                ("editorial_notes_composition", ROOT / "tests" / "modules" / "editorial_notes" / "composition.typ"),
                 ("foreign_text_default_language", ROOT / "tests" / "fixtures" / "api" / "foreign_text_default_language.typ"),
                 ("validation_helpers_are_silent", ROOT / "tests" / "fixtures" / "api" / "validation_helpers_are_silent.typ"),
                 ("document_metadata_validator_is_silent", ROOT / "tests" / "fixtures" / "api" / "document_metadata_validator_is_silent.typ"),
@@ -875,8 +925,8 @@ def main() -> int:
                 ("invalid_equation_width_ratio", "width ratio must be greater than zero"),
                 ("invalid_equation_width_length", "width must be greater than zero"),
                 ("missing_terms_entries", "Invalid argument `terms_entries`: this argument is required; provide an array."),
-                ("invalid_note_stroke_field", "unknown field `unknown`"),
-                ("invalid_note_stroke_cap", "expected one of"),
+                ("invalid_editorial_note_stroke_field", "unknown field `unknown`"),
+                ("invalid_editorial_note_stroke_cap", "expected one of"),
                 ("missing_citation_key", "Invalid argument `key`: this argument is required; provide a Typst label (for example, <citation-key>)."),
                 ("invalid_citation_key_string", "Invalid argument `key`: expected type label, but received str."),
                 ("invalid_citation_key_array", "Invalid argument `key`: expected type label, but received array."),
@@ -885,8 +935,11 @@ def main() -> int:
                 ("invalid_glossary_entry_field", "unknown field `shrot`"),
                 ("invalid_glossary_entry_group", "Invalid argument `entries[0].group`: expected type str"),
                 ("invalid_academic_person_gender", "expected one of \"m\", \"f\""),
-                ("invalid_note_fill_type", "expected a color, gradient, or tiling"),
-                ("invalid_note_stroke_thickness", "expected `auto` or a length"),
+                ("invalid_editorial_note_fill_type", "expected a color, gradient, or tiling"),
+                ("invalid_editorial_note_stroke_thickness", "expected `auto` or a length"),
+                ("invalid_editorial_notes_unknown_parameter", "unexpected argument"),
+                ("invalid_editorial_notes_font_family", "expected a font-family string or an array of font-family strings"),
+                ("invalid_editorial_notes_display", "expected type bool, but received str"),
                 ("invalid_approval_date_field", "unknown field `yeer`"),
                 ("missing_abbreviation_key", "missing required field `key`"),
             )

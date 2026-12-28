@@ -6,4 +6,4 @@
 #import "common/lib.typ" as common
 #import "footnote/lib.typ" as footnote
 #import "link/lib.typ" as link
-#import "note/lib.typ" as note
+#import "editorial_notes/lib.typ" as editorial_notes

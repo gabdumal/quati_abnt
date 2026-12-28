@@ -2,17 +2,26 @@
 
 #import "data/terms.typ": get_term
 #import "packages.typ": (
-  quati-abnt.article.components.print_people, quati-abnt.article.components.print_person,
+  quati-abnt, quati-abnt.article.components.print_people, quati-abnt.article.components.print_person,
   quati-abnt.bibliography.cite_prose, quati-abnt.common.components.describe_figure,
   quati-abnt.common.components.equation, quati-abnt.common.components.foreign_text,
   quati-abnt.common.components.format_table, quati-abnt.common.components.source_for_content_created_by_authors,
-  quati-abnt.note.closed_discussion_note, quati-abnt.note.create_status_note, quati-abnt.note.done_note,
-  quati-abnt.note.editor_note, quati-abnt.note.open_discussion_note, quati-abnt.note.progress_note,
-  quati-abnt.note.todo_note,
 )
 
 
-// ## Editor notes. Notas de editor.
+// ## Editorial notes. Notas editoriais.
+#let (
+  closed_discussion_note,
+  create_status_note,
+  done_note,
+  editorial_note,
+  open_discussion_note,
+  progress_note,
+  todo_note,
+) = quati-abnt.editorial_notes.configure(
+  font_family: quati-abnt.common.style.font_family_sans,
+  display: true,
+)
 
 #let review_note = (
   prefixes: none,
@@ -29,7 +38,7 @@
 }
 
 #let note_from_alice = (
-  note: editor_note,
+  note: editorial_note,
   it,
 ) => {
   let color = oklch(85%, 0.097, 19.33deg)
@@ -46,7 +55,7 @@
 }
 
 #let note_from_gabriel = (
-  note: editor_note,
+  note: editorial_note,
   it,
 ) => {
   let color = oklch(80.43%, 0.1, 278.25deg)
