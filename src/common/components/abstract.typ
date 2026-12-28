@@ -36,32 +36,38 @@
   let document_language = parse_language_tag(language_tag: main_language)
   let is_foreign = abstract_language.canonical != document_language.canonical
 
-  with_language(
+  let abstract_heading = with_language(
     language_tag: language_entry.language,
-    body: [
-      #heading(
-        numbering: none,
-        outlined: false,
-      )[
-        #abstract.element_title
-      ]
-
-      #align(left)[
-        #let abstract_content = [
-          #abstract.body
-          #v(leading_for_common_text)
-
-          #par(first-line-indent: 0cm)[
-            #text(weight: "bold")[#abstract.keywords_title:]
-            #abstract.keywords.join("; ").
-          ]
-        ]
-        #if is_foreign {
-          foreign_text(language_tag: language_entry.language)[#abstract_content]
-        } else {
-          abstract_content
-        }
-      ]
+    body: heading(
+      numbering: none,
+      outlined: false,
+    )[
+      #abstract.element_title
     ],
   )
+  let abstract_content = [
+    #abstract.body
+    #v(leading_for_common_text)
+
+    #par(first-line-indent: 0cm)[
+      #text(weight: "bold")[#abstract.keywords_title:]
+      #abstract.keywords.join("; ").
+    ]
+  ]
+  let language_aware_abstract_content = if is_foreign {
+    foreign_text(
+      abstract_content,
+      language_tag: language_entry.language,
+    )
+  } else {
+    with_language(
+      language_tag: language_entry.language,
+      body: abstract_content,
+    )
+  }
+
+  [
+    #abstract_heading
+    #align(left)[#language_aware_abstract_content]
+  ]
 }

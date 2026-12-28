@@ -28,8 +28,8 @@
 #counter(heading).update(0)
 
 #include_appendix(
-  element_title: [#lorem(20)],
-  label: <apendice:lorem>,
+  element_title: [lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magnam aliquam quaerat],
+  label: <apêndice:lorem>,
 )[
   #lorem(50)
 ]

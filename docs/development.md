@@ -212,7 +212,9 @@ main-versus-foreign formatting.
 The standalone `foreign_text` helper defaults to `language_tag: "en-US"`.
 Pass a `language_tag` explicitly only when the passage uses another language.
 Use it for individual foreign words or passages outside the managed title and
-abstract APIs. Its content block is the first positional argument.
+abstract APIs. Its content block is the first positional argument. Language
+metadata is applied exclusively by `with_language`; `foreign_text` delegates to
+that helper and adds emphasis without rebuilding the language-aware text element.
 
 
 ### Template function calls

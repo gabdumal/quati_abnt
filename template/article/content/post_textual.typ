@@ -27,7 +27,7 @@
 
 #include_appendix(
   element_title: [Quod idem licet transferre in voluptatem, ut],
-  label: <apendice:quod>,
+  label: <apêndice:quod>,
 )[
   #lorem(50)
 ]

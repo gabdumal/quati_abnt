@@ -2,7 +2,7 @@
 // NBR 14724:2024 4.1.1
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../../common/components/title.typ": print_title
+#import "../../../common/components/title.typ": get_title_content, print_title
 #import "../../components/heading.typ": not_start_on_new_page
 #import "../../components/institutional_information.typ": print_institutional_information
 #import "../../components/page.typ": not_count_page, not_number_page, should_consider_only_odd_pages
@@ -73,7 +73,8 @@
 
           #v(0.5fr)
 
-          // Title
+          // Cover titles belong in PDF navigation, not the printed table of contents.
+          #hide[#heading(numbering: none, outlined: false, bookmarked: true)[#get_title_content(title_language_metadata: document_metadata.main_language)]]
           #print_title(
             title_language_metadata: document_metadata.main_language,
             main_language: document_metadata.main_language,

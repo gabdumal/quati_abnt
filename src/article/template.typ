@@ -3,6 +3,10 @@
 #import "../common/style.typ": base_font_size, margin_bottom, margin_end, margin_start, margin_top
 #import "../common/template.typ": template as common_template
 #import "../common/components/document_metadata.typ": validate_document_metadata
+#import "../common/components/supplementary_material.typ": (
+  should_insert_odd_page_break_before_supplementary_material,
+  should_start_supplementary_material_on_new_page,
+)
 #import "../common/components/validation.typ": (
   require_boolean, require_content, require_dictionary, require_font_family, require_text_size,
 )
@@ -41,6 +45,8 @@
   )
   require_boolean(should_number_pages, "should_number_pages")
   validate_document_metadata(document_metadata: document_metadata, profile: "article")
+  should_start_supplementary_material_on_new_page.update(false)
+  should_insert_odd_page_break_before_supplementary_material.update(false)
 
   // ## Page. Página.
   set page(

@@ -17,10 +17,13 @@ These instructions define how an LLM must inspect, modify, test, and deliver cha
 - Prefer named arguments for configuration. Typst parameters with defaults are named; do not pass them positionally. Required named configuration arguments use a `none` sentinel and are validated explicitly. Retain deliberate positional APIs such as the first `doc` argument of template functions and the label argument of `cite_prose(key)`.
 - Use one shared `print_title` function for every visible main- and foreign-language title. Pass `title_language_metadata` (the title's complete language bundle) and `main_language` (the document's complete main-language bundle); compare their canonical language tags inside the function and apply `foreign_text` only when they differ. Do not create a separate foreign-title function or a boolean emphasis/language flag. Keep semantic `document(title: ...)` metadata registered once from the main-language bundle; do not use native `#title()` as a separate visible rendering path.
 - In markup/content blocks, reference variables using `#` (for example, `[#body]`). A bare word or quoted string is literal content, not variable interpolation. Quoted parameter names are appropriate only as literal diagnostic labels or other actual string values.
+- Preserve Unicode diacritics in Typst labels when they belong to the identifier (for example, `<apêndice:instrumento>`); do not transliterate them unnecessarily.
+- Keep interpolated title and bookmark content adjacent to the opening `[` when leading whitespace is significant. Newlines and indentation inside square-bracket content are content whitespace and can become part of PDF navigation labels.
+- Keep language responsibilities separate: `with_language` owns Typst language metadata (`lang`, `script`, and `region`); `foreign_text` owns foreign-text emphasis and delegates language tagging to `with_language`. Do not parse language tags or construct `text(lang: ...)` independently in `foreign_text`.
 
 ## 3. Comments and documentation
 
-- Comments should explain intent, constraints, or non-obvious Typst behavior; do not add comments that merely repeat the next line.
+- Comments should explain only necessary intent, constraints, or non-obvious Typst behavior. Never use code comments as a changelog or to describe how the implementation differs from an earlier state. Omit comments when descriptive names and the code already make the behavior clear.
 - Use the file-heading convention and heading depth consistently. A file's main heading uses a single `#`; subsection headings use more `#` characters.
 - When a change adds or changes a public API, document its parameter names, positional/named behavior, defaults, and language/formatting semantics in the appropriate development documentation.
 - Record recurring maintainer requirements here so future LLM changes can follow them without relying on chat history.

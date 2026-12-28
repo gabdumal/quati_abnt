@@ -623,7 +623,7 @@ lists, and the bibliography heading. For example:
 
 #include_appendix(
   element_title: [Instrumento de coleta de dados],
-  label: <apendice:instrumento>,
+  label: <apêndice:instrumento>,
 )[
   ...
 ]

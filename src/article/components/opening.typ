@@ -2,7 +2,7 @@
 // NBR 6022:2018 5.1.
 
 #import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../common/components/title.typ": print_title
+#import "../../common/components/title.typ": get_title_content, print_title
 #import "../../common/style.typ": (
   font_size_for_common_text, font_size_for_larger_text, leading_for_common_text, leading_for_larger_text,
   spacing_for_common_text, spacing_for_larger_text,
@@ -43,6 +43,7 @@
     #set text(size: size)
     #set par(leading: leading, spacing: spacing)
 
+    #hide[#heading(numbering: none, outlined: false, bookmarked: true)[#get_title_content(title_language_metadata: document_metadata.main_language)]]
     #print_title(
       title_language_metadata: document_metadata.main_language,
       main_language: document_metadata.main_language,

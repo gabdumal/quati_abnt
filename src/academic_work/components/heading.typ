@@ -22,8 +22,8 @@
 ) = context {
   // NBR 14724:2024 5.2.2.
 
-  // Level 1 headings should start on a new page.
-  if body.level == 1 {
+  let is_supplementary_heading = body.supplement == [Apêndice] or body.supplement == [Anexo]
+  if body.level == 1 and body.outlined and not is_supplementary_heading {
     if should_start_on_new_page.get() {
       // If considering odd/even pages, sections should start on odd pages
       if not should_consider_only_odd_pages.get() {

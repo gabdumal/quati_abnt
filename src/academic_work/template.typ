@@ -7,6 +7,10 @@
 )
 #import "components/heading.typ": format_heading
 #import "components/page.typ": format_header, should_consider_only_odd_pages as should_consider_only_odd_pages_state
+#import "../common/components/supplementary_material.typ": (
+  should_insert_odd_page_break_before_supplementary_material,
+  should_start_supplementary_material_on_new_page,
+)
 
 #let template(
   doc,
@@ -48,6 +52,8 @@
   validate_document_metadata(document_metadata: document_metadata, profile: "academic_work")
 
   should_consider_only_odd_pages_state.update(should_consider_only_odd_pages)
+  should_start_supplementary_material_on_new_page.update(true)
+  should_insert_odd_page_break_before_supplementary_material.update(not should_consider_only_odd_pages)
 
   // ## Page. Página.
   // NBR 14724:2024 5.1

@@ -221,6 +221,8 @@ def verify_metadata_title_contract() -> None:
         raise TestFailure("each language bundle must contain language, document_title, and abstract")
     if '"main_language", "foreign_languages"' not in metadata_source:
         raise TestFailure("document_metadata must expose only main_language and foreign_languages")
+    if "let canonical = lower(language_tag)" not in metadata_source:
+        raise TestFailure("canonical language tags must lowercase the complete tag, including its region")
 
     for label, source in (("article opening", article_opening), ("academic-work title page", academic_title_page)):
         if "#title()" in source:
@@ -247,6 +249,81 @@ def verify_metadata_title_contract() -> None:
     if "show heading.where(level:" not in common_template:
         raise TestFailure("the common template must own the shared Seção/Subseção heading semantics")
     print("Canonical document title metadata, unified main/foreign title rendering, and shared heading contracts passed.")
+
+
+def verify_pdf_navigation_contract() -> None:
+    """Protect PDF bookmarks and the shared supplementary-material layout."""
+    cover = (ROOT / "src" / "academic_work" / "pages" / "external" / "cover.typ").read_text(encoding="utf-8")
+    article_opening = (ROOT / "src" / "article" / "components" / "opening.typ").read_text(encoding="utf-8")
+    expected_bookmark = "#hide[#heading(numbering: none, outlined: false, bookmarked: true)[#get_title_content(title_language_metadata: document_metadata.main_language)]]"
+    if expected_bookmark not in cover:
+        raise TestFailure("the cover bookmark must use the main title without adding indentation to its PDF label")
+    if expected_bookmark not in article_opening:
+        raise TestFailure("the article title must be included in PDF navigation without entering the printed outline")
+
+    academic_heading = (ROOT / "src" / "academic_work" / "components" / "heading.typ").read_text(encoding="utf-8")
+    if "if body.level == 1 and body.outlined and not is_supplementary_heading" not in academic_heading:
+        raise TestFailure("hidden PDF-only and supplementary headings must not trigger a nested page break")
+
+    shared_source = (ROOT / "src" / "common" / "components" / "supplementary_material.typ").read_text(encoding="utf-8")
+    if "#block(sticky: true)[#heading(" not in shared_source:
+        raise TestFailure("supplementary headings must stick to the following body block")
+    if "#context { if should_insert_odd_page_break_before_supplementary_material.get()" not in shared_source:
+        raise TestFailure("the supplementary page break must be emitted before the sticky heading container")
+    if shared_source.find("pagebreak(") < 0 or shared_source.find("pagebreak(") > shared_source.find("#block(sticky: true)"):
+        raise TestFailure("the supplementary-material page break must precede the sticky heading container")
+    academic_template = (ROOT / "src" / "academic_work" / "template.typ").read_text(encoding="utf-8")
+    if "should_start_supplementary_material_on_new_page.update(true)" not in academic_template:
+        raise TestFailure("academic-work supplementary material must start on a new page")
+    article_template = (ROOT / "src" / "article" / "template.typ").read_text(encoding="utf-8")
+    if "should_start_supplementary_material_on_new_page.update(false)" not in article_template:
+        raise TestFailure("article supplementary material must preserve its in-flow page placement")
+    if 'bookmarked: false' not in shared_source or 'outlined: false, bookmarked: true' not in shared_source:
+        raise TestFailure("supplementary material must use a visible heading and a separate PDF-only bookmark")
+    if ')[#upper(heading_supplement) #counter(heading).display("A") #sym.dash.em #element_title]' not in shared_source:
+        raise TestFailure("supplementary PDF bookmark content must start inline, without indentation whitespace")
+
+    for relative_path, function_name, heading_supplement in (
+        ("src/common/components/appendix.typ", "include_appendix", '"Apêndice"'),
+        ("src/common/components/annex.typ", "include_annex", '"Anexo"'),
+    ):
+        source = (ROOT / relative_path).read_text(encoding="utf-8")
+        if '"supplementary_material.typ": include_supplementary_material' not in source:
+            raise TestFailure(f"{function_name} must delegate to the shared supplementary-material abstraction")
+        if f"heading_supplement: {heading_supplement}" not in source:
+            raise TestFailure(f"{function_name} must provide its own heading supplement")
+        if f"#let {function_name}(" not in source or "body," not in source:
+            raise TestFailure(f"{function_name} must remain a public function with a trailing content-block parameter")
+        if "#heading(" in source or "#block(" in source:
+            raise TestFailure(f"{function_name} must not duplicate the shared heading implementation")
+
+    for relative_path in (
+        "template/academic_work/content/post_textual.typ",
+        "template/article/content/post_textual.typ",
+        "docs/design_0_3_0.md",
+    ):
+        source = (ROOT / relative_path).read_text(encoding="utf-8")
+        if "<apendice:" in source:
+            raise TestFailure(f"{relative_path} must preserve the Unicode spelling in appendix labels")
+        if "<apêndice:" not in source:
+            raise TestFailure(f"{relative_path} must demonstrate the Unicode appendix label")
+    print("PDF navigation, Unicode labels, shared supplementary material, and sticky heading contracts passed.")
+
+
+def verify_validation_helper_order_contract() -> None:
+    """Keep helper definitions before functions that invoke them in Typst modules."""
+    source = (ROOT / "src" / "common" / "components" / "validation.typ").read_text(encoding="utf-8")
+    positions = {
+        name: source.find(f"#let {name}(")
+        for name in ("require_dictionary_fields", "require_one_of", "require_dash_pattern", "require_stroke")
+    }
+    if any(position < 0 for position in positions.values()):
+        raise TestFailure("validation helper definitions required by stroke validation are missing")
+    if positions["require_dictionary_fields"] > positions["require_stroke"]:
+        raise TestFailure("require_dictionary_fields must be defined before require_stroke uses it")
+    if positions["require_one_of"] > min(positions["require_dash_pattern"], positions["require_stroke"]):
+        raise TestFailure("require_one_of must be defined before dash-pattern and stroke validators use it")
+    print("Validation helper definitions precede their Typst call sites.")
 
 
 def verify_prose_citation_contract() -> None:
@@ -321,11 +398,19 @@ def verify_public_api_argument_contract() -> None:
     abstract_source = (ROOT / "src" / "common" / "components" / "abstract.typ").read_text(encoding="utf-8")
     if 'language_tag: "en-US"' not in foreign_source:
         raise TestFailure("foreign_text must default language_tag to \"en-US\"")
+    if '"document_metadata.typ": with_language' not in foreign_source:
+        raise TestFailure("foreign_text must delegate language tagging to with_language")
+    if "parse_language_tag" in foreign_source or "text(" in foreign_source:
+        raise TestFailure("foreign_text must not duplicate language parsing or text-language assignment")
+    if "emph(" not in foreign_source or "with_language(" not in foreign_source:
+        raise TestFailure("foreign_text must combine emphasis with the shared language wrapper")
     foreign_signature = re.search(r"#let\s+foreign_text\s*=\s*\((.*?)\)\s*=>", foreign_source, re.S)
     if not foreign_signature or not re.match(r"\s*it\s*,", foreign_signature.group(1)):
         raise TestFailure("foreign_text must receive its content block as the first positional parameter")
-    if "foreign_text(language_tag: language_entry.language)" not in abstract_source:
-        raise TestFailure("abstract rendering must apply the bundle language and emphasis internally")
+    if "foreign_text(" not in abstract_source or "language_tag: language_entry.language" not in abstract_source:
+        raise TestFailure("abstract rendering must apply foreign-language emphasis and language internally")
+    if "body: [" in abstract_source:
+        raise TestFailure("abstract rendering must not wrap foreign_text in a duplicate outer language wrapper")
     title_source = (ROOT / "src" / "common" / "components" / "title.typ").read_text(encoding="utf-8")
     title_signature = re.search(r"#let\s+print_title\s*\((.*?)\)\s*=", title_source, re.S)
     if not title_signature:
@@ -685,6 +770,8 @@ def main() -> int:
         verify_dictionary_membership_contract()
         verify_note_prefix_validation_contract()
         verify_metadata_title_contract()
+        verify_pdf_navigation_contract()
+        verify_validation_helper_order_contract()
         verify_document_metadata_validator_contract()
         verify_prose_citation_contract()
         verify_public_api_argument_contract()

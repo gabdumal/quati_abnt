@@ -44,6 +44,48 @@
   expectation: "a dictionary",
 )
 
+#let require_dictionary_fields(value, argument_name, fields, allowed_fields: none) = {
+  require_dictionary(value, argument_name)
+  for field in fields {
+    if field not in value {
+      fail_argument(argument_name, "missing required field `" + field + "`.")
+    }
+  }
+  if allowed_fields != none {
+    for field in value.keys() {
+      if field not in allowed_fields {
+        fail_argument(
+          argument_name,
+          "unknown field `"
+            + str(field)
+            + "`; supported fields are "
+            + allowed_fields.map(field => "`" + field + "`").join(", ")
+            + ".",
+        )
+      }
+    }
+  }
+  none
+}
+
+#let require_one_of(value, argument_name, choices) = {
+  // `none` is a valid choice when it is explicitly listed (for example,
+  // `placement: none`). Otherwise it is a missing required value.
+  if value == none and none not in choices {
+    fail_argument(
+      argument_name,
+      "this argument is required; choose one of " + choices.map(choice => repr(choice)).join(", ") + ".",
+    )
+  }
+  if value not in choices {
+    fail_argument(
+      argument_name,
+      "expected one of " + choices.map(choice => repr(choice)).join(", ") + ", but received " + repr(value) + ".",
+    )
+  }
+  none
+}
+
 #let require_array(value, argument_name, allow_empty: true) = {
   require_type(value, argument_name, array, expectation: "an array")
   if not allow_empty and value.len() == 0 {
@@ -261,30 +303,6 @@
   none
 }
 
-#let require_dictionary_fields(value, argument_name, fields, allowed_fields: none) = {
-  require_dictionary(value, argument_name)
-  for field in fields {
-    if field not in value {
-      fail_argument(argument_name, "missing required field `" + field + "`.")
-    }
-  }
-  if allowed_fields != none {
-    for field in value.keys() {
-      if field not in allowed_fields {
-        fail_argument(
-          argument_name,
-          "unknown field `"
-            + str(field)
-            + "`; supported fields are "
-            + allowed_fields.map(field => "`" + field + "`").join(", ")
-            + ".",
-        )
-      }
-    }
-  }
-  none
-}
-
 #let has_nonempty_content(value) = {
   if value == none {
     false
@@ -327,24 +345,6 @@
 
 #let require_content_or_false(value, argument_name) = {
   if value != false { require_content(value, argument_name) }
-  none
-}
-
-#let require_one_of(value, argument_name, choices) = {
-  // `none` is a valid choice when it is explicitly listed (for example,
-  // `placement: none`). Otherwise it is a missing required value.
-  if value == none and none not in choices {
-    fail_argument(
-      argument_name,
-      "this argument is required; choose one of " + choices.map(choice => repr(choice)).join(", ") + ".",
-    )
-  }
-  if value not in choices {
-    fail_argument(
-      argument_name,
-      "expected one of " + choices.map(choice => repr(choice)).join(", ") + ", but received " + repr(value) + ".",
-    )
-  }
   none
 }
 

@@ -70,9 +70,7 @@
     region = upper(region_subtag)
   }
 
-  let canonical = lower(language)
-  let canonical = if script == auto { canonical } else { canonical + "-" + script }
-  let canonical = if region == none { canonical } else { canonical + "-" + region }
+  let canonical = lower(language_tag)
 
   (
     lang: lower(language),

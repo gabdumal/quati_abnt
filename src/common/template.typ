@@ -67,9 +67,11 @@
 
   // ## Document metadata and language. Metadados e idioma do documento.
   let language = parse_language_tag(language_tag: document_metadata.main_language.language)
+
   // Typst's native document title is the single semantic source of truth.
   // All visible title copies use print_title, which selects language treatment from metadata.
   set document(title: get_title_content(title_language_metadata: document_metadata.main_language))
+
   set text(
     lang: language.lang,
     region: language.region,
@@ -117,9 +119,6 @@
   )
   show heading.where(level: 1): set heading(
     supplement: "Seção",
-  )
-  show heading.where(level: 2): set heading(
-    supplement: "Subseção",
   )
 
   // ## Lists. Listas.
