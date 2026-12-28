@@ -2,7 +2,7 @@
 // Shared metadata contract for the article and academic-work profiles.
 
 #import "validation.typ": (
-  fail_argument, require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
+  fail_argument, require_content, require_dictionary, require_dictionary_fields, require_one_of,
   require_string,
 )
 
@@ -103,108 +103,97 @@
   )
 }
 
+// Validate one language bundle. The language applies to both its title and
+// abstract, keeping those two pieces together and preventing language drift.
+#let validate_language_entry(language_entry, description) = {
+  require_dictionary_fields(
+    language_entry,
+    description,
+    ("language", "document_title", "abstract"),
+    allowed_fields: ("language", "document_title", "abstract"),
+  )
+  let language = parse_language_tag(language_tag: language_entry.language)
+
+  let title_description = description + ".document_title"
+  require_dictionary_fields(
+    language_entry.document_title,
+    title_description,
+    ("text", "subtitle"),
+    allowed_fields: ("text", "subtitle"),
+  )
+  require_content(language_entry.document_title.text, title_description + ".text")
+  if language_entry.document_title.subtitle != none {
+    require_content(language_entry.document_title.subtitle, title_description + ".subtitle")
+  }
+
+  let abstract = language_entry.abstract
+  let abstract_description = description + ".abstract"
+  require_dictionary_fields(
+    abstract,
+    abstract_description,
+    ("element_title", "body", "keywords_title", "keywords"),
+    allowed_fields: ("element_title", "body", "keywords_title", "keywords"),
+  )
+  require_content(abstract.element_title, abstract_description + ".element_title")
+  require_content(abstract.body, abstract_description + ".body")
+  require_content(abstract.keywords_title, abstract_description + ".keywords_title")
+  if type(abstract.keywords) != array or abstract.keywords.len() == 0 {
+    fail_argument(abstract_description + ".keywords", "expected a non-empty ordered array.")
+  }
+  for keyword_index in range(abstract.keywords.len()) {
+    require_content(
+      abstract.keywords.at(keyword_index),
+      abstract_description + ".keywords[" + str(keyword_index) + "]",
+    )
+  }
+
+  language
+}
+
 // Validate the shared metadata contract. Article documents require an abstract
 // in the main language. Academic works additionally require at least one
-// abstract in a different language.
+// foreign-language title-and-abstract bundle.
 #let validate_document_metadata(document_metadata: none, profile: none) = {
   require_dictionary(document_metadata, "document_metadata")
   if profile != none { require_one_of(profile, "profile", ("article", "academic_work")) }
   require_fields(
     document_metadata,
-    ("main_title", "translated_titles", "abstracts"),
+    ("main_language", "foreign_languages"),
     "document_metadata",
-    allowed_fields: ("main_title", "translated_titles", "abstracts"),
+    allowed_fields: ("main_language", "foreign_languages"),
   )
 
-  let main_title = document_metadata.main_title
-  require_dictionary_fields(
-    main_title,
-    "document_metadata.main_title",
-    ("language", "text", "subtitle"),
-    allowed_fields: ("language", "text", "subtitle"),
+  let main_language = validate_language_entry(
+    document_metadata.main_language,
+    "document_metadata.main_language",
   )
 
-  let main_language = parse_language_tag(language_tag: main_title.language)
-  require_content(main_title.text, "document_metadata.main_title.text")
-  if main_title.subtitle != none { require_content(main_title.subtitle, "document_metadata.main_title.subtitle") }
-
-  if type(document_metadata.translated_titles) != array {
+  if type(document_metadata.foreign_languages) != array {
     fail_argument(
-      "document_metadata.translated_titles",
-      "expected an ordered array; use `()` when there are no translated titles.",
+      "document_metadata.foreign_languages",
+      "expected an ordered array; use `()` when there are no foreign languages.",
     )
   }
 
-  let title_languages = (main_language.canonical,)
-  for index in range(document_metadata.translated_titles.len()) {
-    let translated_title = document_metadata.translated_titles.at(index)
-    let description = "document_metadata.translated_titles[" + str(index) + "]"
-    require_dictionary_fields(
-      translated_title,
-      description,
-      ("language", "text", "subtitle"),
-      allowed_fields: ("language", "text", "subtitle"),
-    )
-    let language = parse_language_tag(language_tag: translated_title.language)
-    if language.canonical in title_languages {
+  let used_languages = (main_language.canonical,)
+  for index in range(document_metadata.foreign_languages.len()) {
+    let description = "document_metadata.foreign_languages[" + str(index) + "]"
+    let language = validate_language_entry(document_metadata.foreign_languages.at(index), description)
+    if language.canonical in used_languages {
       fail_argument(
         description + ".language",
-        "duplicates a language already used by the main title or another translated title: "
-          + translated_title.language
+        "duplicates a language already used by the main language or another foreign language: "
+          + document_metadata.foreign_languages.at(index).language
           + ".",
       )
     }
-    require_content(translated_title.text, description + ".text")
-    if translated_title.subtitle != none { require_content(translated_title.subtitle, description + ".subtitle") }
-    title_languages.push(language.canonical)
+    used_languages.push(language.canonical)
   }
 
-  if type(document_metadata.abstracts) != array or document_metadata.abstracts.len() == 0 {
-    fail_argument("document_metadata.abstracts", "expected a non-empty ordered array.")
-  }
-
-  let abstract_languages = ()
-  for index in range(document_metadata.abstracts.len()) {
-    let abstract = document_metadata.abstracts.at(index)
-    let description = "document_metadata.abstracts[" + str(index) + "]"
-    require_dictionary_fields(
-      abstract,
-      description,
-      ("language", "element_title", "body", "keywords_title", "keywords"),
-      allowed_fields: ("language", "element_title", "body", "keywords_title", "keywords"),
-    )
-    let language = parse_language_tag(language_tag: abstract.language)
-    if language.canonical in abstract_languages {
-      fail_argument(
-        description + ".language",
-        "duplicates an abstract language: " + abstract.language + ". Provide at most one abstract for each language.",
-      )
-    }
-    require_content(abstract.element_title, description + ".element_title")
-    require_content(abstract.body, description + ".body")
-    require_content(abstract.keywords_title, description + ".keywords_title")
-    if type(abstract.keywords) != array or abstract.keywords.len() == 0 {
-      fail_argument(description + ".keywords", "expected a non-empty ordered array.")
-    }
-    for keyword_index in range(abstract.keywords.len()) {
-      require_content(abstract.keywords.at(keyword_index), description + ".keywords[" + str(keyword_index) + "]")
-    }
-    abstract_languages.push(language.canonical)
-  }
-
-  if main_language.canonical not in abstract_languages {
+  if profile == "academic_work" and document_metadata.foreign_languages.len() == 0 {
     fail_argument(
-      "document_metadata.abstracts",
-      "provide an abstract whose language matches `document_metadata.main_title.language` ("
-        + main_title.language
-        + ").",
-    )
-  }
-
-  if profile == "academic_work" and abstract_languages.all(language => language == main_language.canonical) {
-    fail_argument(
-      "document_metadata.abstracts",
-      "the academic_work profile requires at least one abstract in a language different from the main title language.",
+      "document_metadata.foreign_languages",
+      "the academic_work profile requires at least one foreign-language title and abstract.",
     )
   }
 
@@ -218,14 +207,15 @@
   validate_document_metadata(document_metadata: document_metadata)
   require_string(language_tag, "language_tag")
   let requested = parse_language_tag(language_tag: language_tag).canonical
-  let matches = document_metadata.abstracts.filter(
-    abstract => parse_language_tag(language_tag: abstract.language).canonical == requested,
+  let language_entries = (document_metadata.main_language,) + document_metadata.foreign_languages
+  let matches = language_entries.filter(
+    language_entry => parse_language_tag(language_tag: language_entry.language).canonical == requested,
   )
   if matches.len() != 1 {
     fail_argument(
       "language_tag",
-      "expected exactly one abstract for language `" + language_tag + "`, but found " + str(matches.len()) + ".",
+      "expected exactly one metadata entry for language `" + language_tag + "`, but found " + str(matches.len()) + ".",
     )
   }
-  matches.first()
+  matches.first().abstract
 }

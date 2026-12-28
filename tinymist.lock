@@ -10,6 +10,13 @@ root = "file:."
 system-fonts = true
 
 [[document]]
+id = "file:template/academic_work/main.typ"
+inputs = []
+main = "file:template/academic_work/main.typ"
+root = "file:."
+system-fonts = true
+
+[[document]]
 id = "file:template/article/main.typ"
 inputs = []
 main = "file:template/article/main.typ"
@@ -18,6 +25,10 @@ system-fonts = true
 
 [[route]]
 id = "file:examples/academic_work/guide/main.typ"
+priority = 256
+
+[[route]]
+id = "file:template/academic_work/main.typ"
 priority = 256
 
 [[route]]

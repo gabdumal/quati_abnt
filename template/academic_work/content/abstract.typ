@@ -4,10 +4,14 @@
 #import "../data/data.typ": document_metadata
 #import "../packages.typ": quati-abnt.academic_work.pages.include_abstract_page
 
-// Abstract order is independent of translated-title order and follows this array.
-#for abstract in document_metadata.abstracts {
+// Render the main-language abstract first, followed by the foreign-language bundles.
+#include_abstract_page(
+  language_entry: document_metadata.main_language,
+  main_language: document_metadata.main_language.language,
+)
+#for foreign_language in document_metadata.foreign_languages {
   include_abstract_page(
-    abstract: abstract,
-    main_language: document_metadata.main_title.language,
+    language_entry: foreign_language,
+    main_language: document_metadata.main_language.language,
   )
 }

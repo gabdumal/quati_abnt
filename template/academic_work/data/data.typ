@@ -1,40 +1,36 @@
 // # Academic Work Metadata. Metadados para Trabalho Acadêmico.
-// This file contains metadata for an academic work, such as a thesis or dissertation.
-// For the optional fields, you can leave them empty or comment the square brackets.
-
-// Document metadata — title and abstracts are kept together and ordered independently.
-// Language tags use the supported BCP 47 subset language[-Script][-REGION], for example pt-BR or en-US.
+// Language tags use the supported language[-Script][-REGION] form, e.g. pt-BR or en-US.
 #let document_metadata = (
-  main_title: (
+  main_language: (
     language: "pt-BR",
-    text: [Guia de redação],
-    subtitle: [trabalho acadêmico],
-  ),
-  translated_titles: (
-    (
-      language: "en-US",
-      text: [Writing guide],
-      subtitle: [academic work],
+    document_title: (
+      text: [Guia de redação],
+      subtitle: [trabalho acadêmico],
     ),
-  ),
-  abstracts: (
-    (
-      language: "pt-BR",
-      element_title: [RESUMO],
+    abstract: (
+      element_title: [Resumo],
       body: [
         Este exemplo apresenta o uso do `quati-abnt`, modelo de trabalho acadêmico para o Typst segundo as Normas Brasileiras (NBRs) da Associação Brasileira de Normas Técnicas (ABNT).
       ],
       keywords_title: [Palavras-chave],
       keywords: ("modelo", "trabalho acadêmico", "ABNT", "Typst"),
     ),
+  ),
+  foreign_languages: (
     (
       language: "en-US",
-      element_title: [ABSTRACT],
-      body: [
-        This example presents the use of the `quati-abnt`, an academic-work template for Typst according to the Brazilian Norms (NBRs) from the Brazilian Association of Technical Norms (ABNT).
-      ],
-      keywords_title: [Keywords],
-      keywords: ("template", "academic work", "ABNT", "Typst"),
+      document_title: (
+        text: [Writing guide],
+        subtitle: [academic work],
+      ),
+      abstract: (
+        element_title: [Abstract],
+        body: [
+          This example presents the use of the `quati-abnt`, an academic-work template for Typst according to the Brazilian Norms (NBRs) from the Brazilian Association of Technical Norms (ABNT).
+        ],
+        keywords_title: [Keywords],
+        keywords: ("template", "academic work", "ABNT", "Typst"),
+      ),
     ),
   ),
 )

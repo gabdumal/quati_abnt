@@ -3,7 +3,7 @@
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../../common/components/gender.typ": get_gender_ending
-#import "../../../common/components/title.typ": print_title_entry
+#import "../../../common/components/title.typ": print_title
 #import "../../../common/style.typ": (
   font_size_for_larger_text, font_size_for_smaller_text, leading_for_larger_text, simple_leading_for_smaller_text,
   simple_spacing_for_smaller_text, spacing_for_larger_text,
@@ -17,7 +17,8 @@
 #import "../../components/people.typ": print_people
 #import "../../../common/components/document_metadata.typ": validate_document_metadata
 #import "../../../common/components/validation.typ": (
-  require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of, require_optional_content, require_optional_one_of,
+  require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
+  require_optional_content, require_optional_one_of,
 )
 
 #let include_approval_page(
@@ -109,7 +110,10 @@
         #v(0.25fr)
 
         // Title
-        #print_title_entry(title_entry: document_metadata.main_title, emphasize: false)
+        #print_title(
+          title_language_metadata: document_metadata.main_language,
+          main_language: document_metadata.main_language,
+        )
 
         #if volume_number != none [
           Volume #volume_number

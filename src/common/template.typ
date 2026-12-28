@@ -44,7 +44,7 @@
   should_use_larger_text_instead_of_uppercase_to_highlight: false,
 ) = {
   require_content(doc, "doc")
-  require_dictionary_fields(document_metadata, "document_metadata", ("main_title",))
+  require_dictionary_fields(document_metadata, "document_metadata", ("main_language", "foreign_languages"))
   require_text_size(base_font_size, "base_font_size")
   require_font_family(font_family_for_common_text, "font_family_for_common_text")
   require_font_family(font_family_for_highlighted_text, "font_family_for_highlighted_text")
@@ -66,10 +66,10 @@
   base_font_size_state.update(base_font_size)
 
   // ## Document metadata and language. Metadados e idioma do documento.
-  let language = parse_language_tag(language_tag: document_metadata.main_title.language)
+  let language = parse_language_tag(language_tag: document_metadata.main_language.language)
   // Typst's native document title is the single semantic source of truth.
-  // Other pages may render visual copies with print_title_entry.
-  set document(title: get_title_content(title_entry: document_metadata.main_title))
+  // All visible title copies use print_title, which selects language treatment from metadata.
+  set document(title: get_title_content(title_language_metadata: document_metadata.main_language))
   set text(
     lang: language.lang,
     region: language.region,

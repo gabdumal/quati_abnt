@@ -5,11 +5,17 @@
 #import "../../components/heading.typ": not_start_on_new_page
 #import "../../components/page.typ": not_number_page, should_consider_only_odd_pages
 
-#let include_abstract_page(abstract: none, main_language: none) = context {
+#let include_abstract_page(
+  language_entry: none,
+  main_language: none,
+) = context {
   not_number_page(
     not_start_on_new_page()[
       #page()[
-        #include_abstract(abstract: abstract, main_language: main_language)
+        #include_abstract(
+          language_entry: language_entry,
+          main_language: main_language,
+        )
       ]
 
       #if not should_consider_only_odd_pages.get() {

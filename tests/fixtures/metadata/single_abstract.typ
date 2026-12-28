@@ -1,22 +1,18 @@
-// One main title, no translated titles, and one abstract in the main language.
+// One main-language bundle and no foreign-language bundles.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let document_metadata = (
-  main_title: (
+  main_language: (
     language: "pt-BR",
-    text: [Título principal],
-    subtitle: none,
-  ),
-  translated_titles: (),
-  abstracts: (
-    (
-      language: "pt-BR",
+    document_title: (text: [Título principal], subtitle: none),
+    abstract: (
       element_title: [RESUMO],
       body: [Resumo de teste com um único parágrafo.],
       keywords_title: [Palavras-chave],
       keywords: ("teste", "metadados"),
     ),
   ),
+  foreign_languages: (),
 )
 
 #show: it => quati-abnt.article.template(

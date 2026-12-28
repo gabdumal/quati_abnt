@@ -12,14 +12,13 @@
   language_parser: quati-abnt.common.components.parse_language_tag,
   abstract_lookup: quati-abnt.common.components.get_abstract_for_language,
   title_component: quati-abnt.common.components.print_title,
-  title_entry_component: quati-abnt.common.components.print_title_entry,
   footnote_template: quati-abnt.footnote.template,
   link_template: quati-abnt.link.template,
   editorial_note_template: quati-abnt.note.template,
   todo_note: quati-abnt.note.todo_note,
 )
 
-#assert(public_api.len() == 14)
+#assert(public_api.len() == 13)
 
 Public API smoke test.
 

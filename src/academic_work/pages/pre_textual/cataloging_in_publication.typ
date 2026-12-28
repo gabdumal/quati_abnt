@@ -4,7 +4,7 @@
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../../common/components/text.typ": capitalize_first_letter
 #import "../../../common/components/document_metadata.typ": get_abstract_for_language, validate_document_metadata
-#import "../../../common/components/title.typ": print_title_entry
+#import "../../../common/components/title.typ": print_title
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_optional_one_of,
 )
@@ -50,7 +50,11 @@
     #print_person(person: authors.first(), last_name_first: true).
     #parbreak()
 
-    #print_title_entry(title_entry: document_metadata.main_title, emphasize: false, with_weight: false)
+    #print_title(
+      title_language_metadata: document_metadata.main_language,
+      main_language: document_metadata.main_language,
+      with_weight: false,
+    )
     #sym.slash
     #print_people(people: authors).
     #sym.dash.en
@@ -94,7 +98,7 @@
 
     #let main_language_abstract = get_abstract_for_language(
       document_metadata: document_metadata,
-      language_tag: document_metadata.main_title.language,
+      language_tag: document_metadata.main_language.language,
     )
     #let keywords_counter = 1
     #for keyword in main_language_abstract.keywords {

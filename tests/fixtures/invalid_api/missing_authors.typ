@@ -1,17 +1,12 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let metadata = (
-  main_title: (language: "pt-BR", text: [Título], subtitle: none),
-  translated_titles: (),
-  abstracts: (
-    (
-      language: "pt-BR",
-      element_title: [RESUMO],
-      body: [Resumo.],
-      keywords_title: [Palavras-chave],
-      keywords: ("Typst",),
-    ),
+  main_language: (
+    language: "pt-BR",
+    document_title: (text: [Título], subtitle: none),
+    abstract: (element_title: [RESUMO], body: [Resumo.], keywords_title: [Palavras-chave], keywords: ("Typst",)),
   ),
+  foreign_languages: (),
 )
 
 #quati-abnt.article.components.include_opening(document_metadata: metadata)

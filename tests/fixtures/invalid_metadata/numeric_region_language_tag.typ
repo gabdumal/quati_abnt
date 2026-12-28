@@ -2,20 +2,20 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let document_metadata = (
-  main_title: (
+  main_language: (
     language: "en-419",
-    text: [Test title],
-    subtitle: none,
-  ),
-  translated_titles: (),
-  abstracts: (
-    (
-      language: "en-419",
-      element_title: [ABSTRACT],
-      body: [Test abstract.],
-      keywords_title: [Keywords],
-      keywords: ("test",),
+    document_title: (
+      text: [Título de teste],
+      subtitle: none,
     ),
+    abstract: (
+      element_title: [RESUMO],
+      body: [Resumo de teste.],
+      keywords_title: [Palavras-chave],
+      keywords: ("teste",),
+    ),
+  ),
+  foreign_languages: (
   ),
 )
 #show: it => quati-abnt.article.template(

@@ -15,4 +15,4 @@
 #import "table.typ": format_table
 #import "terms.typ": get_term_in_list
 #import "text.typ": capitalize_first_letter
-#import "title.typ": get_title_content, print_title, print_title_entry
+#import "title.typ": get_title_content, print_title

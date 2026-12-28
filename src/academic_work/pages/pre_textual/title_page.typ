@@ -2,7 +2,7 @@
 // NBR 14724:2024 4.2.1.1.1
 
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../../common/components/title.typ": print_title_entry
+#import "../../../common/components/title.typ": print_title
 #import "../../../common/style.typ": (
   font_size_for_smaller_text, simple_leading_for_smaller_text, simple_spacing_for_smaller_text,
 )
@@ -13,7 +13,8 @@
 #import "../../components/people.typ": print_people
 #import "../../../common/components/document_metadata.typ": validate_document_metadata
 #import "../../../common/components/validation.typ": (
-  require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of, require_optional_one_of,
+  require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
+  require_optional_one_of,
 )
 
 #let include_title_page(
@@ -92,13 +93,17 @@
 
         #v(1fr)
 
-        // Render the one semantic document title configured by the shared template.
-        #text(weight: "bold")[#title()]
-        // Translated titles are optional visual copies; they do not replace or
-        // duplicate the native semantic document title.
-        #for translated_title in document_metadata.translated_titles [
+        // Render the main and translated titles through the same language-aware API.
+        #print_title(
+          title_language_metadata: document_metadata.main_language,
+          main_language: document_metadata.main_language,
+        )
+        #for foreign_language in document_metadata.foreign_languages [
           #parbreak()
-          #print_title_entry(title_entry: translated_title)
+          #print_title(
+            title_language_metadata: foreign_language,
+            main_language: document_metadata.main_language,
+          )
         ]
 
         #if volume_number != none [

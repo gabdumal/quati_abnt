@@ -1,40 +1,36 @@
-// # Article metadata. Metadados para artigo.
-// This file contains metadata for an article.
-// For the optional fields, you can leave them empty or comment the square brackets.
-
-// Document metadata — title and abstracts are kept together and ordered independently.
-// Language tags use the supported BCP 47 subset language[-Script][-REGION], for example pt-BR or en-US.
+// # Academic Work Metadata. Metadados para Trabalho Acadêmico.
+// Language tags use the supported language[-Script][-REGION] form, e.g. pt-BR or en-US.
 #let document_metadata = (
-  main_title: (
+  main_language: (
     language: "pt-BR",
-    text: [Guia de redação],
-    subtitle: [artigo científico],
-  ),
-  translated_titles: (
-    (
-      language: "en-US",
-      text: [Writing guide],
-      subtitle: [scientific paper],
+    document_title: (
+      text: [Guia de redação],
+      subtitle: [artigo científico],
     ),
-  ),
-  abstracts: (
-    (
-      language: "pt-BR",
-      element_title: [RESUMO],
+    abstract: (
+      element_title: [Resumo],
       body: [
         Este exemplo apresenta o uso do `quati-abnt`, modelo de artigo para o Typst segundo as Normas Brasileiras (NBRs) da Associação Brasileira de Normas Técnicas (ABNT).
       ],
       keywords_title: [Palavras-chave],
       keywords: ("modelo", "artigo", "ABNT", "Typst"),
     ),
+  ),
+  foreign_languages: (
     (
       language: "en-US",
-      element_title: [ABSTRACT],
-      body: [
-        This example presents the use of the `quati-abnt`, a paper template for Typst according to the Brazilian Norms (NBRs) from the Brazilian Association of Technical Norms (ABNT).
-      ],
-      keywords_title: [Keywords],
-      keywords: ("template", "paper", "ABNT", "Typst"),
+      document_title: (
+        text: [Writing guide],
+        subtitle: [scientific paper],
+      ),
+      abstract: (
+        element_title: [Abstract],
+        body: [
+          This example presents the use of the `quati-abnt`, a paper template for Typst according to the Brazilian Norms (NBRs) from the Brazilian Association of Technical Norms (ABNT).
+        ],
+        keywords_title: [Keywords],
+        keywords: ("template", "paper", "ABNT", "Typst"),
+      ),
     ),
   ),
 )

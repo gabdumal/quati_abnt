@@ -63,10 +63,10 @@ Validation helpers are assertion-only: successful `require_*` and `validate_*` c
 The test runner then:
 
 1. Verifies the exact Typst compiler version and required fonts.
-2. Checks the source contract: one canonical `document` title, one native `#title()` in each profile's semantic title location, translated-title rendering in both profiles, and shared heading supplements in the common layer.
+2. Checks the source contract: one canonical `document` title from `main_language`, one shared `print_title` renderer for main- and foreign-language visible titles, and shared heading supplements in the common layer.
 3. Stages the current working tree as a local `@preview/quati-abnt:0.3.0` package through Typst's `--package-path`, so tests compile the source being edited rather than an older copy in the normal package cache.
 4. Compiles the public API smoke fixture and a custom, slide-like document using reusable features without either document profile.
-5. Compiles metadata fixtures for one abstract/no translated titles and multiple translated titles/abstracts in an independent order.
+5. Compiles metadata fixtures for one main-language bundle and multiple foreign-language title/abstract bundles.
 6. Compiles the populated article and academic-work starters.
 7. Compiles negative fixtures and requires the expected validation errors for malformed metadata, missing required arguments, unsupported enum values, invalid dimensions, malformed nested dictionaries, incorrect types, and missing required content.
 8. Writes a verification report containing toolchain, package, font, successful output, and expected-failure information.
@@ -118,8 +118,8 @@ The M2 runner writes to `.build/phase-2/` by default. The script sets a determin
 | --- | --- |
 | `tests/fixtures/public_api.typ` | Resolve public namespaces and M2 metadata/title exports from the package root |
 | `tests/fixtures/reusable_features.typ` | Demonstrate reusable features in a custom page layout without article/academic-work initialization |
-| `tests/fixtures/metadata/single_abstract.typ` | Verify zero translated titles and one main-language abstract |
-| `tests/fixtures/metadata/multiple_languages.typ` | Verify multiple translated titles, multiple abstracts, independent ordering, language rendering, and section supplements |
+| `tests/fixtures/metadata/single_abstract.typ` | Verify the main-language title/abstract bundle with no foreign-language bundles |
+| `tests/fixtures/metadata/multiple_languages.typ` | Verify multiple foreign-language bundles, paired title/abstract ordering, language rendering, and section supplements |
 | `tests/fixtures/api/validated_arguments.typ` | Exercise valid named arguments, explicit optional values, stroke dictionaries, and positive length/ratio/relative widths |
 | `tests/fixtures/invalid_metadata/*.typ` | Verify metadata validation rejects invalid cases with specific diagnostics |
 | `tests/fixtures/invalid_api/*.typ` | Verify public APIs reject missing arguments, invalid values, invalid widths, and malformed nested dictionaries with specific diagnostics |
@@ -176,7 +176,7 @@ entries follow the pinned Glossarium schema: `key` is required; `short` and
 content; `group` is a string; and `custom` is opaque user data. Use
 `prepare_glossary_entries` before registering entries so optional `none` values
 are removed before forwarding them to Glossarium. The expected diagnostic shape is
-`Invalid argument <argument_path>: <reason>`: a path such as `document_metadata.abstracts[1].language`
+`Invalid argument <argument_path>: <reason>`: a path such as `document_metadata.foreign_languages[1].abstract.body`
 followed by a reason that tells the caller how to correct it.
 
 The final content parameter remains a required positional/trailing content
@@ -196,11 +196,18 @@ array of keys. Optional citation supplements remain named:
 ### Language-aware opening and abstracts
 
 Do not manually wrap translated titles or foreign-language abstracts in
-`#emph`, `#text(lang: ...)`, or `#foreign_text`. `include_opening` renders
-translated titles through the title helper, and the shared abstract component
-applies the language tag and foreign-language emphasis using `foreign_text`.
-The language in each metadata record is the source of truth. This avoids
-incorrect emphasis and keeps the document language metadata consistent.
+`#emph`, `#text(lang: ...)`, or `#foreign_text`. Use the single `print_title`
+function for every visible title. Pass `title_language_metadata` as the complete
+language bundle for the title being rendered and `main_language` as the
+document's complete main-language bundle. The function compares their
+canonical language tags and applies `foreign_text` only when they differ.
+Do not create a separate foreign-title helper or add a boolean formatting flag
+to decide whether a title is foreign. The language metadata is the source of
+truth. The shared abstract component applies the corresponding language-aware
+treatment to foreign-language abstracts. `get_title_content` accepts the same
+`title_language_metadata` bundle and returns language-tagged title content for
+the semantic `document(title: ...)` metadata; it does not choose visible
+main-versus-foreign formatting.
 
 The standalone `foreign_text` helper defaults to `language_tag: "en-US"`.
 Pass a `language_tag` explicitly only when the passage uses another language.
@@ -247,3 +254,17 @@ success, including when optional collections are omitted. Returning a validated
 array from a standalone call in a component that later returns content causes
 Typst to join the array with that content. The `note_prefix_validation` fixture
 covers omitted prefixes, multiple prefixes, and status-note prefix composition.
+
+## Source, formatting, and contribution conventions
+
+Keep the current source conventions intact when adding or revising components:
+
+- Every Typst module or data file starts with a file-identifying comment in the form `// # English Name. Nome em português.` The first-level file heading has one `#`; nested comment headings use additional `#` characters (`// ##`, `// ###`, and so on). For the starter metadata files, use the exact heading `// # Academic Work Metadata. Metadados para Trabalho Acadêmico.` Markdown documents use the equivalent heading hierarchy (`#`, `##`, `###`). Executable scripts may retain a required shebang as their first line.
+- Use descriptive function and parameter names. Do not use the name of a Typst built-in function (such as `text`) as a local parameter. Preserve established Typst content-block conventions: `capitalize_first_letter(it)` intentionally names its required positional argument `it`; do not rename it to `body` or another name.
+- Prefer named arguments for configuration. In Typst, a parameter with a default is a named parameter. Required configuration parameters should use a `none` sentinel and be passed by name. Keep only deliberate positional exceptions positional: a template's document argument `doc`, native `cite_prose(key)` label, and content-block arguments such as `foreign_text(it, language_tag: ...)`. A parameter that has a default must not be passed positionally; for example, call `get_person_name_fields(person: advisor)`.
+- In Typst content, interpolate variables with `#` (`[#body]`). A quoted name such as `"body"` is a literal string, not a reference to the variable; use quoted names only where a literal is required, such as a validation diagnostic path.
+- Keep author-name components separated by one ordinary space. Do not add a `name_separator` variable or double spaces. In title/subtitle output, place the colon immediately after the title and retain one space after the colon. Typst treats markup line breaks as whitespace, so keep punctuation adjacent to the preceding expression instead of placing it after a line break that inserts an unwanted space.
+- Use one `print_title` function for both main- and foreign-language titles. Its named parameters are `title_language_metadata` (the complete bundle for the title being rendered), `main_language` (the document's complete main-language bundle), and optional `with_weight`. It compares canonical language tags and applies `foreign_text` only to a title whose language differs from the document's main language. Do not add `print_title_entry`, an `emphasize` switch, or another flag that duplicates the language comparison.
+- Keep changes limited to the requested behavior. The latest user-provided archive is the baseline: do not restore code from an earlier generated patch, undo manual edits, or include unrelated cleanups. Before delivery, inspect the complete diff against that baseline and confirm that unrelated files and user changes remain untouched.
+
+The local source-contract tests intentionally protect these conventions. Update a test only when the maintainer changes the corresponding convention; do not make implementation changes merely to satisfy an assertion that contradicts the current source or these documented rules.

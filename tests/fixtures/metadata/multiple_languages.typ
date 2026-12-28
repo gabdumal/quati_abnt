@@ -1,51 +1,57 @@
-// Three translated titles and three abstracts, intentionally ordered differently.
+// Three foreign-language bundles; each bundles a title and its matching abstract.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let document_metadata = (
-  main_title: (
+  main_language: (
     language: "pt-BR",
-    text: [Guia de redação],
-    subtitle: none,
-  ),
-  translated_titles: (
-    (
-      language: "es-ES",
-      text: [Guía de redacción],
-      subtitle: none,
-    ),
-    (
-      language: "en-GB",
-      text: [Writing guide],
-      subtitle: none,
-    ),
-    (
-      language: "zh-Hant-TW",
-      text: [寫作指南],
-      subtitle: none,
-    ),
-  ),
-  abstracts: (
-    (
-      language: "en-GB",
-      element_title: [ABSTRACT],
-      body: [This is the English abstract, listed first intentionally.],
-      keywords_title: [Keywords],
-      keywords: ("metadata", "Typst"),
-    ),
-    (
-      language: "pt-BR",
+    document_title: (text: [Guia de redação], subtitle: none),
+    abstract: (
       element_title: [RESUMO],
-      body: [Este é o resumo em português, embora não seja o primeiro item.],
+      body: [Este é o resumo em português.],
       keywords_title: [Palavras-chave],
       keywords: ("metadados", "Typst"),
     ),
+  ),
+  foreign_languages: (
     (
-      language: "es-ES",
+    language: "en-GB",
+    document_title: (
+      text: [Writing guide],
+      subtitle: none,
+    ),
+    abstract: (
+      element_title: [ABSTRACT],
+      body: [This is the English abstract, listed first intentionally.],
+      keywords_title: [Keywords],
+      keywords: ("metadata", "Typst",),
+    ),
+  ),
+    (
+    language: "es-ES",
+    document_title: (
+      text: [Guía de redacción],
+      subtitle: none,
+    ),
+    abstract: (
       element_title: [RESUMEN],
       body: [Este es el resumen en español.],
       keywords_title: [Palabras clave],
-      keywords: ("metadatos", "Typst"),
+      keywords: ("metadatos", "Typst",),
     ),
+  ),
+    (
+    language: "zh-Hant-TW",
+    document_title: (
+      text: [寫作指南],
+      subtitle: none,
+    ),
+    abstract: (
+      element_title: [摘要],
+      body: [這是繁體中文摘要。],
+      keywords_title: [關鍵詞],
+      keywords: ("中繼資料", "Typst",),
+    ),
+  )
   ),
 )
 
@@ -55,7 +61,6 @@
   should_number_pages: false,
 )
 
-// The template emits the one semantic title; this helper is a visual copy.
 #quati-abnt.article.components.include_opening(
   authors: (
     (

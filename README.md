@@ -158,72 +158,77 @@ We have already set some examples of editor notes for you to edit.
 
 ### Data
 
-Define authors and `document_metadata` in `/data/data.typ`. The same metadata
-structure is used by both document profiles:
+Define authors and `document_metadata` in `/data/data.typ`. The metadata is
+organized by language: `main_language` contains the title and abstract in the
+document's primary language, while `foreign_languages` is an ordered array of
+the same language-bundle structure for each translation.
 
 ```typst
 #let document_metadata = (
-  // The one canonical title of the work.
-  main_title: (
+  main_language: (
     language: "pt-BR",
-    text: [Guia de redação],
-    subtitle: [artigo científico], // Optional; use none when absent.
-  ),
-
-  // Zero or more translated titles, in the order in which they should appear.
-  translated_titles: (
-    (
-      language: "en-US",
-      text: [Writing guide],
-      subtitle: [scientific paper],
+    document_title: (
+      text: [Guia de redação],
+      subtitle: [artigo científico], // Optional; use none when absent.
     ),
-    (
-      language: "es-ES",
-      text: [Guía de redacción],
-      subtitle: [artículo científico],
-    ),
-  ),
-
-  // Abstracts have their own order; it does not need to match translated_titles.
-  abstracts: (
-    (
-      language: "pt-BR",
+    abstract: (
       element_title: [RESUMO],
       body: [Texto do resumo em português.],
       keywords_title: [Palavras-chave],
       keywords: ("primeira palavra-chave", "segunda palavra-chave"),
     ),
+  ),
+  foreign_languages: (
     (
       language: "en-US",
-      element_title: [ABSTRACT],
-      body: [Abstract text in English.],
-      keywords_title: [Keywords],
-      keywords: ("first keyword", "second keyword"),
+      document_title: (
+        text: [Writing guide],
+        subtitle: [scientific paper],
+      ),
+      abstract: (
+        element_title: [ABSTRACT],
+        body: [Abstract text in English.],
+        keywords_title: [Keywords],
+        keywords: ("first keyword", "second keyword"),
+      ),
+    ),
+    (
+      language: "es-ES",
+      document_title: (
+        text: [Guía de redacción],
+        subtitle: [artículo científico],
+      ),
+      abstract: (
+        element_title: [RESUMEN],
+        body: [Texto del resumen en español.],
+        keywords_title: [Palabras clave],
+        keywords: ("primera palabra clave", "segunda palabra clave"),
+      ),
     ),
   ),
 )
 ```
 
-`main_title` is the canonical work title and sets Typst's document metadata.
-Each entry in `translated_titles` is rendered as a visual translation; it does
-not replace the canonical title. Each abstract independently declares its
-language, `element_title`, body, keyword label, and keywords. Use `()` for no
-translated titles. The arrays preserve the order in which entries are rendered.
+Each language bundle contains exactly three top-level attributes: `language`,
+`document_title`, and `abstract`. `document_title` contains `text` and an
+optional `subtitle`; `abstract` contains `element_title`, `body`,
+`keywords_title`, and a non-empty `keywords` array. Keeping the title and
+abstract together guarantees that translated titles and abstracts use the
+same language and follow the same order. Use `foreign_languages: ()` when
+there are no translations.
 
 Language tags use the supported form `language[-Script][-REGION]`: a two- or
 three-letter language code, optionally followed by a four-letter script and/or
 a two-letter ISO 3166-1 region code. Examples include `pt-BR`, `en`, and
 `zh-Hant-TW`. Language tags are case-insensitive. Numeric regions, extensions,
-variants, and private-use subtags are not currently supported. The package applies each language to its
-title or abstract so that Typst can use the appropriate language metadata and
-hyphenation behavior.
+variants, and private-use subtags are not currently supported. The package
+applies each bundle's language to both its title and abstract, and uses the
+main language for the document's base language and native title metadata.
 
 For the article profile, NBR 6022:2018 requires the abstract in the document
-language; a translated title and an abstract in another language are optional.
-For the academic-work profile, the UFJF manual requires an abstract in the
-main-title language and at least one abstract in another language. There may
-be multiple translated titles and multiple abstracts, and their ordering is
-independent.
+language; foreign-language title-and-abstract bundles are optional. For the
+academic-work profile, the UFJF manual requires the main-language abstract and
+at least one foreign-language title-and-abstract bundle.
 
 Then, include references in `/data/bibliography.bib`. Abbreviations, glossary
 entries, and symbols can be defined in `/data/glossary.typ`; commonly used
@@ -231,10 +236,10 @@ terms that should not enter the glossary can be defined in `/data/terms.typ`.
 
 ### Pre-textual elements
 
-The article's `/content/pre_textual.typ` composes the opening, translated
+The article's `/content/pre_textual.typ` composes the opening, foreign-language
 titles, and abstracts from `document_metadata`. Edit `/data/data.typ` to add,
-remove, translate, or reorder titles and abstracts; do not create separate
-`abstract_in_main_language` or `abstract_in_foreign_language` variables.
+remove, translate, or reorder complete entries in `foreign_languages`; each
+entry always contains both its translated title and matching abstract.
 
 ### Content
 
@@ -270,10 +275,11 @@ authors; advisor(s); members of the examination committee; organization
 type of work; degree; degree topic; optional concentration area; address; year;
 and optional volume number and approval date.
 
-For academic works, provide one abstract in the main-title language and at
-least one abstract in a different language. Translated titles are optional;
-when supplied, they are displayed on the title page. The cover and other
-repeated title locations use visual copies of the canonical main title.
+For academic works, provide the main-language bundle and at least one
+foreign-language bundle. Each foreign-language bundle supplies both the
+translated title and its matching abstract; the title page displays the
+foreign titles, while the cover and other repeated title locations use visual
+copies of the main-language title.
 
 If you prefer to write a custom nature paragraph, fill the `custom_nature`
 field. In that case, the `program` and `degree` fields are ignored.
@@ -285,7 +291,7 @@ On the `/content/pre_textual.typ` file, you can write the contents of the errata
 All of these elements are optional.
 If you do not want to include one of them, just remove the respective inclusion command.
 
-The `/content/abstract.typ` file renders the ordered abstract entries from `document_metadata`. Edit `/data/data.typ` to add or reorder them; all language-specific content, labels, and keywords belong to each entry in that shared metadata structure.
+The `/content/abstract.typ` file renders the main-language abstract followed by the foreign-language bundles in array order. Edit `/data/data.typ` to add or reorder complete bundles; each bundle contains its language, document title, and abstract content.
 
 ### Content
 
@@ -337,8 +343,9 @@ argument path and a concrete reason, such as a missing field, unsupported value,
 or expected type. Public API fixtures cover both valid optional values and
 intentional failures; see `docs/development.md` for the local test workflow.
 
-For translated titles and abstracts, provide the appropriate language in
-`document_metadata`. The article opening and abstract components apply language
+For translated titles and abstracts, add one complete object to
+`document_metadata.foreign_languages`; do not maintain separate title and
+abstract lists. The article opening and abstract components apply language
 metadata and foreign-language emphasis automatically. Do not manually wrap
 those values in `#emph`, `#text(lang: ...)`, or `#foreign_text`. The standalone `foreign_text` helper defaults to
 `language_tag: "en-US"`; pass `language_tag: "pt-BR"` or another supported tag

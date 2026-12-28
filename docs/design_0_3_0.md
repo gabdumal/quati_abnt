@@ -31,7 +31,7 @@ The following decisions are settled and constrain the implementation.
 | Examples | Keep populated demonstration content. It is intentional, teaches document composition, and should become an end-to-end integration fixture. |
 | Investigation scripts | Keep the Hayagriva/CSL scripts as research tools for now. Redesign them when the bibliography pipeline is actively revised. |
 | Development container | Remove the unused `.devcontainer` and Compose setup, along with its dedicated documentation. |
-| Title API | Converge the `article` and `academic_work` entry points on Typst's native `#title()` semantics for the document's one semantic title. Keep separate formatting helpers where repeated visual title copies are needed. |
+| Title API | Keep one semantic document title in metadata, but render every visible main- and foreign-language title through one `print_title` function that compares the title bundle's language with the document's `main_language`. |
 
 ### 1.1 What “reusable feature” means
 
@@ -285,7 +285,7 @@ This register is based on inspection of the current source tree. Priority indica
 | Problem | Current location | Required work |
 |---|---|---|
 | Article starter/API divergence | `template/article/content/pre_textual.typ`, `src/article/components/opening.typ`, `src/common/components/lib.typ` | The starter calls `include_opening` with old arguments (`subtitle`, `title_in_foreign_language`, `title`), while the implementation expects `title_in_main_language` and `titles_in_foreign_languages`. The starter also imports `print_title` from the common public component index although it is not exported there. Align the starter and exported API. |
-| Semantic title divergence | `src/article/components/opening.typ`, `src/common/components/title.typ`, academic-work title-page components | The article sets `document(title: ...)` and uses native `#title()`. Academic work still relies on the older `print_title` pathway. Make the document's semantic title consistent across both templates. The native Typst `title` element is for the one main document title; do not call it repeatedly for cover/title-page/approval/CIP copies. Keep a formatting helper for repeated visual occurrences. |
+| Unified title rendering | `src/article/components/opening.typ`, `src/common/components/title.typ`, academic-work title-page components | Resolved through one `print_title` function for visible titles in either language. It receives the title's language bundle and the document's `main_language` bundle, compares canonical tags, and applies `foreign_text` only for a language mismatch. Semantic document-title metadata remains registered once from `main_language`. |
 | Academic work says “Capítulo” | `src/academic_work/template.typ`; example labels and prose under `template/academic_work/content/` | NBR 14724:2024, 4.2.2 states that academic work must not be divided into chapters; it must be organized into sections. Use `Seção` / `Subseção` terminology in heading supplements, cross-reference text, labels, and demonstration prose. |
 | Cataloging page counting | `src/academic_work/pages/pre_textual/cataloging_in_publication.typ`, `src/academic_work/components/page.typ` | Cataloging data must not advance the logical page sequence under the UFJF convention, and must not display a page number. For electronic output, place the data immediately after the title page. Verify how that page maps to the verso/front-matter sequence in the PDF and in duplex output; do not decrement Typst's physical page counter to fake a logical count. |
 | Physical and logical page state are conflated | `src/academic_work/components/page.typ` | The code decrements `counter(page)` for excluded pages. Keep the physical page counter intact for physical page/parity decisions; maintain a separate logical page count for the displayed academic-work sequence. Test front matter, blank pages, cataloging data, duplex output, appendices, and annexes. |
@@ -331,8 +331,8 @@ the package has completed PDF-level or full ABNT certification.
 | Area | Phase 0 result | Notes / remaining validation |
 |---|---|---|
 | Article starter API | Updated `include_opening` calls to `title_in_main_language` and `titles_in_foreign_languages`; the foreign-language title is passed as the expected structured value. | The starter no longer imports an unused `print_title` symbol. |
-| Public title helper | Exported `print_title` from `common.components.lib`. | The helper accepts `main_title`; repeated visual copies remain helper calls. |
-| Academic-work title | The title page registers the canonical document title and renders it with Typst's native `#title()` element. | Cover, approval page, and cataloging data continue to render visual copies through `print_title`. |
+| Public title helper | Exported one language-aware `print_title` from `common.components.lib`. | It accepts `title_language_metadata` and `main_language` bundles and shares title/subtitle layout across both language paths. |
+| Academic-work title | The title page registers the canonical document title through shared metadata and renders the main and translated titles through `print_title`. | Cover, approval page, and cataloging data use the same helper for their main-language title copies. |
 | Academic-work structure | Heading supplements use `Seção` and `Subseção`. Example labels and cross-reference prose use section terminology; README guidance no longer calls the main divisions chapters. | The terminology is corrected, but the supplement declarations remain duplicated across the two profile templates for now. Move them into core as specified in section 7.3. |
 | Cataloging page | Built-in and custom cataloging pages are both excluded from the logical page sequence and remain unnumbered. | The implementation no longer decrements Typst's physical page counter. Physical page parity is retained for duplex placement. PDF sequence and recto/verso behavior still require visual verification. |
 | Bibliography paragraph | Explicitly disables justification and first-line indentation while retaining single line spacing and one blank single-spaced line between entries. | Requires PDF output review for actual font metrics and inter-entry spacing. |
@@ -444,43 +444,38 @@ Acceptance checks: compile both starters and verify the same level-1/level-2 sup
 
 ### 7.4 Shared document metadata for multilingual titles and abstracts
 
-The article and academic-work profiles now consume one `document_metadata`
-dictionary instead of separate title, subtitle, foreign-title, and abstract
-arguments. The implemented shape is:
+The article and academic-work profiles consume one `document_metadata`
+dictionary organized by language. The main language and each foreign language
+bundle its document title with the abstract written in that same language:
 
 ```typst
 #let document_metadata = (
-  main_title: (
+  main_language: (
     language: "pt-BR",
-    text: [Título principal],
-    subtitle: none,
-  ),
-  translated_titles: (
-    (
-      language: "en-US",
-      text: [Main title in English],
-      subtitle: [Optional subtitle],
-    ),
-    (
-      language: "es-ES",
-      text: [Título principal en español],
+    document_title: (
+      text: [Título principal],
       subtitle: none,
     ),
-  ),
-  abstracts: (
-    (
-      language: "pt-BR",
+    abstract: (
       element_title: [RESUMO],
       body: [Texto do resumo em português.],
       keywords_title: [Palavras-chave],
       keywords: ("primeira palavra-chave", "segunda palavra-chave"),
     ),
+  ),
+  foreign_languages: (
     (
       language: "en-US",
-      element_title: [ABSTRACT],
-      body: [Abstract text in English.],
-      keywords_title: [Keywords],
-      keywords: ("first keyword", "second keyword"),
+      document_title: (
+        text: [Main title in English],
+        subtitle: [Optional subtitle],
+      ),
+      abstract: (
+        element_title: [ABSTRACT],
+        body: [Abstract text in English.],
+        keywords_title: [Keywords],
+        keywords: ("first keyword", "second keyword"),
+      ),
     ),
   ),
 )
@@ -488,17 +483,19 @@ arguments. The implemented shape is:
 
 The contract and rendering rules are:
 
-- `main_title` is exactly one canonical title for the work. It contains `language`, `text`, and `subtitle` (use `none` when no subtitle exists). The common template sets Typst's native document title from this entry.
-- `translated_titles` is an ordered collection of zero or more language-specific title entries. Each entry has `language`, `text`, and `subtitle`. The order is the display order and is independent of abstract order.
-- `abstracts` is a separate ordered collection. Each entry has `language`, `element_title`, `body`, `keywords_title`, and a non-empty `keywords` collection. `element_title` is the visible name such as “Resumo” or “Abstract”; it is not the Typst `heading` element or the actual work title.
-- The `article` profile requires an abstract in the main-title language; NBR 6022:2018 makes a translated title and abstract in another language optional. The `academic_work` profile follows the UFJF manual and requires an abstract in the main-title language and at least one abstract in a different language.
+- `document_metadata` has exactly two top-level fields: `main_language` and `foreign_languages`.
+- `main_language` is one language bundle. `foreign_languages` is an ordered array of zero or more bundles with the same shape.
+- Each bundle has `language`, `document_title`, and `abstract`. `document_title` has `text` and optional `subtitle`; `abstract` has `element_title`, `body`, `keywords_title`, and a non-empty `keywords` array.
+- The language tag applies to both the title and abstract in its bundle. A translated title cannot exist without its corresponding abstract, and an abstract cannot be listed under a different language from its title.
+- The `article` profile requires its main-language bundle; foreign-language bundles are optional. The `academic_work` profile additionally requires at least one foreign-language bundle.
 - Language tags use the deliberately supported subset `language[-Script][-REGION]`: a two- or three-letter language subtag, optionally followed by a four-letter script and a two-letter ISO 3166-1 region code. Examples: `pt-BR`, `en`, `zh-Hant-TW`. Matching is case-insensitive. This deliberately excludes numeric region subtags, BCP 47 extensions, variants, and private-use subtags because Typst 0.15.1 text metadata exposes only two-letter region codes.
-- Every title and abstract entry is rendered with its own Typst language metadata. The document's base language is taken from `main_title.language`.
-- The native Typst `#title()` element appears once in the semantic title location of each profile. Covers, approval pages, cataloging data, and translated title copies use visual helpers and must not create additional native title elements.
-- Article openings display translated titles in their declared order. Academic-work title pages display optional translated titles below the one native main title; the cover, approval page, and cataloging page continue to display visual copies of the main title only.
-- Validation rejects a missing or empty main title, malformed language tags, repeated languages in title or abstract collections, empty abstract bodies/labels/keywords, and missing profile-required abstract languages. It does not impose abstract word-count limits; recommendations are guidance rather than hard compilation errors.
+- The semantic Typst document title and base document language come from `main_language`. Every visible title copy uses the same `print_title` function, which compares the title bundle's canonical language tag with `main_language` and applies foreign-language treatment only when they differ.
+- Article openings and academic-work title pages display foreign-language titles in `foreign_languages` order. Abstract pages follow that same order: main-language abstract first, then each foreign-language abstract.
+- Validation rejects missing bundle fields, empty title/abstract content, malformed language tags, duplicate language tags, empty labels/keywords, and missing profile-required foreign-language bundles. It does not impose abstract word-count limits; recommendations are guidance rather than hard compilation errors.
 
-This structure is the public contract for both profiles. It keeps the data in one place while leaving each profile responsible for its own page placement and presentation.
+This structure is the public contract for both profiles. It keeps each
+language's title and abstract together while leaving each profile responsible
+for its own page placement and presentation.
 
 ### 7.5 Relationship to the milestone roadmap
 
@@ -598,10 +595,10 @@ See [Typst title reference](https://typst.app/docs/reference/model/title/) and [
 ### 9.3 Naming document titles and element titles
 
 The native Typst `title` element is the semantic main title of the document. In
-quati-abnt APIs, use `main_title` only for the work's actual title and its
-translations (for example, the title rendered on the cover, title page,
-approval page, or cataloging page). The `print_title` helper therefore continues
-to accept `main_title`.
+`document_metadata`, store the work title under each language bundle's
+`document_title` field; the bundle's `language` also applies to its abstract.
+The standalone `print_title` helper retains its `main_title` parameter for
+callers that render a title directly rather than from `document_metadata`.
 
 Use `element_title` for the displayed title/name of a structural document
 element, rather than `main_title`, `title`, or `heading`. This applies to
@@ -611,8 +608,17 @@ lists, and the bibliography heading. For example:
 
 ```typst
 #include_abstract(
-  element_title: "Resumo",
-  body: [Texto do resumo.],
+  language_entry: (
+    language: "pt-BR",
+    document_title: (text: [Título], subtitle: none),
+    abstract: (
+      element_title: [RESUMO],
+      body: [Texto do resumo.],
+      keywords_title: [Palavras-chave],
+      keywords: ("exemplo",),
+    ),
+  ),
+  main_language: "pt-BR",
 )
 
 #include_appendix(
@@ -643,7 +649,7 @@ domain fields such as a bibliographic record's `title`, a degree's grammatical
 
 This naming distinction is a public API change for components that previously
 accepted `main_title` for a structural element: callers must now use
-`element_title`. The document's actual title remains `main_title`. Keep all
+`element_title`. The document's actual title is stored at `document_metadata.main_language.document_title`. Keep all
 examples, metadata records, wrappers, and forwarded arguments synchronized
 with the exported signatures.
 
@@ -809,7 +815,7 @@ Use these status labels consistently: **Planned**, **In progress**, **Blocked**,
 **Scope and deliverables:**
 
 - Confirm that the article starter calls the current `include_opening` API and that public exports match the imports used by both starters.
-- Confirm the shared native Typst document-title usage and the distinction between `main_title` (the work's title) and `element_title` (the displayed name of a structural element).
+- Confirm the shared native Typst document-title usage and the distinction between `document_title` (the work's title) and `element_title` (the displayed name of a structural element).
 - Confirm that `Seção` / `Subseção` terminology is reflected in the academic-work source and examples, without claiming that the shared heading redesign is already complete.
 - Confirm the article appendix and annex labels are unique.
 - Review the cataloging-page counting change to ensure it does not decrement or reset Typst's physical page counter.
@@ -888,23 +894,23 @@ The PDF metadata reports Typst `0.15.1`, A4 pages for the academic-work and arti
 
 - Move the shared `Seção` / `Subseção` supplements and common progressive-numbering semantics into the core/common heading layer. Remove duplicate semantic declarations from `article` and `academic_work`.
 - Keep profile-specific presentation out of the shared semantic layer. In particular, academic-work page-start rules remain in `academic_work`; article headings must not inherit those page breaks.
-- Define and implement one `document_metadata` dictionary containing `main_title`, ordered `translated_titles`, and independently ordered `abstracts`.
-- Keep `main_title` for the one canonical work title and `translated_titles` for its language-specific translations; use `element_title` for the visible name of an abstract, bibliography, glossary, appendix, annex, list, or other structural element. Keep Typst-native `title` and `heading` arguments unchanged.
-- Each title and abstract entry carries an explicit language tag. Each abstract carries its own `element_title`, `body`, `keywords_title`, and `keywords`; the title-translation list and abstract list do not depend on matching positions.
+- Define `document_metadata` with a `main_language` bundle and an ordered `foreign_languages` array containing bundles of the same shape. Each bundle carries `language`, `document_title`, and `abstract`.
+- Keep `document_title` for the actual work title and use `element_title` for the visible name of an abstract, bibliography, glossary, appendix, annex, list, or other structural element. Keep Typst-native `title` and `heading` arguments unchanged.
+- The language tag belongs to the bundle and applies to both its `document_title` and `abstract`. The abstract carries `element_title`, `body`, `keywords_title`, and `keywords`; a foreign title and its abstract cannot drift into separate arrays or ordering.
 - The supported language-tag subset is `language[-Script][-REGION]`, with two-letter ISO 3166-1 region codes only; numeric regions, extensions, variants, and private-use subtags are outside the current API.
-- The native Typst document title is set from the canonical `main_title`. The native `#title()` is used once per profile; visual helpers render repeated main-title and translated-title copies.
-- The article profile renders translated titles at the article opening. The academic-work profile renders optional translated titles on its title page; cover, approval, and cataloging pages render the canonical main title only.
-- Validation rejects missing/empty titles, invalid language tags, duplicate languages within title/abstract collections, empty abstract content/labels/keywords, and profile-required abstract language omissions.
-- Both populated starters, public API examples, README instructions, component documentation, and local compile fixtures use the shared contract.
+- The semantic Typst document title and base language are set from `main_language`. One `print_title` function renders all visible main- and foreign-language title copies and selects the language treatment by comparing canonical language tags.
+- The article profile renders foreign-language titles at the article opening. The academic-work profile renders foreign-language titles on its title page; cover, approval, and cataloging pages render the main-language title only.
+- Validation rejects missing/empty bundle fields, invalid language tags, duplicate bundle languages, empty abstract content/labels/keywords, and a missing foreign-language bundle in academic work.
+- Both populated starters, public API examples, README instructions, component documentation, and local compile fixtures use the shared language-bundle contract.
 
 **Acceptance gate:**
 
 - Both starters compile with the new shared metadata contract.
 - Headings and generated outlines use the same level-1/level-2 terminology in both profiles.
 - Article pagination remains unchanged by shared heading semantics; academic-work page-start behavior remains profile-owned.
-- Tests cover zero, one, and multiple translated titles; one and multiple abstracts; different title/abstract language orderings; missing and empty main titles; invalid tags including unsupported numeric regions; duplicate main/translated/abstract languages; empty abstract labels, bodies, and keywords; and profile-specific mandatory abstract languages.
+- Tests cover a main-language bundle; zero, one, and multiple foreign-language bundles; paired title/abstract ordering; missing bundle fields; empty titles and abstract content; invalid tags including unsupported numeric regions; duplicate bundle languages; and profile-specific requirements for foreign-language bundles.
 - Repeated visual title copies are rendered without duplicating the semantic document title.
-- All structural element APIs use `element_title`; only actual work-title data uses `main_title`.
+- All structural element APIs use `element_title`; the actual work-title data is stored under `document_title`.
 
 **Exit condition:** Heading terminology and multilingual title/abstract data have one documented core contract consumed by both profiles.
 
@@ -1025,7 +1031,7 @@ The PDF metadata reports Typst `0.15.1`, A4 pages for the academic-work and arti
 - Run bibliography fixtures for every advertised reference type and citation edge case.
 - Run PDF geometry checks for paper size, margins, page number position, page parity, caption spacing, footnote alignment, and page-role sequence.
 - Run visual regression on representative pages from front matter, body, figures, tables, quadros, bibliography, appendices, and annexes.
-- Update README, API examples, package template instructions, design specification, and the implementation register. Ensure examples use the final public names (`quati-abnt`, `main_title`, and `element_title`) and the final output-mode API.
+- Update README, API examples, package template instructions, design specification, and the implementation register. Ensure examples use the final public names (`quati-abnt`, `main_language`, `foreign_languages`, `document_title`, and `element_title`) and the final output-mode API.
 - Publish a compliance matrix that distinguishes mandatory ABNT requirements, UFJF conventions, project conventions, optional recommendations, and verified test evidence.
 - Record remaining limitations before declaring release readiness.
 
@@ -1065,13 +1071,14 @@ When a milestone begins, change its status in Section 13.1 to **In progress** an
 - Defines the UFJF manual as a compatible second-level convention source, not as an authority over later ABNT editions.
 - Corrects the distinction between `tabelas` and `quadros`.
 - Explicitly excludes numeric citation style.
-- Aligns title semantics around native Typst `#title()` without using it for repeated visual title copies.
+- Keeps semantic document-title metadata separate from visual rendering and uses one language-aware `print_title` function for every visible title copy.
 - Preserves filled examples and defers bibliography script redesign to the bibliography workstream.
 - Removes the unused development-container workflow.
 - Adds a milestone-based implementation roadmap (M0–M7) with dependencies, deliverables, acceptance gates, statuses, and explicit out-of-scope items.
 
 - Follow-up planning: restored the required kebab-case public import alias `quati-abnt`; documented the digital/print output-mode migration, an explicit physical/logical/visible pagination model, core-owned section terminology, and structured multilingual title/abstract metadata.
-- Phase 0 implementation: aligned article and academic-work title APIs; adopted native Typst title semantics for academic work; corrected academic-work section terminology; fixed cataloging-page logical counting; corrected bibliography paragraph alignment/indentation and shared NBR 6023:2025 CSL macros; fixed the article appendix label; and replaced the obsolete TODO roadmap with this implementation register.
+- Title-rendering follow-up: replaced the separate main/foreign title helpers with one `print_title` API that compares canonical language tags against `main_language` and delegates foreign-language treatment to `foreign_text`.
+- Phase 0 implementation: aligned article and academic-work document-title metadata; corrected academic-work section terminology; fixed cataloging-page logical counting; corrected bibliography paragraph alignment/indentation and shared NBR 6023:2025 CSL macros; fixed the article appendix label; and replaced the obsolete TODO roadmap with this implementation register.
 
 
 ### Validation helpers do not produce document content
@@ -1118,8 +1125,8 @@ or `#foreign_text` to those metadata values.
 
 - Standardized invalid-argument failures through the shared `fail_argument` and `require_*` helpers; remaining direct panics in public validation paths were removed.
 - Added field-level validation for stroke dictionaries, note prefixes, glossary entries, terms, people, institutions, approval dates, and academic-work title/approval metadata. Unknown nested keys and invalid optional values now produce argument-specific diagnostics.
-- Added a local source-level signature audit for 63 public module functions. Every configuration argument is named and has a default; only the final Typst content-block argument remains positional.
-- The abstract renderer and article opening own language tagging and foreign-language emphasis for abstract and translated-title metadata. Examples must not manually wrap those fields in `#emph`, `#text(lang: ...)`, or `#foreign_text`. Standalone `foreign_text` defaults to `language_tag: "en-US"` and accepts an explicit override.
+- Added a local source-level signature audit for 62 public module functions. Every configuration argument is named and has a default; only the final Typst content-block argument remains positional.
+- The abstract renderer owns language tagging and foreign-language emphasis for abstracts. The shared `print_title` renderer makes the corresponding language decision for all title metadata by comparing the title bundle's language with `main_language`. Examples must not manually wrap those fields in `#emph`, `#text(lang: ...)`, or `#foreign_text`. Standalone `foreign_text` defaults to `language_tag: "en-US"` and accepts an explicit override.
 - Added expected-failure fixtures for invalid glossary fields, academic author gender, note fill/stroke values, and approval-date fields.
 - Verification in the current build environment: dependency/font audit and Python source-level checks pass; Typst compilation remains pending because the CLI is not installed here.
 

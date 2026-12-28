@@ -2,7 +2,7 @@
 // NBR 6022:2018 5.1.
 
 #import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../common/components/title.typ": print_title_entry
+#import "../../common/components/title.typ": print_title
 #import "../../common/style.typ": (
   font_size_for_common_text, font_size_for_larger_text, leading_for_common_text, leading_for_larger_text,
   spacing_for_common_text, spacing_for_larger_text,
@@ -43,14 +43,17 @@
     #set text(size: size)
     #set par(leading: leading, spacing: spacing)
 
-    // The semantic title is configured once by the shared template. This is
-    // its only visible native title element in an article.
-    #text(weight: "bold")[#title()]
+    #print_title(
+      title_language_metadata: document_metadata.main_language,
+      main_language: document_metadata.main_language,
+    )
     #parbreak()
 
-    // Translated titles are visual title copies, not additional document titles.
-    #for translated_title in document_metadata.translated_titles [
-      #print_title_entry(title_entry: translated_title)
+    #for foreign_language in document_metadata.foreign_languages [
+      #print_title(
+        title_language_metadata: foreign_language,
+        main_language: document_metadata.main_language,
+      )
       #parbreak()
     ]
 

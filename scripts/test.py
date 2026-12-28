@@ -202,7 +202,7 @@ def verify_document_metadata_validator_contract() -> None:
 
 
 def verify_metadata_title_contract() -> None:
-    """Check the source-level single semantic title and shared heading contract."""
+    """Check canonical metadata and the single language-aware visible title renderer."""
     common_template = (ROOT / "src" / "common" / "template.typ").read_text(encoding="utf-8")
     article_opening = (ROOT / "src" / "article" / "components" / "opening.typ").read_text(encoding="utf-8")
     academic_title_page = (
@@ -211,17 +211,34 @@ def verify_metadata_title_contract() -> None:
     article_profile = (ROOT / "src" / "article" / "template.typ").read_text(encoding="utf-8")
     academic_profile = (ROOT / "src" / "academic_work" / "template.typ").read_text(encoding="utf-8")
 
-    canonical_set = "set document(title: get_title_content(title_entry: document_metadata.main_title))"
+    canonical_set = "set document(title: get_title_content(title_language_metadata: document_metadata.main_language))"
     if common_template.count(canonical_set) != 1:
         raise TestFailure("the common template must set the canonical document title exactly once")
+    if "document_metadata.main_language.language" not in common_template:
+        raise TestFailure("the document's base language must come from document_metadata.main_language")
+    metadata_source = (ROOT / "src" / "common" / "components" / "document_metadata.typ").read_text(encoding="utf-8")
+    if '("language", "document_title", "abstract")' not in metadata_source:
+        raise TestFailure("each language bundle must contain language, document_title, and abstract")
+    if '"main_language", "foreign_languages"' not in metadata_source:
+        raise TestFailure("document_metadata must expose only main_language and foreign_languages")
 
     for label, source in (("article opening", article_opening), ("academic-work title page", academic_title_page)):
-        if source.count("#title()") != 1:
-            raise TestFailure(f"{label} must contain exactly one native #title() element")
+        if "#title()" in source:
+            raise TestFailure(f"{label} must render visible titles through the shared print_title function")
         if "set document(" in source:
             raise TestFailure(f"{label} must not set or overwrite document metadata")
-        if "document_metadata.translated_titles" not in source:
-            raise TestFailure(f"{label} must render optional translated titles")
+        required_title_calls = (
+            "title_language_metadata: document_metadata.main_language",
+            "title_language_metadata: foreign_language",
+            "main_language: document_metadata.main_language",
+        )
+        for fragment in required_title_calls:
+            if fragment not in source:
+                raise TestFailure(f"{label} must pass `{fragment}` to the shared title renderer")
+        if "document_metadata.foreign_languages" not in source:
+            raise TestFailure(f"{label} must render titles from foreign-language bundles")
+        if "print_title_entry" in source:
+            raise TestFailure(f"{label} must not use a separate foreign-title renderer")
 
     for label, source in (("article profile", article_profile), ("academic-work profile", academic_profile)):
         if "show heading.where(level:" in source:
@@ -229,7 +246,7 @@ def verify_metadata_title_contract() -> None:
 
     if "show heading.where(level:" not in common_template:
         raise TestFailure("the common template must own the shared Seção/Subseção heading semantics")
-    print("Canonical title, translated-title, and shared heading source contracts passed.")
+    print("Canonical document title metadata, unified main/foreign title rendering, and shared heading contracts passed.")
 
 
 def verify_prose_citation_contract() -> None:
@@ -268,7 +285,7 @@ def verify_public_api_argument_contract() -> None:
         ("src/article/components/abstract.typ", "include_abstracts", ("document_metadata: none",)),
         ("src/article/template.typ", "template", ("document_metadata: none",)),
         ("src/academic_work/template.typ", "template", ("document_metadata: none",)),
-        ("src/common/components/abstract.typ", "include_abstract", ("abstract: none", "main_language: none")),
+        ("src/common/components/abstract.typ", "include_abstract", ("language_entry: none", "main_language: none")),
         ("src/common/components/foreign_text.typ", "foreign_text", ("language_tag: \"en-US\"",)),
     )
     for relative_path, function_name, required_fragments in checks:
@@ -302,16 +319,55 @@ def verify_public_api_argument_contract() -> None:
 
     foreign_source = (ROOT / "src" / "common" / "components" / "foreign_text.typ").read_text(encoding="utf-8")
     abstract_source = (ROOT / "src" / "common" / "components" / "abstract.typ").read_text(encoding="utf-8")
-    opening_source = (ROOT / "src" / "article" / "components" / "opening.typ").read_text(encoding="utf-8")
     if 'language_tag: "en-US"' not in foreign_source:
         raise TestFailure("foreign_text must default language_tag to \"en-US\"")
     foreign_signature = re.search(r"#let\s+foreign_text\s*=\s*\((.*?)\)\s*=>", foreign_source, re.S)
     if not foreign_signature or not re.match(r"\s*it\s*,", foreign_signature.group(1)):
         raise TestFailure("foreign_text must receive its content block as the first positional parameter")
-    if "foreign_text(language_tag: abstract.language)" not in abstract_source:
-        raise TestFailure("abstract rendering must apply foreign language and emphasis internally")
-    if "print_title_entry(title_entry: translated_title)" not in opening_source:
-        raise TestFailure("article opening must render translated titles through the language-aware title helper")
+    if "foreign_text(language_tag: language_entry.language)" not in abstract_source:
+        raise TestFailure("abstract rendering must apply the bundle language and emphasis internally")
+    title_source = (ROOT / "src" / "common" / "components" / "title.typ").read_text(encoding="utf-8")
+    title_signature = re.search(r"#let\s+print_title\s*\((.*?)\)\s*=", title_source, re.S)
+    if not title_signature:
+        raise TestFailure("could not find the shared print_title signature")
+    title_content_signature = re.search(r"#let\s+get_title_content\s*\((.*?)\)\s*=", title_source, re.S)
+    if not title_content_signature or "title_language_metadata: none" not in title_content_signature.group(1):
+        raise TestFailure("get_title_content must accept the descriptive `title_language_metadata` bundle")
+    for required_parameter in ("title_language_metadata: none", "main_language: none"):
+        if required_parameter not in title_signature.group(1):
+            raise TestFailure(f"print_title must declare the named parameter `{required_parameter}`")
+    if "print_title_entry" in title_source or "emphasize" in title_source:
+        raise TestFailure("title rendering must not expose a separate entry helper or an emphasis switch")
+    if not re.search(
+        r"title_language\.canonical\s*==\s*document_main_language\.canonical",
+        title_source,
+    ):
+        raise TestFailure("print_title must compare canonical title and document language tags")
+    if not re.search(
+        r"else\s*\{\s*foreign_text\(",
+        title_source,
+        re.S,
+    ):
+        raise TestFailure("print_title must apply foreign_text only when the title language differs")
+    if "get_title_body(title_language_metadata: title_language_metadata)" not in title_source:
+        raise TestFailure("the shared title renderer must use the same validated title body helper")
+
+    for relative_path in (
+        "src/article/components/opening.typ",
+        "src/academic_work/pages/pre_textual/title_page.typ",
+        "src/academic_work/pages/external/cover.typ",
+        "src/academic_work/pages/pre_textual/approval_page.typ",
+        "src/academic_work/pages/pre_textual/cataloging_in_publication.typ",
+    ):
+        source = (ROOT / relative_path).read_text(encoding="utf-8")
+        if "print_title_entry" in source:
+            raise TestFailure(f"{relative_path} must use only the shared print_title function")
+        if "title_language_metadata: document_metadata.main_language" not in source:
+            raise TestFailure(f"{relative_path} must pass the main-language bundle to print_title")
+        if "main_language: document_metadata.main_language" not in source:
+            raise TestFailure(f"{relative_path} must give print_title the document's main-language bundle")
+        if "main_title:" in source or "subtitle: document_metadata.main_language" in source:
+            raise TestFailure(f"{relative_path} must use the metadata-bundle title API")
 
     terms_source = (ROOT / "src" / "common" / "components" / "terms.typ").read_text(encoding="utf-8")
     if "terms_entries: none" not in terms_source:
@@ -321,6 +377,8 @@ def verify_public_api_argument_contract() -> None:
 
     for relative_path in ("template/article/data/data.typ", "template/academic_work/data/data.typ"):
         data_source = (ROOT / relative_path).read_text(encoding="utf-8")
+        if not data_source.startswith("// # Academic Work Metadata. Metadados para Trabalho Acadêmico."):
+            raise TestFailure(f"{relative_path} must start with its file-heading comment")
         if "#emph[" in data_source or "#emph(" in data_source:
             raise TestFailure(
                 f"{relative_path} must not manually emphasize abstract passages; "
@@ -380,7 +438,7 @@ def verify_public_named_argument_contract() -> None:
         "src/common/components/table.typ": ("format_table",),
         "src/common/components/terms.typ": ("get_term_in_list",),
         "src/common/components/text.typ": ("capitalize_first_letter",),
-        "src/common/components/title.typ": ("get_title_content", "print_title", "print_title_entry"),
+        "src/common/components/title.typ": ("get_title_content", "print_title"),
         "src/footnote/main.typ": ("template",),
         "src/link/main.typ": ("template",),
         "src/note/main.typ": ("editor_note", "create_status_note", "todo_note", "progress_note", "done_note", "open_discussion_note", "closed_discussion_note", "template"),
@@ -553,10 +611,10 @@ def verify_text_and_author_name_contract() -> None:
         raise TestFailure("with_language must not render the literal word `body`")
 
     text_source = (ROOT / "src" / "common" / "components" / "text.typ").read_text(encoding="utf-8")
-    if not re.search(r"#let\s+capitalize_first_letter\s*\(\s*body\s*\)\s*=", text_source):
-        raise TestFailure("capitalize_first_letter must take `body` as its required positional parameter")
-    if 'require_string(body, "body")' not in text_source:
-        raise TestFailure("capitalize_first_letter must validate its `body` parameter")
+    if not re.search(r"#let\s+capitalize_first_letter\s*\(\s*it\s*\)\s*=", text_source):
+        raise TestFailure("capitalize_first_letter must keep `it` as its required positional parameter")
+    if 'require_string(it, "it")' not in text_source:
+        raise TestFailure("capitalize_first_letter must validate its `it` parameter")
     if "capitalize_first_letter(text:" in text_source:
         raise TestFailure("capitalize_first_letter must not shadow Typst's built-in `text` function")
 
@@ -569,7 +627,7 @@ def verify_text_and_author_name_contract() -> None:
         source = (ROOT / relative_path).read_text(encoding="utf-8")
         if re.search(r"capitalize_first_letter\s*\(\s*text\s*:", source):
             raise TestFailure(
-                f"{relative_path} must call capitalize_first_letter with its positional `body` argument"
+                f"{relative_path} must call capitalize_first_letter with its positional `it` argument"
             )
 
     cataloging = (
@@ -585,23 +643,25 @@ def verify_text_and_author_name_contract() -> None:
         "src/article/components/people.typ",
     ):
         source = (ROOT / relative_path).read_text(encoding="utf-8")
-        if "let name_separator = sym.space" not in source:
+        if "name_separator" in source:
             raise TestFailure(
-                f"{relative_path} must use a single-space separator between author name components"
+                f"{relative_path} must not introduce a `name_separator` variable; keep spacing explicit at the rendered name parts"
             )
-        if "let name_separator = sym.space + sym.space" in source:
+        if "[#person.first_name#if middle_name != none [ #middle_name] #person.last_name]" not in source:
             raise TestFailure(
-                f"{relative_path} must not insert double spaces between author name components"
+                f"{relative_path} must render author name components with a single space"
             )
 
     title_source = (ROOT / "src" / "common" / "components" / "title.typ").read_text(encoding="utf-8")
-    if re.search(r"body:\s*\[\s*#title_entry\.text\s+#if title_entry\.subtitle", title_source):
+    if not re.search(
+        r"#title_language_metadata\.document_title\.text#if\s*\("
+        r"\s*title_language_metadata\.document_title\.subtitle\s*!=\s*none\s*"
+        r"\)\s*\[: #title_language_metadata\.document_title\.subtitle\]",
+        title_source,
+        re.S,
+    ):
         raise TestFailure(
-            "get_title_content must not put a markup newline between the main title and subtitle colon"
-        )
-    if "body: [#title_entry.text#if title_entry.subtitle != none [: #title_entry.subtitle]]," not in title_source:
-        raise TestFailure(
-            "get_title_content must place the subtitle colon directly after the main title, with one space after the colon"
+            "the shared title body must place the subtitle colon directly after the main title, with one space after the colon"
         )
     print("Typst content interpolation, positional text helper, single-spaced author names, and title punctuation contracts passed.")
 
@@ -685,19 +745,18 @@ def main() -> int:
                 )
 
             expected_failures = (
-                ("missing_main_title", "Invalid argument `document_metadata`: missing required field `main_title`."),
-                ("empty_main_title", "Invalid argument `document_metadata.main_title.text`: provide non-empty content;"),
-                ("duplicate_main_title_language", "duplicates a language already used by the main title"),
-                ("empty_abstract_element_title", "Invalid argument `document_metadata.abstracts[0].element_title`: provide non-empty content;"),
-                ("empty_keyword", "Invalid argument `document_metadata.abstracts[0].keywords[0]`: provide non-empty content;"),
-                ("missing_abstract_language", "Invalid argument `document_metadata.abstracts[0]`: missing required field `language`."),
+                ("missing_main_language", "Invalid argument `document_metadata`: missing required field `main_language`."),
+                ("empty_main_document_title", "Invalid argument `document_metadata.main_language.document_title.text`: provide non-empty content;"),
+                ("duplicate_main_language", "duplicates a language already used by the main language"),
+                ("empty_abstract_element_title", "Invalid argument `document_metadata.main_language.abstract.element_title`: provide non-empty content;"),
+                ("empty_keyword", "Invalid argument `document_metadata.main_language.abstract.keywords[0]`: provide non-empty content;"),
+                ("missing_abstract_language", "Invalid argument `document_metadata.main_language`: missing required field `language`."),
                 ("invalid_language_tag", "Invalid script subtag"),
                 ("numeric_region_language_tag", "Invalid script or region subtag"),
-                ("duplicate_translated_title_language", "duplicates a language"),
-                ("duplicate_abstract_language", "duplicates an abstract language"),
-                ("missing_main_language_abstract", "requires an abstract whose language matches"),
-                ("empty_abstract_body", "Invalid argument `document_metadata.abstracts[0].body`: provide non-empty content;"),
-                ("academic_work_missing_foreign_abstract", "requires at least one abstract in a language different"),
+                ("duplicate_foreign_language", "duplicates a language already used"),
+                ("missing_main_language_abstract", "Invalid argument `document_metadata.main_language`: missing required field `abstract`."),
+                ("empty_abstract_body", "Invalid argument `document_metadata.main_language.abstract.body`: provide non-empty content;"),
+                ("academic_work_missing_foreign_abstract", "requires at least one foreign-language title and abstract"),
             )
             rejected: list[dict[str, str]] = []
             for name, expected_message in expected_failures:
@@ -724,7 +783,7 @@ def main() -> int:
                 ("missing_authors", "Invalid argument `authors`: this argument is required; provide an array."),
                 ("foreign_text_invalid_language", "invalid script or region subtag"),
                 ("invalid_title_weight", "Invalid argument `with_weight`: expected type bool"),
-                ("unknown_metadata_field", "unknown field `transated_titles`"),
+                ("unknown_metadata_field", "unknown field `foreign_languags`"),
                 ("invalid_equation_placement", "expected one of none, auto, top, bottom"),
                 ("invalid_equation_width_ratio", "width ratio must be greater than zero"),
                 ("invalid_equation_width_length", "width must be greater than zero"),
