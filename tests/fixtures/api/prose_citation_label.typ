@@ -5,4 +5,4 @@
 This is a prose citation #quati-abnt.bibliography.cite_prose(<typst_manual>, supplement: [p. 1]).
 A label constructed explicitly is also supported: #quati-abnt.bibliography.cite_prose(label("typst_manual")).
 
-#bibliography("references.bib")
+#bibliography("../references.bib")

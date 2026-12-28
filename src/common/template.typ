@@ -2,7 +2,7 @@
 
 #import "components/figure.typ": figure_with_spacing_around
 #import "components/font_family.typ": (
-  base_font_size_state, font_family_for_common_text_state, font_family_for_highlighted_text_state,
+  font_family_for_common_text_state, font_family_for_highlighted_text_state,
   font_family_for_math_text_state, font_family_for_monospaced_text_state, font_family_math, font_family_mono,
   font_family_sans, font_family_serif,
 )
@@ -63,7 +63,6 @@
   should_use_larger_text_instead_of_uppercase_to_highlight_state.update(
     should_use_larger_text_instead_of_uppercase_to_highlight,
   )
-  base_font_size_state.update(base_font_size)
 
   // ## Document metadata and language. Metadados e idioma do documento.
   let language = parse_language_tag(language_tag: document_metadata.main_language.language)
@@ -80,11 +79,6 @@
     size: base_font_size,
     hyphenate: true,
   )
-
-  // ## Page. Página.
-  set page(
-    paper: paper_size,
-  )
   show raw: set text(
     font: font_family_for_monospaced_text,
   )
@@ -96,6 +90,11 @@
   )
   show title: set text(
     size: base_font_size,
+  )
+
+  // ## Page. Página.
+  set page(
+    paper: paper_size,
   )
 
   // ## Paragraphs. Parágrafos.

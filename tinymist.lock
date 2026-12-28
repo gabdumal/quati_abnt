@@ -23,6 +23,34 @@ main = "file:template/article/main.typ"
 root = "file:."
 system-fonts = true
 
+[[document]]
+id = "file:tests/fixtures/api/academic_person_validation.typ"
+inputs = []
+main = "file:tests/fixtures/api/academic_person_validation.typ"
+root = "file:."
+system-fonts = true
+
+[[document]]
+id = "file:tests/modules/footnotes/defaults.typ"
+inputs = []
+main = "file:tests/modules/footnotes/defaults.typ"
+root = "file:."
+system-fonts = true
+
+[[document]]
+id = "file:tests/modules/footnotes/links_compatibility.typ"
+inputs = []
+main = "file:tests/modules/footnotes/links_compatibility.typ"
+root = "file:."
+system-fonts = true
+
+[[document]]
+id = "file:tests/modules/footnotes/slides_24pt.typ"
+inputs = []
+main = "file:tests/modules/footnotes/slides_24pt.typ"
+root = "file:."
+system-fonts = true
+
 [[route]]
 id = "file:examples/academic_work/guide/main.typ"
 priority = 256
@@ -33,4 +61,20 @@ priority = 256
 
 [[route]]
 id = "file:template/article/main.typ"
+priority = 256
+
+[[route]]
+id = "file:tests/modules/footnotes/defaults.typ"
+priority = 256
+
+[[route]]
+id = "file:tests/modules/footnotes/links_compatibility.typ"
+priority = 256
+
+[[route]]
+id = "file:tests/modules/footnotes/slides_24pt.typ"
+priority = 256
+
+[[route]]
+id = "file:tests/fixtures/api/academic_person_validation.typ"
 priority = 256

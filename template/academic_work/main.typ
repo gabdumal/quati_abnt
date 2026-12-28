@@ -31,6 +31,7 @@
 #show: quati-abnt.links.configure(
   color_of_links: quati-abnt.links.style.color_of_links,
 )
+#show: quati-abnt.footnotes.configure()
 #show: it => quati-abnt.bibliography.template(it)
 #show: it => quati-abnt.academic_work.template(
   it,
@@ -59,7 +60,6 @@
   // Defina se deve contar as páginas e exibir seus números nos cabeçalhos.
   should_number_pages: true,
 )
-#show: it => quati-abnt.footnote.template(it)
 
 
 // ## Content. Conteúdo.

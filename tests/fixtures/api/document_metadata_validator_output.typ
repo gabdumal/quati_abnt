@@ -1,4 +1,4 @@
-// Document metadata validation is assertion-only.
+// # Document Metadata Validator Output. Saída do Validador de Metadados.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let metadata = (
@@ -15,11 +15,10 @@
   foreign_languages: (),
 )
 
-#assert(
-  quati-abnt.common.components.validate_document_metadata(
-    document_metadata: metadata,
-    profile: "article",
-  ) == none,
+#quati-abnt.common.components.validate_document_metadata(
+  document_metadata: metadata,
+  profile: "article",
 )
 
-The metadata validator must not emit its input dictionary.
+DOCUMENT_METADATA_VALIDATION_OUTPUT
+Metadata validation completed.

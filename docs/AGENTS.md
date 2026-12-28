@@ -19,7 +19,7 @@ These instructions define how an LLM must inspect, modify, test, and deliver cha
 - In markup/content blocks, reference variables using `#` (for example, `[#body]`). A bare word or quoted string is literal content, not variable interpolation. Quoted parameter names are appropriate only as literal diagnostic labels or other actual string values.
 - Preserve Unicode diacritics in Typst labels when they belong to the identifier (for example, `<apêndice:instrumento>`); do not transliterate them unnecessarily.
 - Keep interpolated title and bookmark content adjacent to the opening `[` when leading whitespace is significant. Newlines and indentation inside square-bracket content are content whitespace and can become part of PDF navigation labels.
-- Keep language responsibilities separate: `with_language` owns Typst language metadata (`lang`, `script`, and `region`); `foreign_text` owns foreign-text emphasis and delegates language tagging to `with_language`. Do not parse language tags or construct `text(lang: ...)` independently in `foreign_text`.
+- Keep language responsibilities separate: `with_language(it, language_tag: ...)` owns Typst language metadata (`lang`, `script`, and `region`); `foreign_text(it, language_tag: ...)` owns foreign-text emphasis and delegates language tagging to `with_language`. Both functions take content as their first positional argument, named `it`. Do not parse language tags or construct `text(lang: ...)` independently in `foreign_text`.
 
 ## 3. Comments and documentation
 
@@ -28,21 +28,24 @@ These instructions define how an LLM must inspect, modify, test, and deliver cha
 - When a change adds or changes a public API, document its parameter names, positional/named behavior, defaults, and language/formatting semantics in the appropriate development documentation.
 - Record recurring maintainer requirements here so future LLM changes can follow them without relying on chat history.
 
-## 4. Tests and verification
+## 4. Artifact tests and source inspection
 
-Run from the repository root:
+Run the artifact suite from the repository root:
 
 ```bash
-python3 scripts/check_dependencies.py
 python3 scripts/test.py
 ```
 
-The test suite requires the pinned Typst version and declared fonts. Do not claim that compilation passed if Typst is missing or if the runner stopped before compiling the fixtures. Report separately which static checks, patch checks, and compilation steps actually passed.
+The optional `python3 scripts/check_dependencies.py` command audits package-version and font metadata consistency. It is separate from the artifact suite and does not test source syntax or implementation behavior.
+
+The suite requires the pinned Typst version, declared fonts, and PyMuPDF. It compiles representative documents and inspects generated PDFs and compiler-diagnostic artifacts. It must not parse implementation source to assert function signatures, naming conventions, formatting patterns, internal state usage, or syntax. Syntax and source conventions are checked through editor/compiler inspection during development.
+
+Do not claim compilation passed if Typst is missing or if the runner stopped before compiling the fixtures. Report separately artifact-build and artifact-inspection results.
 
 Before creating the patch:
 
 1. Review the full diff and confirm every changed file is required by the current request.
-2. Search for obsolete parameter names, call sites, and contradictory source-contract assertions.
+2. Search for obsolete parameter names and call sites; do not add source-pattern tests.
 3. Confirm that manual baseline changes have not been reverted.
 4. Generate the patch against the exact baseline supplied for this task.
 5. Apply the patch to a clean copy of that baseline with `git apply --check` (and preferably `git apply`) to verify that it is usable.

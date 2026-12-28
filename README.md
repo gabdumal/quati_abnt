@@ -50,7 +50,7 @@ either document profile:
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: it => quati-abnt.bibliography.template(it)
-#show: it => quati-abnt.footnote.template(it)
+#show: quati-abnt.footnotes.configure()
 #show: quati-abnt.links.configure(
   color_of_links: blue
 )
@@ -69,8 +69,9 @@ either document profile:
 The templates are compositions of these features and profile-specific formatting;
 they are not prerequisites for using the exported feature modules. See the
 [editorial-notes module contract](docs/modules/editorial_notes.md) for its
-configuration options and independent examples. See the
-[links module contract](docs/modules/links.md) for its configure-only API and examples.
+configuration options and independent examples, the [links module contract](docs/modules/links.md)
+for its configure API and style defaults, and the [footnotes module contract](docs/modules/footnotes.md)
+for standalone footnote formatting.
 
 Prose citations use the same key type and positional convention as Typst's native
 `#cite`: pass one Typst label (not a string or an array of keys). For example:
@@ -98,7 +99,9 @@ This file initializes the template, offering options to configure it.
 ```typst
 #import "data/data.typ": document_metadata
 
-#show: quati-abnt.links.configure()
+#show: quati-abnt.links.configure(
+  color_of_links: quati-abnt.links.style.color_of_links,
+)
 #show: it => quati-abnt.bibliography.template(it)
 #show: it => quati-abnt.article.template(
   it,
@@ -119,7 +122,7 @@ This file initializes the template, offering options to configure it.
   // Defina se deve contar as páginas e exibir seus números nos cabeçalhos.
   should_number_pages: true,
 )
-#show: it => quati-abnt.footnote.template(it)
+#show: quati-abnt.footnotes.configure()
 ```
 
 ### Packages
@@ -350,15 +353,23 @@ Nested dictionaries reject missing required fields and unknown keys instead of
 silently ignoring misspellings. Typst content blocks use their idiomatic positional form.
 Document `template` functions take the document as their first positional argument
 (e.g. `quati-abnt.article.template(it, document_metadata: metadata)`). The
-`links.configure` function returns a document transformation and is used directly
-as a show rule (for example, `#show: quati-abnt.links.configure(color_of_links: blue)`).
+The `links.configure` and `footnotes.configure` functions return document
+transformations and are used directly as show rules. `links.configure` defaults
+to `quati-abnt.links.style.color_of_links`; pass `color_of_links: blue` to
+override it. Footnote text size is relative to the text size of its containing
+Typst flow, not necessarily a locally scoped style at the footnote call site.
+Typst 0.15.1 applies an intrinsic 0.85em scale to footnote entries, which the
+module compensates for before applying the shared smaller-text factor.
+Standalone documents and presentations should establish their base text size at
+the beginning of the flow; the module does not assume the ABNT 12 pt baseline.
 Other component content blocks remain trailing content arguments (for example,
 `#include_appendix(element_title: [...])[body]`).
 
 Validation diagnostics use the form `Invalid argument <argument_path>: <reason>` followed by the
 argument path and a concrete reason, such as a missing field, unsupported value,
-or expected type. Public API fixtures cover both valid optional values and
-intentional failures; see `docs/development.md` for the local test workflow.
+or expected type. Valid examples are evaluated through their rendered PDFs;
+intentional invalid-input examples are evaluated through their compiler
+diagnostic artifacts. See `docs/development.md` for the artifact-validation workflow.
 
 For translated titles and abstracts, add one complete object to
 `document_metadata.foreign_languages`; do not maintain separate title and
@@ -368,4 +379,4 @@ those values in `#emph`, `#text(lang: ...)`, or `#foreign_text`. The standalone 
 `language_tag: "en-US"`; pass `language_tag: "pt-BR"` or another supported tag
 when the passage uses a different language.
 
-Validation helpers are assertion-only and return `none` on success; components explicitly return validated values when needed. This avoids leaking strings or content into Typst's implicit code-block joins.
+Validation helpers return `none` on success; components explicitly return validated values when needed. This avoids leaking strings or content into Typst's implicit code-block joins. Their behavior is exercised through compiled examples and inspected PDF or compiler-diagnostic artifacts, not source-pattern tests.

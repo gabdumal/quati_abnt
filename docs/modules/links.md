@@ -6,10 +6,12 @@ of the `article` and `academic_work` profiles.
 
 ## Public API
 
-The module exports only `configure`. It accepts the optional named parameter
-`color_of_links`, whose default is `none`. When omitted, the module does not override the existing text color or Typst's
-default styling for any of those elements. When supplied, the configured color
-applies to links, non-full-form citations, references, and footnote markers.
+The module exposes `configure` as its document-level entry point and also
+provides the `style` namespace containing its default values. `configure` accepts
+the optional named parameter `color_of_links`, which defaults to
+`style.color_of_links`. The default is defined in `src/links/style.typ`; supplying
+a different value overrides it for hyperlinks, non-full-form citations,
+references, and footnote markers.
 
 `configure` returns a document transformation, so use it directly as a show rule:
 
@@ -17,17 +19,20 @@ applies to links, non-full-form citations, references, and footnote markers.
 #show: quati-abnt.links.configure()
 ```
 
-To override the color explicitly:
+This uses `quati-abnt.links.style.color_of_links`. To override it, pass a named
+value explicitly:
 
 ```typst
 #show: quati-abnt.links.configure(color_of_links: blue)
 ```
 
-There is no separately exported `template` function or default color constant.
-Both document profiles use the inherited-color default.
+There is no separately exported `template` function. Both document profiles
+pass `quati-abnt.links.style.color_of_links` explicitly, keeping their default
+consistent with the module style file.
 
 ## Standalone examples
 
 The examples in `tests/modules/links/` are compiled individually by
-`scripts/test.py`. They cover the inherited default and an explicit color
-override across hyperlinks, references, citations, and footnotes.
+`scripts/test.py`. Their generated PDFs are inspected for external link
+annotations and rendered colors, covering the shared style default and an
+explicit color override across hyperlinks, references, citations, and footnotes.

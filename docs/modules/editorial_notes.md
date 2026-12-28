@@ -88,5 +88,7 @@ allows defining additional status-note variants.
 
 The standalone documents in [`tests/modules/editorial_notes/`](../../tests/modules/editorial_notes/)
 cover default inheritance, independent font-family overrides, visibility, and
-composition. The main test runner compiles each document individually. API
-validation failures are in `tests/fixtures/invalid_api/`.
+composition. The artifact runner compiles each document and inspects the
+rendered PDFs for visible/hidden text and embedded font-family names. API
+validation failures are in `tests/fixtures/invalid_api/`; their compiler
+diagnostic artifacts are inspected separately.
