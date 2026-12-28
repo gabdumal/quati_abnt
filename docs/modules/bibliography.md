@@ -13,8 +13,10 @@ The module combines three parts of Typst's bibliography pipeline:
    the CSL processor.
 3. The package's CSL files format citations and the reference list.
 
-The package supports author–date citations. Numeric citations and numeric
-reference-list ordering are not part of the current scope.
+The package supports author–date citations, in parenthetical and prose forms.
+Numeric citations and numeric reference-list ordering are not part of the
+current scope. The project has chosen to display all authors in citations and
+references; CSL truncation through *et al.* is not used.
 
 ## Public API
 
@@ -74,13 +76,29 @@ Narrative citations use the returned `cite_prose` helper and the separate
 | `src/bibliography/main.typ` | Configuration, document transformation, prose-citation helper, and bibliography paragraph formatting. |
 | `src/bibliography/bibliography_style.csl` | Parenthetical author–date citations and reference-list formatting. |
 | `src/bibliography/bibliography_style_prose.csl` | Prose citation variant; its reference-list section is shared with the main style. |
-| `scripts/gen_prose_csl.py` | Rebuilds the prose CSL variant from the main CSL file. This is a maintenance script, not part of the Typst build. |
-| `scripts/haya_*.sh` | Hayagriva inspection, input auditing, and sample rendering tools. |
+| `scripts/gen_prose_csl.py` | Deterministically rebuilds the prose CSL variant from the canonical style, validates the XML structure, and preserves the bibliography subtree byte-for-byte. |
+| `tests/test_gen_prose_csl.py` | Unit tests for transformation invariants, all-author policy, citation disambiguation configuration, and generator CLI behavior. |
+| `scripts/haya_*.sh` | Legacy Hayagriva diagnostics retained as research notes; not used by the automated test runner. |
 
-The two CSL files are almost entirely duplicated. Their intended functional
-differences are citation-specific: author-name joining and the narrative
-placement of the year. Reference-list formatting is intended to remain the
-same in both files.
+The two CSL files remain separate because Typst/Hayagriva's CSL integration
+uses one citation layout per style. The canonical `bibliography_style.csl`
+defines parenthetical citations; the generated `bibliography_style_prose.csl`
+changes only citation presentation and identifying metadata. The complete
+`<bibliography>` element is copied byte-for-byte, so reference-list behavior
+has one source of truth.
+
+Generate the prose style after editing the canonical CSL:
+
+```bash
+python3 scripts/gen_prose_csl.py
+python3 scripts/gen_prose_csl.py --check
+python3 scripts/gen_prose_csl.py --watch
+```
+
+Do not edit `bibliography_style_prose.csl` manually. The `--check` command is
+also part of `scripts/test.py`; it fails when the generated file is missing or
+stale. The generator validates its expected CSL structure before editing and
+writes the output atomically.
 
 The CSL comments also record how BibLaTeX entry types are mapped by Hayagriva
 to CSL types. Preserve this mapping research during the redesign, but treat it
@@ -101,12 +119,14 @@ module examples:
   that a non-content, non-string title is rejected with the argument-specific
   diagnostic registered in `scripts/test.py`.
 - `tests/modules/bibliography/defaults.typ`,
-  `tests/modules/bibliography/element_title.typ`, and
-  `tests/modules/bibliography/links_compatibility.typ` are standalone module
+  `tests/modules/bibliography/element_title.typ`,
+  `tests/modules/bibliography/links_compatibility.typ`, and
+  `tests/modules/bibliography/citation_author_rules.typ` are standalone module
   examples intended for manual compilation and visual review. The compatibility
   example configures links before the bibliography transformer, matching the
-  order used by the article and academic-work profiles. The artifact runner also
-  compiles and inspects all three examples.
+  order used by the article and academic-work profiles. The author-rules example
+  checks four-author citations and two distinct authors sharing a surname and
+  publication year. The artifact runner compiles and inspects all four examples.
 - `tests/fixtures/references.bib` currently contains one `@book` entry.
 - The article template sample bibliography contains a book and a journal
   article.
@@ -125,20 +145,18 @@ it does not establish complete coverage of NBR 6023:2025 or NBR 10520:2023.
 
 ## Known limitations to address
 
-1. **The CSL variants duplicate nearly the entire style.** A correction to
-   reference formatting must remain synchronized across both files.
-2. **The prose-style generator is textual.** It uses exact-match replacements
-   and now fails if an expected source fragment is missing or duplicated. It
-   builds the complete output before writing, so a failed transformation does
-   not partially overwrite the generated file. Whitespace or markup changes
-   still require updating the generator; replace this approach with an
-   XML-aware transformation during the redesign.
-3. **Reference-type coverage is incomplete.** The current sample corpus is not
+1. **Reference-type coverage is incomplete.** The current sample corpus is not
    sufficient to claim support for every BibLaTeX/Hayagriva type or every
    missing-field combination.
-4. **The Hayagriva CLI tools are exploratory.** Their availability and version
-   are not part of the pinned Typst toolchain; do not make them required for the
-   standard artifact suite without a separate toolchain decision.
+2. **Given-name disambiguation depends on the pinned CSL processor.** The CSL
+   files request initials when different authors share a family name and year.
+   The rendered author-rule fixture checks this behavior; if the pinned
+   Typst/Hayagriva version does not implement it fully, the fixture exposes the
+   upstream limitation instead of silently treating the style as compliant.
+3. **The Hayagriva CLI helpers are legacy investigation tools.** They are not
+   part of the automated suite. Their future replacement should support a
+   lightweight reference corpus that records BibLaTeX input, Hayagriva's parsed
+   model, and rendered CSL output without compiling full PDFs.
 
 ## Proposed redesign plan
 
@@ -178,11 +196,10 @@ element remains the user's entry point for the reference list.
 
 ### B4 — Simplify and make CSL maintenance reproducible
 
-Choose one maintainable source of truth for the two citation variants. Evaluate
-an XML-aware generator that changes only citation-specific nodes while keeping
-bibliography formatting identical. Add a deterministic regeneration workflow
-and a clear review diff. Do not use raw string replacement as the long-term
-source-generation mechanism.
+**Completed:** `bibliography_style.csl` is the canonical source. The XML-aware
+`gen_prose_csl.py` generator changes only citation-specific nodes and style
+metadata, preserves the bibliography subtree byte-for-byte, supports one-shot,
+check, and watch modes, and has a dedicated Python unit suite.
 
 ### B5 — Verify the rendered behavior
 

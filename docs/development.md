@@ -61,16 +61,17 @@ Install Typst `0.15.1`, Python `3.9+`, the required fonts, and PyMuPDF. Then, fr
 python3 scripts/test.py
 ```
 
-The suite is deliberately artifact-driven. It does not parse Typst source to assert implementation details, function signatures, naming conventions, formatting patterns, or syntax. Syntax and source conventions are checked through editor/compiler inspection during development. The test runner compiles representative documents and inspects the resulting PDFs and compiler-diagnostic artifacts.
+The suite has two stages. First, Python unit tests validate the XML-aware CSL prose-style generator and verify that the committed generated CSL matches its canonical source. Second, the artifact suite compiles Typst examples and inspects the resulting PDFs and compiler-diagnostic artifacts. The PDF stage does not parse Typst source to assert implementation details, function signatures, naming conventions, formatting patterns, or syntax; Typst syntax and source conventions are verified through compilation and editor review.
 
 The runner:
 
-1. Verifies the local Python and pinned Typst toolchain and checks that the required fonts are available.
-2. Stages the current working tree as a local `@preview/quati-abnt:0.3.0` package through Typst's `--package-path`, so generated documents use the source being edited rather than a potentially stale package-cache copy.
-3. Compiles standalone module examples, representative API-use documents, metadata examples, and both populated document profiles. Every compile uses `--root` set to the repository root because fixtures import implementation files from sibling `src/` and `template/` directories.
-4. Uses PyMuPDF to inspect generated PDFs: extractable content, page geometry, bookmarks, link annotations and destinations, rendered link colors, selected font families, footnote font sizes, and rich-text formatting.
-5. Compiles intentional invalid-input examples and inspects the resulting compiler diagnostics. Diagnostic logs are retained as `.txt` artifacts; fixtures use valid Typst syntax and exercise user-visible validation behavior rather than checking source syntax.
-6. Writes `verification.json` with toolchain details and the results of PDF and diagnostic inspection.
+1. Verifies the local Python version, runs `tests/test_gen_prose_csl.py`, and checks that `bibliography_style_prose.csl` is up to date with `bibliography_style.csl`.
+2. Verifies the pinned Typst toolchain and checks that the required fonts are available.
+3. Stages the current working tree as a local `@preview/quati-abnt:0.3.0` package through Typst's `--package-path`, so generated documents use the source being edited rather than a potentially stale package-cache copy.
+4. Compiles standalone module examples, representative API-use documents, metadata examples, and both populated document profiles. Every compile uses `--root` set to the repository root because fixtures import implementation files from sibling `src/` and `template/` directories.
+5. Uses PyMuPDF to inspect generated PDFs: extractable content, page geometry, bookmarks, link annotations and destinations, rendered link colors, selected font families, footnote font sizes, and rich-text formatting.
+6. Compiles intentional invalid-input examples and inspects the resulting compiler diagnostics. Diagnostic logs are retained as `.txt` artifacts; fixtures use valid Typst syntax and exercise user-visible validation behavior rather than checking source syntax.
+7. Writes `verification.json` with toolchain details and the results of PDF and diagnostic inspection.
 
 PyMuPDF is required, not optional, because the suite's purpose is to inspect generated PDF artifacts. Install it with:
 
@@ -96,6 +97,7 @@ Generated files are written to `.build/phase-2/` and are ignored by Git:
 ├── api_bibliography_configure.pdf
 ├── bibliography_defaults.pdf
 ├── bibliography_element_title.pdf
+├── bibliography_citation_author_rules.pdf
 ├── metadata_*.pdf
 ├── article.pdf
 ├── academic_work.pdf
@@ -130,16 +132,16 @@ suite is defined by `scripts/test.py`; the current outputs are written to
 | `footnotes_*.pdf` | Embedded footnote font sizes across 10 pt, 12 pt, and 24 pt flows; hyperlink compatibility |
 | `academic_person_validation.pdf` | Capitalized text, preserved emphasis/strong formatting, and hyperlink destination |
 | `prose_citation_label.pdf`, `api_bibliography_configure.pdf` | Default and configured bibliography API, narrative citations, and page supplements |
-| `bibliography_*.pdf` | Standalone default and custom bibliography titles and citations |
+| `bibliography_*.pdf` | Standalone bibliography defaults, custom title, links compatibility, all-author citations, and same-surname/year disambiguation |
 | `metadata_*.pdf` | Main- and foreign-language titles, abstracts, and keywords |
 | `article.pdf`, `academic_work.pdf` | In-template bibliography, extractable content, A4 geometry, and PDF outline/bookmarks |
 | Other positive fixture PDFs | Rendered visible content and successful PDF structure |
 | `expected-failures/**/*.txt` | Actual Typst diagnostics for intentionally invalid user input |
 
 The runner records page counts, geometry, links, bookmark counts, and selected
-content checks in `verification.json`. Compilation is the build step needed to
-produce the artifacts; the suite contains no tests that parse implementation
-source or assert code structure and syntax. Review generated PDFs for page flow,
+content checks in `verification.json`. The Python unit tests also inspect the
+CSL XML transformation and its invariants; they do not replace rendered-output
+verification. Review generated PDFs for page flow,
 font substitution, heading
 placement, tables, figures, footnotes, and pagination before accepting visual
 changes. Do not commit baseline PDFs until their output has been reviewed and
@@ -161,8 +163,10 @@ Do not use an unbounded `latest` compiler or unversioned package imports for the
 
 ## Source review and module contracts
 
-The artifact suite verifies generated output, not source-code structure or
-syntax. Review Typst syntax and source conventions with the editor and compiler.
+The CSL generator has dedicated structural unit tests. The Typst artifact suite
+verifies compilation and generated output rather than parsing Typst source for
+implementation structure. Review Typst source conventions with the editor and
+compiler.
 The repository-wide maintainer rules are consolidated in
 [`AGENTS.md`](AGENTS.md); current public behavior and examples are documented
 under [`modules/`](modules/). Keep module-specific API details in those module

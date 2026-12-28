@@ -7,7 +7,7 @@
 # Arguments:
 #   bib-file      Path to the .bib file
 #   key(s)        Comma-separated list of entry keys, or 'all' to render every entry
-#   csl-file      Path to a .csl file (default: src/common/style/bibliography_style.csl)
+#   csl-file      Path to a .csl file (default: src/bibliography/bibliography_style.csl)
 #   input-format  bibtex | biblatex | yaml  (default: biblatex)
 #
 # Examples:
@@ -18,7 +18,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$( cd "$(dirname "$0")" && pwd )"
-DEFAULT_CSL="$SCRIPT_DIR/../src/common/style/bibliography_style.csl"
+DEFAULT_CSL="$SCRIPT_DIR/../src/bibliography/bibliography_style.csl"
 
 if ! command -v hayagriva >/dev/null 2>&1; then
   echo "hayagriva not found in PATH" >&2

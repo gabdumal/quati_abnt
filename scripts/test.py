@@ -59,6 +59,12 @@ def verify_python(manifest: dict) -> None:
         )
 
 
+def verify_csl_generator() -> None:
+    """Run XML-generator unit tests and ensure the committed prose CSL is current."""
+    run((sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_gen_prose_csl.py", "-v"))
+    run((sys.executable, "scripts/gen_prose_csl.py", "--check"))
+
+
 def verify_typst(manifest: dict) -> str:
     result = run(("typst", "--version"), capture=True)
     output = (result.stdout or "").strip()
@@ -488,6 +494,16 @@ def verify_pdf_module_outputs(
         "footnotes_defaults": ("FOOTNOTE_SIZE_CHECK_12PT", "FOOTNOTE_SIZE_CHECK_10PT"),
         "footnotes_links_compatibility": ("FOOTNOTE_SIZE_CHECK_LINKS_12PT", "hyperlink"),
         "bibliography_links_compatibility": ("Bibliography and links", "project documentation", "Typst Project", "p. 12", "Referências"),
+        "bibliography_citation_author_rules": (
+            "All authors in citations",
+            "Almeida; Barros; Costa; Duarte, 2023",
+            "Almeida, Barros, Costa e Duarte (2023)",
+            "ALMEIDA, Alice; BARROS, Bruno; COSTA, Carla; DUARTE, Daniel",
+            "Silva, A.",
+            "Silva, B.",
+            "SILVA, Alice Maria",
+            "SILVA, Bruno Roberto",
+        ),
         "footnotes_slides_24pt": ("FOOTNOTE_SIZE_CHECK_24PT", "FOOTNOTE_SIZE_CHECK_24PT_SECOND"),
         "foreign_text_default_language": ("Text without a declared language.",),
         "validation_helpers_output": (
@@ -525,6 +541,12 @@ def verify_pdf_module_outputs(
 
     for name, phrases in text_expectations.items():
         require_pdf_text(artifacts, name, contains=phrases)
+
+    require_pdf_text(
+        artifacts,
+        "bibliography_citation_author_rules",
+        excludes=("et al.", "et al"),
+    )
 
     require_pdf_text(
         artifacts,
@@ -656,6 +678,7 @@ def main() -> int:
     try:
         manifest = load_manifest()
         verify_python(manifest)
+        verify_csl_generator()
         typst_version = verify_typst(manifest)
         font_families = verify_fonts(manifest)
         require_pdf_inspector()
@@ -695,6 +718,7 @@ def main() -> int:
                 ("bibliography_defaults", ROOT / "tests" / "modules" / "bibliography" / "defaults.typ"),
                 ("bibliography_element_title", ROOT / "tests" / "modules" / "bibliography" / "element_title.typ"),
                 ("bibliography_links_compatibility", ROOT / "tests" / "modules" / "bibliography" / "links_compatibility.typ"),
+                ("bibliography_citation_author_rules", ROOT / "tests" / "modules" / "bibliography" / "citation_author_rules.typ"),
                 ("metadata_single_abstract", ROOT / "tests" / "fixtures" / "metadata" / "single_abstract.typ"),
                 ("metadata_multiple_languages", ROOT / "tests" / "fixtures" / "metadata" / "multiple_languages.typ"),
                 ("article", ROOT / "template" / "article" / "main.typ"),
