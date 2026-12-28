@@ -36,8 +36,8 @@
 #let get_title_content(title_language_metadata: none) = {
   let title_body = get_title_body(title_language_metadata: title_language_metadata)
   with_language(
-    language_tag: title_language_metadata.language,
     title_body,
+    language_tag: title_language_metadata.language,
   )
 }
 
@@ -64,13 +64,13 @@
 
   if title_language.canonical == document_main_language.canonical {
     with_language(
-      language_tag: title_language_metadata.language,
       title_body,
+      language_tag: title_language_metadata.language,
     )
   } else {
     foreign_text(
-      language_tag: title_language_metadata.language,
       title_body,
+      language_tag: title_language_metadata.language,
     )
   }
 }

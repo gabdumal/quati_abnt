@@ -24,7 +24,7 @@
   abstract_lookup: quati-abnt.common.components.get_abstract_for_language,
   title_component: quati-abnt.common.components.print_title,
   footnote_template: quati-abnt.footnote.template,
-  link_template: quati-abnt.link.template,
+  links_configure: quati-abnt.links.configure,
   editorial_notes_configure: quati-abnt.editorial_notes.configure,
   editorial_note: editorial_note,
   todo_note: todo_note,
@@ -55,3 +55,7 @@ Public API smoke test.
 #assert(traditional_chinese_tag.script == "hant")
 #assert(traditional_chinese_tag.region == "TW")
 #assert(traditional_chinese_tag.canonical == "zh-hant-tw")
+
+#assert("configure" in quati-abnt.links)
+#assert(not ("template" in quati-abnt.links))
+#assert(not ("color_of_links" in quati-abnt.links))

@@ -5,5 +5,5 @@
 #import "bibliography/lib.typ" as bibliography
 #import "common/lib.typ" as common
 #import "footnote/lib.typ" as footnote
-#import "link/lib.typ" as link
+#import "links/lib.typ" as links
 #import "editorial_notes/lib.typ" as editorial_notes

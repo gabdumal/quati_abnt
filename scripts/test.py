@@ -196,6 +196,35 @@ def verify_editorial_notes_contract() -> None:
     print("Editorial-note validation is assertion-only; configuration is state-free, font-family overrides scope over note content, and other typography is inherited.")
 
 
+def verify_links_contract() -> None:
+    """Keep links configure-only and expose a document transformation, not a template API."""
+    source = (ROOT / "src" / "links" / "main.typ").read_text(encoding="utf-8")
+    public_module = (ROOT / "src" / "links" / "lib.typ").read_text(encoding="utf-8")
+    if not re.search(r"#let\s+configure\s*\(\s*color_of_links:\s*none,?\s*\)\s*=\s*\{", source):
+        raise TestFailure("links.configure must expose color_of_links as a direct optional named parameter")
+    if "doc => {" not in source:
+        raise TestFailure("links.configure must return a document transformation function")
+    for element in ("link", "cite", "ref", "footnote"):
+        if not re.search(rf"show\s+{element}:", source):
+            raise TestFailure(f"links.configure must preserve formatting support for {element} elements")
+    if "#let template" in source or "template" in public_module:
+        raise TestFailure("the public links module must not expose a separate template API")
+    if not re.search(r'#import\s+"main\.typ":\s*configure\s*$', public_module.strip()):
+        raise TestFailure("the public links namespace must export only configure")
+    if "color_of_links: oklch" in source:
+        raise TestFailure("links must inherit the surrounding text color by default")
+    root_module = (ROOT / "src" / "lib.typ").read_text(encoding="utf-8")
+    if '#import "links/lib.typ" as links' not in root_module or '"link/lib.typ"' in root_module:
+        raise TestFailure("the package root must export the renamed `links` namespace")
+    for profile in ("template/article/main.typ", "template/academic_work/main.typ"):
+        profile_source = (ROOT / profile).read_text(encoding="utf-8")
+        if "quati-abnt.links.configure()" not in profile_source:
+            raise TestFailure(f"{profile} must initialize links through the public configure function")
+        if "quati-abnt.link." in profile_source:
+            raise TestFailure(f"{profile} contains an obsolete singular link namespace")
+    print("Links module exports only configure, returns a show-rule transformation, and leaves color unchanged by default.")
+
+
 def verify_dictionary_membership_contract() -> None:
     """Reject Dictionary.has usage; Typst dictionaries use the `in` operator."""
     allowed_content_checks = {
@@ -572,13 +601,14 @@ def verify_public_named_argument_contract() -> None:
         "src/common/components/text.typ": ("capitalize_first_letter",),
         "src/common/components/title.typ": ("get_title_content", "print_title"),
         "src/footnote/main.typ": ("template",),
-        "src/link/main.typ": ("template",),
+        "src/links/main.typ": ("configure",),
         "src/editorial_notes/main.typ": ("configure",),
     }
     content_block_parameters = {"body", "it"}
     positional_first_parameters = {
         "template": "doc",
         "foreign_text": "it",
+        "with_language": "body",
         "cite_prose": "key",
         "capitalize_first_letter": "it",
     }
@@ -663,7 +693,6 @@ def verify_public_named_argument_contract() -> None:
         "src/bibliography/main.typ",
         "src/common/template.typ",
         "src/footnote/main.typ",
-        "src/link/main.typ",
     ):
         source = (ROOT / relative_path).read_text(encoding="utf-8")
         match = re.search(r"^#let\s+template\s*\(", source, re.MULTILINE)
@@ -740,6 +769,22 @@ def verify_text_and_author_name_contract() -> None:
         raise TestFailure("with_language must interpolate the `body` variable as content with `[#body]`")
     if re.search(r"\)\[\s*body\s*\]", language_function.group(1)):
         raise TestFailure("with_language must not render the literal word `body`")
+    if not re.match(r"\s*body\s*,", language_function.group(0).split("(", 1)[1]):
+        raise TestFailure("with_language must keep body as its first positional parameter")
+    for relative_path in (
+        "src/common/components/foreign_text.typ",
+        "src/common/components/abstract.typ",
+        "src/common/components/title.typ",
+    ):
+        call_source = (ROOT / relative_path).read_text(encoding="utf-8")
+        if re.search(r"with_language\(\s*language_tag:", call_source):
+            raise TestFailure(
+                f"{relative_path} must pass the positional body before named language_tag to with_language"
+            )
+        if re.search(r"foreign_text\(\s*language_tag:", call_source):
+            raise TestFailure(
+                f"{relative_path} must pass the positional body before named language_tag to foreign_text"
+            )
 
     text_source = (ROOT / "src" / "common" / "components" / "text.typ").read_text(encoding="utf-8")
     if not re.search(r"#let\s+capitalize_first_letter\s*\(\s*it\s*\)\s*=", text_source):
@@ -815,6 +860,7 @@ def main() -> int:
         run((sys.executable, ROOT / "scripts" / "check_dependencies.py"))
         verify_dictionary_membership_contract()
         verify_editorial_notes_contract()
+        verify_links_contract()
         verify_metadata_title_contract()
         verify_pdf_navigation_contract()
         verify_validation_helper_order_contract()
@@ -851,6 +897,8 @@ def main() -> int:
                 ("editorial_notes_font_family", ROOT / "tests" / "modules" / "editorial_notes" / "font_family.typ"),
                 ("editorial_notes_visibility", ROOT / "tests" / "modules" / "editorial_notes" / "visibility.typ"),
                 ("editorial_notes_composition", ROOT / "tests" / "modules" / "editorial_notes" / "composition.typ"),
+                ("links_defaults", ROOT / "tests" / "modules" / "links" / "defaults.typ"),
+                ("links_color", ROOT / "tests" / "modules" / "links" / "color.typ"),
                 ("foreign_text_default_language", ROOT / "tests" / "fixtures" / "api" / "foreign_text_default_language.typ"),
                 ("validation_helpers_are_silent", ROOT / "tests" / "fixtures" / "api" / "validation_helpers_are_silent.typ"),
                 ("document_metadata_validator_is_silent", ROOT / "tests" / "fixtures" / "api" / "document_metadata_validator_is_silent.typ"),
@@ -930,7 +978,7 @@ def main() -> int:
                 ("missing_citation_key", "Invalid argument `key`: this argument is required; provide a Typst label (for example, <citation-key>)."),
                 ("invalid_citation_key_string", "Invalid argument `key`: expected type label, but received str."),
                 ("invalid_citation_key_array", "Invalid argument `key`: expected type label, but received array."),
-                ("invalid_link_color", "expected type color"),
+                ("invalid_links_color", "expected type color"),
                 ("unknown_article_person_field", "unknown field `curriculm`"),
                 ("invalid_glossary_entry_field", "unknown field `shrot`"),
                 ("invalid_glossary_entry_group", "Invalid argument `entries[0].group`: expected type str"),

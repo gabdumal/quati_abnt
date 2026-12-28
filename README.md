@@ -43,7 +43,7 @@ The package also exports reusable features independently of the `article` and
 `academic_work` templates. The root import alias deliberately uses the package
 name `quati-abnt`; internal module and function names retain the project's
 `snake_case` convention. For example, a custom document or slide deck can use
-the bibliography, editorial notes, footnotes, and link features without applying
+the bibliography, editorial notes, footnotes, and the links module without applying
 either document profile:
 
 ```typst
@@ -51,7 +51,9 @@ either document profile:
 
 #show: it => quati-abnt.bibliography.template(it)
 #show: it => quati-abnt.footnote.template(it)
-#show: it => quati-abnt.link.template(it)
+#show: quati-abnt.links.configure(
+  color_of_links: blue
+)
 
 #let (editorial_note, todo_note) = quati-abnt.editorial_notes.configure(
   font_family: "Liberation Sans",
@@ -67,7 +69,8 @@ either document profile:
 The templates are compositions of these features and profile-specific formatting;
 they are not prerequisites for using the exported feature modules. See the
 [editorial-notes module contract](docs/modules/editorial_notes.md) for its
-configuration options and independent examples.
+configuration options and independent examples. See the
+[links module contract](docs/modules/links.md) for its configure-only API and examples.
 
 Prose citations use the same key type and positional convention as Typst's native
 `#cite`: pass one Typst label (not a string or an array of keys). For example:
@@ -95,12 +98,7 @@ This file initializes the template, offering options to configure it.
 ```typst
 #import "data/data.typ": document_metadata
 
-#show: it => quati-abnt.link.template(
-  it,
-  // Define the color of links and cross-references.
-  // Defina a cor dos links e das referências cruzadas.
-  color_of_links: quati-abnt.link.color_of_links,
-)
+#show: quati-abnt.links.configure()
 #show: it => quati-abnt.bibliography.template(it)
 #show: it => quati-abnt.article.template(
   it,
@@ -349,10 +347,12 @@ whether a value is required and reports the exact argument or nested field.
 Optional arguments retain defaults only where omission is supported, and every
 supplied value is checked for its type, allowed values, and relevant constraints.
 Nested dictionaries reject missing required fields and unknown keys instead of
-silently ignoring misspellings. Typst content blocks use their idiomatic positional form. All document
-`template` functions take the document as their first positional argument
-(e.g. `#quati-abnt.link.template(it, color_of_links: blue)`). Other component
-content blocks remain trailing content arguments (for example,
+silently ignoring misspellings. Typst content blocks use their idiomatic positional form.
+Document `template` functions take the document as their first positional argument
+(e.g. `quati-abnt.article.template(it, document_metadata: metadata)`). The
+`links.configure` function returns a document transformation and is used directly
+as a show rule (for example, `#show: quati-abnt.links.configure(color_of_links: blue)`).
+Other component content blocks remain trailing content arguments (for example,
 `#include_appendix(element_title: [...])[body]`).
 
 Validation diagnostics use the form `Invalid argument <argument_path>: <reason>` followed by the
@@ -367,6 +367,5 @@ metadata and foreign-language emphasis automatically. Do not manually wrap
 those values in `#emph`, `#text(lang: ...)`, or `#foreign_text`. The standalone `foreign_text` helper defaults to
 `language_tag: "en-US"`; pass `language_tag: "pt-BR"` or another supported tag
 when the passage uses a different language.
-
 
 Validation helpers are assertion-only and return `none` on success; components explicitly return validated values when needed. This avoids leaking strings or content into Typst's implicit code-block joins.

@@ -28,11 +28,8 @@
 
 
 // ## Template. Modelo.
-#show: it => quati-abnt.link.template(
-  it,
-  // Define the color of links and cross-references.
-  // Defina a cor dos links e das referências cruzadas.
-  color_of_links: quati-abnt.link.color_of_links,
+#show: quati-abnt.links.configure(
+  color_of_links: quati-abnt.links.style.color_of_links,
 )
 #show: it => quati-abnt.bibliography.template(it)
 #show: it => quati-abnt.academic_work.template(

@@ -37,11 +37,11 @@
   let is_foreign = abstract_language.canonical != document_language.canonical
 
   let abstract_heading = with_language(
-    language_tag: language_entry.language,
     heading(
       numbering: none,
       outlined: false,
     )[#abstract.element_title],
+    language_tag: language_entry.language,
   )
 
   let abstract_content = [
@@ -58,13 +58,13 @@
     #abstract_heading
     #if is_foreign {
       foreign_text(
-        language_tag: language_entry.language,
         abstract_content,
+        language_tag: language_entry.language,
       )
     } else {
       with_language(
-        language_tag: language_entry.language,
         abstract_content,
+        language_tag: language_entry.language,
       )
     }
   ]

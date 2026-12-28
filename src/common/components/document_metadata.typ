@@ -80,18 +80,18 @@
 }
 
 #let with_language(
-  body,
+  it,
   language_tag: none,
 ) = {
   require_string(language_tag, "language_tag")
-  require_content(body, "body")
+  require_content(it, "it")
 
   let language = parse_language_tag(language_tag: language_tag)
   text(
     lang: language.lang,
     script: language.script,
     region: language.region,
-  )[#body]
+  )[#it]
 }
 
 #let require_fields(value, fields, description, allowed_fields: none) = {
