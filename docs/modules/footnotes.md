@@ -1,4 +1,4 @@
-# Footnotes module. Módulo de notas de rodapé
+# Footnotes module
 
 The `footnotes` module formats native Typst footnote entries independently of
 the `article` and `academic_work` profiles.

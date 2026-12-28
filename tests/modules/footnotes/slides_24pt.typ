@@ -1,30 +1,29 @@
-// # 24 pt Slides. Apresentação em 24 pt.
-// This is a standalone presentation-style document: no ABNT profile/template.
+// # Apresentação em slides com corpo de 24 pt.
+// Este é um documento independente em formato de apresentação, sem perfil ou modelo ABNT.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-// Reverse the module order here to check that the two transformations compose.
+// Invertemos a ordem dos módulos para verificar a composição dos dois transformadores.
 #show: quati-abnt.footnotes.configure()
 #show: quati-abnt.links.configure()
 
 #set page(paper: "presentation-16-9", margin: 0.8in)
-#set text(font: "Liberation Sans", size: 24pt)
+#set text(font: "Liberation Sans", size: 24pt, lang: "pt", region: "BR")
 #set par(leading: 1.2em, spacing: 0.8em)
 
 #align(center)[
-  #text(size: 1.4em, weight: "bold")[Typography in a slide deck]
+  #text(size: 1.4em, weight: "bold")[Tipografia em uma apresentação]
 ]
 
-This presentation sets its global text size to 24 pt.
-The footnote should
-therefore be approximately 22 pt, using the module's 0.916667em factor.
-#footnote[FOOTNOTE_SIZE_CHECK_24PT: This note must render at 22 pt, scaling from the 24 pt presentation flow rather than a hardcoded ABNT 12 pt baseline.
-  It also contains a #link("https://typst.app/")[hyperlink] to exercise the links module.]
+Esta apresentação define o corpo do texto em 24 pt.
+A nota de rodapé deve
+ter aproximadamente 22 pt, usando o fator de 0,916667 em do módulo.
+#footnote[VERIFICACAO_TAMANHO_NOTA_24PT: Esta nota deve ser composta em 22 pt, proporcionalmente ao corpo de 24 pt da apresentação, e não com base fixa de 12 pt do padrão ABNT. Ela também contém um #link("https://typst.app/")[hiperlink] para exercitar o módulo de links.]
 
 #pagebreak()
 
 #align(center)[
-  #text(size: 1.4em, weight: "bold")[A second slide]
+  #text(size: 1.4em, weight: "bold")[Segundo slide]
 ]
 
-The second slide remains in the same global 24 pt presentation style.
-#footnote[FOOTNOTE_SIZE_CHECK_24PT_SECOND: This second footnote should also render at 22 pt and retain its linked marker.]
+O segundo slide mantém o mesmo estilo global de apresentação, com corpo de 24 pt.
+#footnote[VERIFICACAO_TAMANHO_NOTA_24PT_SEGUNDA: Esta segunda nota de rodapé também deve ser composta em 22 pt e manter a chamada vinculada.]

@@ -5,11 +5,12 @@
   element_title: [API bibliography title],
 )
 #show: apply_bibliography
+#set text(lang: "pt", region: "BR")
 
 = Configured bibliography API
 
-A parenthetical citation: @typst_manual.
+A parenthetical citation: #cite(<typst:2026:documentation>).
 
-A narrative citation: #cite_prose(<typst_manual>, supplement: [p. 12]).
+A narrative citation: #cite_prose(<typst:2026:documentation>, supplement: [p. 12]).
 
 #bibliography("../references.bib")

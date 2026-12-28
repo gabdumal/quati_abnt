@@ -1,25 +1,24 @@
-// # Bibliography and Links Compatibility. Compatibilidade entre referências e ligações.
+// # Compatibilidade entre a lista de referências e os hiperlinks.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-// Match the configuration order used by the article and academic-work profiles:
-// links first, followed by the bibliography document transformer.
+// A ordem de configuração é a mesma usada nos perfis de artigo e trabalho acadêmico:
+// primeiro o módulo de links; em seguida, o transformador do módulo de referências.
 #show: quati-abnt.links.configure()
 #let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
 #show: apply_bibliography
 
 #set page(paper: "a4", margin: 1cm)
-#set text(font: "Liberation Serif", size: 12pt)
-#set par(leading: 1.5em, spacing: 1em)
+#set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
 
-= Bibliography and links
+= Referências e hiperlinks
 
-An ordinary hyperlink: #link("https://typst.app/docs/")[project documentation].
+Hiperlink comum: #link("https://typst.app/docs/")[documentação do projeto].
 
-A parenthetical citation: @typst_manual.
+Citação entre parênteses: #cite(<typst:2026:documentation>).
 
-A narrative citation: #cite_prose(<typst_manual>, supplement: [p. 12]).
+Citação em forma narrativa: #cite_prose(<typst:2026:documentation>, supplement: [p. 12]).
 
-The hyperlink and both citation forms should retain the links module's configured color.
+O hiperlink e as duas formas de citação devem manter a cor configurada pelo módulo de links.
 
 #pagebreak()
 

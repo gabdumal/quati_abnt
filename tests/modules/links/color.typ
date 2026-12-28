@@ -1,18 +1,19 @@
-// # Links color override. Sobrescrita da cor das ligações.
+// # Sobrescrita da cor dos hiperlinks.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: quati-abnt.links.configure(color_of_links: red)
+#set text(lang: "pt", region: "BR")
 #set heading(numbering: "1")
 
-= Links and references <section:links>
+= Links e referências <section:links>
 
-A hyperlink: #link("https://typst.app/")[Typst].
+Hiperlink: #link("https://typst.app/")[Typst].
 
-A citation: #cite(<typst_manual>).
+Citação: #cite(<typst:2026:documentation>).
 
-A cross-reference: @section:links.
+Referência cruzada: @section:links.
 
-A footnote marker also uses the configured link color.
-#footnote[Footnote content.]
+A chamada da nota de rodapé também usa a cor configurada para os hiperlinks.
+#footnote[Conteúdo da nota de rodapé.]
 
 #bibliography("../../fixtures/references.bib")

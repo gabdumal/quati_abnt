@@ -1,15 +1,16 @@
-// # Bibliography Defaults. Padrões de referências.
+// # Configuração padrão do módulo de referências.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
 #show: apply_bibliography
 
 #set page(paper: "a4", margin: 2cm)
+#set text(lang: "pt", region: "BR")
 
-= Bibliography defaults
+= Configuração padrão das referências
 
-A parenthetical citation: @typst_manual.
+Citação entre parênteses: #cite(<typst:2026:documentation>).
 
-A narrative citation: #cite_prose(<typst_manual>, supplement: [p. 12]).
+Citação em forma narrativa: #cite_prose(<typst:2026:documentation>, supplement: [p. 12]).
 
 #bibliography("../../fixtures/references.bib")

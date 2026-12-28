@@ -1,4 +1,4 @@
-# Bibliography module. Módulo de referências
+# Bibliography module
 
 This document describes the bibliography module currently shipped in
 `quati-abnt` 0.3.0 and records the remaining scope for its bibliography
@@ -17,8 +17,23 @@ The package supports author–date citations, in parenthetical and prose forms.
 Numeric citations and numeric reference-list ordering are not part of the
 current scope. For in-text citations with four or more authors, the project
 uses the first author followed by *et al.* in both parenthetical and prose
-forms. The reference list always displays every author, regardless of author
-count.
+forms; the term is italicized. The bibliography CSL is configured to display
+every author, regardless of author count. The pinned Hayagriva version has a
+known rendering defect that can violate this policy for same-surname/same-year
+records, described below.
+
+There is a known exception caused by Hayagriva 0.10.1: when two cited items
+share the same first-author surname and publication year, given-name
+disambiguation can leak into bibliography rendering and truncate the author
+list to the first author followed by *et al.*. This is tracked in
+[Hayagriva issue #470](https://github.com/typst/hayagriva/issues/470). The
+bibliography CSL contains no truncation threshold; its `<et-al>` element only
+styles the term if the processor emits it. Removing that element would hide the
+abbreviation but would not restore the omitted authors. There is no reliable
+CSL-only workaround while keeping the required citation disambiguation and the
+pinned Typst 0.15.1 / Hayagriva 0.10.1 toolchain. The diagnostic example keeps
+this case visible; its affected reference entries are known not to comply until
+the processor defect is fixed upstream or the rendering engine is upgraded.
 
 ## Public API
 
@@ -38,6 +53,8 @@ prose-citation helper:
 #bibliography("references.bib")
 
 A narrative citation: #cite_prose(<source_key>, supplement: [p. 12])
+
+An authorless prose citation: #cite_prose(<source_key>, authorless_title: [Title], supplement: [p. 7])
 ```
 
 `configure` is the only module-level public export. Destructure the returned
@@ -50,25 +67,62 @@ of the bibliography module.
 Typst's native bibliography `title` argument. The function returns
 `(apply_bibliography, cite_prose)`:
 
-- `apply_bibliography(doc)` receives the document content as its first
-  positional argument. Use it as a `show` rule to install the package's
-  bibliography CSL style and reference-list paragraph formatting.
-- `cite_prose(key, supplement: none)` produces a narrative citation. The
-  required `key` is one positional Typst label, such as `<source_key>`; strings
+- `apply_bibliography(doc)` receives document content as its first positional
+  argument. Use it as a `show` rule to install the package's bibliography CSL
+  style and reference-list paragraph formatting.
+- `cite_prose(key, supplement: none, authorless_title: none)` produces a
+  narrative citation. `key` must be one Typst label, supplied directly as a
+  native label literal such as `<brasil:1995:plano_diretor_reforma>`; strings
   and arrays of labels are not accepted. `supplement` is optional and named,
-  and can carry a locator such as a page number.
+  and can carry a locator such as a page number. `authorless_title` is optional
+  content for an unauthored work; it is placed before the parenthesized date
+  because Hayagriva 0.10.1 suppresses the CSL title substitute when rendering
+  `form: "prose"`.
 
-The document transformer sets the native bibliography style to
-`bibliography_style.csl` and formats reference-list paragraphs with
-`leading: 0.5em`, `spacing: 1em`, no justification, and no first-line
-indentation. These are the current implementation choices, not a claim that
-every reference type or field combination has been verified against the
-standard.
+The authorless-title behavior is a known Hayagriva 0.10.1 limitation, tracked in
+[Hayagriva issue #536](https://github.com/typst/hayagriva/issues/536). In its
+prose-citation path, Hayagriva requests only the author variable. This bypasses
+the CSL `<substitute>` branch, so an item without an author loses its title
+substitute and the citation can collapse to only `(year, locator)`. The issue's
+maintainer response says that this cannot be repaired cleanly through the CSL
+style and that the title must be supplied manually. The package's
+`authorless_title` parameter is that explicit workaround.
 
-Parenthetical citations use Typst's native `@source_key` syntax. The module
-supplies the CSL style used by those citations through `apply_bibliography`.
-Narrative citations use the returned `cite_prose` helper and the separate
-`bibliography_style_prose.csl` style.
+The CSL expression remains the interoperable one:
+
+```xml
+<substitute>
+  <names variable="editor" />
+  <text variable="title" form="short" />
+</substitute>
+```
+
+`title` with `form="short"` is the CSL-standard way to request the short form
+of a title; `title-short` is deprecated. Zotero maps this short form to its
+**Short Title** field, and Hayagriva maps BibLaTeX `shorttitle` to the same
+short-title data. For ABNT, populate that field with the exact title form
+required for the citation (for example, `Inglês`, `Anteprojeto [...]`, or
+`A flor [...]`), rather than an arbitrary shortened title. This lets a Zotero
+library and a BibLaTeX fixture express the same CSL intent. The manual
+`authorless_title` value in prose calls should match the short title stored in
+the bibliography record.
+
+The document transformer sets `bibliography_style.csl` and formats
+reference-list paragraphs with `leading: 0.5em`, `spacing: 1em`, no
+justification, and no first-line indentation. These are current implementation
+choices, not a claim that every reference type or field combination has been
+verified against the standard.
+
+Parenthetical citations use Typst's native citation function with a label,
+for example `#cite(<brasil:1995:plano_diretor_reforma>)`. Narrative citations
+use the returned `cite_prose` helper and the generated
+`bibliography_style_prose.csl` style. Typst label literals support colons and
+Unicode directly.
+
+The document's text language controls localized CSL terms. For Portuguese
+ABNT output, standalone documents should set
+`#set text(lang: "pt", region: "BR")`; the article and academic-work
+templates obtain this from their document metadata.
 
 ## Implementation map
 
@@ -76,20 +130,19 @@ Narrative citations use the returned `cite_prose` helper and the separate
 | --- | --- |
 | `src/bibliography/lib.typ` | Public export: `configure`. |
 | `src/bibliography/main.typ` | Configuration, document transformation, prose-citation helper, and bibliography paragraph formatting. |
-| `src/bibliography/bibliography_style.csl` | Parenthetical author–date citations and reference-list formatting. |
-| `src/bibliography/bibliography_style_prose.csl` | Prose citation variant; its reference-list section is shared with the main style. |
-| `scripts/gen_prose_csl.py` | Deterministically rebuilds the prose CSL variant from the canonical style, validates the XML structure, and preserves the bibliography subtree byte-for-byte. |
-| `tests/test_gen_prose_csl.py` | Unit tests for transformation invariants, citation-only *et al.* abbreviation, complete reference author lists, citation disambiguation configuration, and generator CLI behavior. |
+| `src/bibliography/bibliography_style.csl` | Canonical parenthetical author–date citations and provisional reference-list output. |
+| `src/bibliography/bibliography_style_prose.csl` | Generated prose-citation variant; its bibliography element is copied from the canonical style. |
+| `scripts/gen_prose_csl.py` | Generates the prose variant, validates the canonical citation structure, and writes the result atomically. |
+| `tests/test_gen_prose_csl.py` | Unit tests for the transformation, author-count rules, disambiguation settings, bibliography preservation, and generator CLI. |
 | `scripts/haya_inspect.sh` | Prints the parsed YAML for one BibLaTeX entry using Hayagriva's CLI. |
 | `scripts/haya_audit.sh` | Runs lightweight source heuristics and checks Hayagriva's parsed dates and entry-type mappings. |
 | `scripts/haya_render.sh` | Renders citations or bibliography entries through Hayagriva's CLI using either CSL file. |
 
-The two CSL files remain separate because Typst/Hayagriva's CSL integration
-uses one citation layout per style. The canonical `bibliography_style.csl`
-defines parenthetical citations; the generated `bibliography_style_prose.csl`
-changes only citation presentation and identifying metadata. The complete
-`<bibliography>` element is copied byte-for-byte, so reference-list behavior
-has one source of truth.
+The two CSL files remain separate because Typst/Hayagriva uses one citation
+layout per style. The canonical `bibliography_style.csl` defines parenthetical
+citations; the generated `bibliography_style_prose.csl` changes citation
+presentation and identifying metadata. The `<bibliography>` element is copied
+as an unchanged XML subtree, giving reference formatting one source of truth.
 
 Generate the prose style after editing the canonical CSL:
 
@@ -104,12 +157,15 @@ also part of `scripts/test.py`; it fails when the generated file is missing or
 stale. The generator validates its expected CSL structure before editing and
 writes the output atomically.
 
-The CSL comments also record how BibLaTeX entry types are mapped by Hayagriva
-to CSL types. Preserve this mapping research during the redesign, but treat it
-as an implementation investigation rather than proof of standards compliance.
-The `haya_*.sh` scripts use the Hayagriva CLI itself to inspect the parsed
-intermediate representation and rendered output; they do not introduce a
-second parser or renderer.
+The `haya_*.sh` scripts use Hayagriva's own CLI to inspect parsed BibLaTeX data
+and rendered output. Preserve mapping observations from those investigations
+as implementation notes; they are diagnostic evidence, not proof of standards
+compliance.
+
+`cite_prose` uses the generated prose CSL style. The document's text language
+must match the intended localized citation terms; for Portuguese ABNT output,
+use `#set text(lang: "pt", region: "BR")` (the complete templates derive this
+from document metadata).
 
 ## Current examples and verification coverage
 
@@ -127,15 +183,21 @@ module examples:
   diagnostic registered in `scripts/test.py`.
 - `tests/modules/bibliography/defaults.typ`,
   `tests/modules/bibliography/element_title.typ`,
-  `tests/modules/bibliography/links_compatibility.typ`, and
-  `tests/modules/bibliography/citation_author_rules.typ` are standalone module
-  examples intended for manual compilation and visual review. The compatibility
-  example configures links before the bibliography transformer, matching the
-  order used by the article and academic-work profiles. The author-rules example
-  demonstrates the intended three-author, four-author, same-surname, and
-  same-author/same-year behavior. It is intentionally excluded from automated
-  PDF assertions for same-surname output because of the pinned Hayagriva 0.10.1
-  defect described below.
+  `tests/modules/bibliography/links_compatibility.typ`,
+  `tests/modules/bibliography/citation_author_rules.typ`, and
+  `tests/modules/bibliography/citation_rules.typ` are standalone module examples
+  intended for manual compilation and visual review. The compatibility example
+  configures links before the bibliography transformer, matching the order used
+  by the article and academic-work profiles. `citation_author_rules.typ` is a
+  focused diagnostic for author-count and name-disambiguation behavior.
+  `citation_rules.typ` is the new author-date citation matrix for NBR 10520:2023
+  §6.1. It exercises personal and institutional authors, government authors,
+  title-based citations without authors, locators, four-or-more-author citations
+  with italicized *et al.*, parenthetical and prose forms, same-surname
+  disambiguation, same-author/year
+  suffixes, grouped years, and groups of different authors. It uses the companion
+  `tests/fixtures/bibliography/citation_rules.bib`. These examples are manual
+  review artifacts and are not yet part of automated PDF assertions.
 - `tests/fixtures/references.bib` currently contains one `@book` entry.
 - The article template sample bibliography contains a book and a journal
   article.
@@ -144,14 +206,31 @@ module examples:
 - The footnotes/links and bibliography/links integration examples also use
   Typst's native bibliography element; the latter additionally checks that
   the links module styling is retained by parenthetical and prose citations.
-- The artifact suite compiles the automated API fixtures, the regular
-  bibliography module examples (excluding the manual `citation_author_rules.typ`
-  diagnostic example), and both complete templates. It does not yet
-  contain a dedicated bibliography reference-type matrix or exhaustive
-  formatting assertions for every CSL branch.
+- The artifact suite compiles the automated API fixtures, the registered
+  bibliography module examples, and both complete templates. The manual
+  `citation_author_rules.typ` and `citation_rules.typ` examples are deliberately
+  not registered for PDF compilation while their citation output is under review.
+  The suite does not yet contain a bibliography reference-type matrix or
+  exhaustive formatting assertions for every CSL branch.
 
-A successful compilation demonstrates that these examples can be rendered;
-it does not establish complete coverage of NBR 6023:2025 or NBR 10520:2023.
+The new `citation_rules` example is a citation-rule exercise, not a reference-list
+formatting test. Its BibLaTeX fixture contains the author/date/title-short data
+needed to reproduce the standard's in-text examples. Where NBR 10520:2023 gives
+only an in-text citation and no complete bibliographic record, unrelated
+reference metadata is intentionally omitted. Reference-list formatting will be
+rebuilt and tested separately against NBR 6023:2025. A successful compilation
+demonstrates that the examples can be rendered; it does not establish complete
+coverage of either standard.
+
+## Current redesign boundary
+
+The canonical `bibliography_style.csl` has been restarted as a small author-date
+style without the former macro layer. The first implementation step focuses on
+in-text citations from NBR 10520:2023 §6.1. Its reference-list section is only a
+temporary minimal output structure required by the native Typst bibliography
+pipeline; it is not yet intended to satisfy NBR 6023:2025. Reference formatting
+will be built incrementally after the citation calls are reviewed. The current
+manual fixture is the working checklist for that first citation milestone.
 
 ## Known limitations to address
 
@@ -164,7 +243,7 @@ it does not establish complete coverage of NBR 6023:2025 or NBR 10520:2023.
    disambiguation can leak its author-suppression state into bibliography
    rendering. With the package's four-author *et al.* citation rule, the
    corresponding reference entry can be truncated even though the bibliography
-   macro requests all authors. This violates the package's all-author reference
+   layout requests all authors. This violates the package's all-author reference
    policy and NBR 6023:2025. The fix is merged upstream in
    [Hayagriva PR #535](https://github.com/typst/hayagriva/pull/535), but is not
    present in 0.10.1. No reliable CSL-only workaround is known that preserves
@@ -176,11 +255,52 @@ it does not establish complete coverage of NBR 6023:2025 or NBR 10520:2023.
    BibLaTeX data, mapping behavior, citations, and references through the
    pinned default processor. They are diagnostic tools, not a compliance
    validator or substitute for final Typst integration checks.
+4. **Prose conjunction depends on document language.** The CSL locale defines
+   the Portuguese conjunction `e`. Hayagriva selects localized terms using the
+   document's active text language. Standalone Portuguese examples must set
+   `#set text(lang: "pt", region: "BR")`; the complete article and academic-work
+   templates obtain this setting from document metadata. Do not replace `and`
+   with a global regex show rule: that could corrupt words inside author or
+   institutional names. Documents configured in English may legitimately
+   receive the English conjunction.
+5. **Authorless prose citations.** Hayagriva's `form: "prose"` implementation
+   extracts the author field and suppresses that part when rendering the date
+   parenthetically. For entries without an author, a CSL title substitute inside
+   `<names variable="author">` is therefore suppressed too, leaving only the
+   date/locator. Supply the title explicitly through `authorless_title: [Title]`,
+   for example `#cite_prose(<ingles:2012:guia_conversacao>, authorless_title:
+   [Inglês], supplement: [p. 7])`. NBR 10520:2023 §6.1.1.4 illustrates the
+   title-led parenthetical form; this helper parameter is the package's explicit
+   integration for including the title in a prose sentence.
+
+### Other reference-list issues observed in the current citation matrix
+
+These are outside the current author-date citation correction and must be
+resolved during the NBR 6023:2025 reference-list redesign:
+
+- **Anonymous title capitalization:** the current CSL uppercases the complete
+title. NBR 6023:2025 §6.7 calls for uppercase on the first word of a title-led
+entry (including an initial article or monosyllable), not necessarily the
+entire title.
+- **Alphabetical ordering of title-led entries:** the current bibliography
+sort keys are author, issued date, and title. Because records without authors
+all lack the first key, their dates can order them before their titles. The
+current sample output demonstrates chronological rather than alphabetical
+ordering. This requires a deliberate no-author sorting strategy.
+- **Incomplete reference types and optional fields:** the citation fixture
+contains intentionally incomplete reference metadata. The current style does
+not yet verify article/container titles, volume, issue, page range, publication
+month, DOI, URL, access date, or all publisher/place combinations. Do not treat
+those outputs as complete NBR 6023 references.
+- **Reference title emphasis:** bold is the project's selected convention for
+authored titles, but the bibliography structure remains provisional until each
+reference type is verified. Title-led entries follow the special §6.7 rule
+above.
 
 ## Proposed redesign plan
 
-The remaining bibliography work should proceed from evidence and contracts,
-not from a rewrite of the CSL files.
+The remaining bibliography work should proceed from the standards' examples,
+parsed Hayagriva data, and explicit expected outputs.
 
 ### B1 — Inventory the current output
 
@@ -192,18 +312,21 @@ baselines.
 
 ### B2 — Define the input and reference-type matrix
 
-Create one `.bib` fixture corpus with explicit expected output for each
-supported entry type. Begin with the types already present in the samples, then
-investigate books, chapters, journal articles, conference papers, theses and
-dissertations, legislation, online resources, technical reports, software,
-and datasets where the Hayagriva model supports them.
+Use NBR 6023:2025 §7 (*Reference models*) as the complete inventory of
+reference types and §8 (*Transcription of elements*) as the cross-cutting
+rules for constructing them. Add a fixture for every model and every normative
+example in those sections; record its clause/example number and printed page.
+Do not limit the matrix to the reference types already present in the starter
+`.bib` files.
 
-Include missing and combined fields: author/editor, publication place,
-publisher, date, issue, volume, page range, DOI, URL, and access date. Include
-organizational authors, multiple authors, same-author/same-year works,
-capitalization, language-sensitive titles, and DOI/URL combinations. For every
-case, record the source entry, Hayagriva interpretation, CSL branch, expected
-citation, and expected reference-list entry.
+For every case, record the source metadata, Hayagriva interpretation, CSL
+branch, and expected rendered reference. Include the standard's variations
+for personal and corporate responsibility, titles, editions, publication
+data, physical descriptions, series, notes, identifiers, online resources,
+missing elements, and other conditional data. Add combined and absent-field
+cases where the standard permits them, including DOI/URL and access-date
+combinations. Mark a case unsupported when the Hayagriva data model cannot
+represent it; do not silently omit it or claim conformance.
 
 ### B3 — Settle the module API
 
@@ -213,20 +336,23 @@ show-rule transformation and prose-citation helper together without exposing
 multiple module-level functions. The native `#bibliography("references.bib")`
 element remains the user's entry point for the reference list.
 
-### B4 — Simplify and make CSL maintenance reproducible
+### B4 — Rebuild the CSL incrementally
 
-**Completed:** `bibliography_style.csl` is the canonical source. The XML-aware
-`gen_prose_csl.py` generator changes only citation-specific nodes and style
-metadata, preserves the bibliography subtree byte-for-byte, supports one-shot,
-check, and watch modes, and has a dedicated Python unit suite.
+**In progress:** the old macro-heavy style has been replaced with a small
+author-date baseline. `bibliography_style.csl` is the canonical source and
+`gen_prose_csl.py` generates the prose-citation variant. The first manual
+example covers the author-date citation rules in NBR 10520:2023 §6.1. The
+reference-list section remains provisional; reference formatting will be
+implemented separately, one reference type and optional-field combination at a
+time.
 
 ### B5 — Verify the rendered behavior
 
-Add standalone bibliography examples and inspect their generated PDFs. Check
-citation forms, reference ordering, punctuation, capitalization, italics and
-bold, hanging/paragraph layout, DOI and URL text, clickable destinations, and
-same-author/same-year disambiguation. Run the examples outside both ABNT
-profiles as well as inside the article and academic-work templates.
+**In progress:** manually compile `tests/modules/bibliography/citation_rules.typ`
+and use the Hayagriva CLI helpers to compare parsed input and rendered
+citations. The next phase will create reference-list examples, then check
+ordering, punctuation, capitalization, emphasis, optional fields, DOI/URL
+output, links, and paragraph layout through the CLI and Typst.
 
 ### B6 — Document the supported scope
 
@@ -236,9 +362,39 @@ explicitly. Map output requirements to the applicable clauses of NBR 6023:2025
 and NBR 10520:2023, distinguishing normative requirements from institutional
 conventions and project choices.
 
-## Design references
+## Project context
 
-The earlier scope, exclusions, and fixture-matrix proposal are preserved in
-[`design_0_3_0.md`, section 8](../design_0_3_0.md#8-bibliography-scope-and-future-redesign)
-and the former M6 plan. This page is the current working brief for the
-bibliography redesign; the 0.3.0 document is historical context.
+The package architecture, standards hierarchy, and current support boundaries
+are summarized in [`docs/project.md`](../project.md). This page is the detailed
+working brief for bibliography implementation and verification.
+
+### Reference-list typographic emphasis
+
+The style selects bold for the title element in authored references. ABNT NBR
+6023:2025, 6.7 permits bold, italics, or underlining, provided the selected
+resource is uniform; bold is this project's choice, not an exclusive ABNT
+requirement. For works without an identified author, §6.7 requires the first word of the
+entry title (including an initial article or monosyllable, where applicable) to
+be uppercase; it does not call for the entire title to be uppercased. The
+current CSL's whole-title uppercase transform is a known provisional mismatch.
+
+The reference names configuration does not abbreviate author lists. A CSL
+`et-al` formatting child is present only to render the term in italics if the
+pinned Hayagriva 0.10.1 processor incorrectly emits it through its known
+disambiguation state leak. Such an output is still considered incomplete and
+non-compliant with this project's all-author reference policy.
+
+### BibLaTeX citation-key convention
+
+Project BibLaTeX entries use descriptive keys in the form
+`first_author_surname:year:descriptive_words`, for example
+`brasil:1995:plano_diretor_reforma`. Personal authors use the first author's
+surname; corporate authors use a normalized institution name; works without
+an identified author use a distinctive title word in the first segment. The final segment
+is a concise, lowercase snake-case description that distinguishes works by the
+same author in the same year.
+
+Typst source files use native label literals directly, such as
+`#cite(<brasil:1995:plano_diretor_reforma>)` and
+`#cite_prose(<brasil:1995:plano_diretor_reforma>)`. Colons and Unicode are
+supported directly in label literals.

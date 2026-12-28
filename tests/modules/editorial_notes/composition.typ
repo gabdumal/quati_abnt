@@ -1,8 +1,8 @@
-// # Editorial Notes Composition. Composição das Notas Editoriais.
+// # Composição das notas editoriais.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #set page(paper: "a4", margin: 1cm)
-#set text(font: "Liberation Serif", size: 14pt)
+#set text(font: "Liberation Serif", size: 14pt, lang: "pt", region: "BR")
 #set par(first-line-indent: 0.6cm, spacing: 0.8em)
 
 #let (
@@ -38,28 +38,30 @@
   it,
 )
 
-= Note composition
+= Composição das notas
 
 #editorial_note[
-  A simple editorial note.
+  Uma nota editorial simples.
 ]
 
 #editorial_note(
   prefixes: (
-    (body: [GABRIEL], fill: yellow),
+    (body: [Gabriel], fill: yellow),
     (body: [REVISÃO], fill: color.luma(90%)),
   ),
-)[A note with multiple prefixes.]
+)[Uma nota com vários prefixos.]
 
-#todo_note(prefixes: ((body: [DOCUMENTAÇÃO]),))[An item awaiting work.]
-#progress_note[A task currently in progress.]
-#done_note[A completed task.]
-#open_discussion_note[A discussion that remains open.]
-#closed_discussion_note[A discussion that has been closed.]
-#review_note[Content that needs review.]
-#note_from_author(author: "Alice")[An author-specific note built from the module's editorial_note function.]
+#todo_note(prefixes: ((body: [DOCUMENTAÇÃO]),))[Uma tarefa pendente.]
+#progress_note[Uma tarefa em andamento.]
+#done_note[Uma tarefa concluída.]
+#open_discussion_note[Uma discussão ainda aberta.]
+#closed_discussion_note[Uma discussão encerrada.]
+#review_note[Conteúdo que precisa ser revisado.]
+#note_from_author(
+  author: "Alice",
+)[Uma nota atribuída a uma autora, construída a partir da função editorial_note do módulo.]
 
 #editorial_note[
-  An outer note can contain another note.
-  #todo_note[Nested note content.]
+  Uma nota externa pode conter outra nota.
+  #todo_note[Conteúdo da nota aninhada.]
 ]

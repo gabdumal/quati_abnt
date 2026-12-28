@@ -1,4 +1,4 @@
-# Links Module. Módulo de ligações.
+# Links module
 
 The `links` module applies consistent text-color formatting to hyperlinks,
 citations, cross-references, and footnote markers. It can be used independently

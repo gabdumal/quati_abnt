@@ -1,8 +1,8 @@
-// # Editorial Notes Font Family. Família tipográfica das Notas Editoriais.
+// # Família tipográfica das notas editoriais.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #set page(paper: "a4", margin: 1cm)
-#set text(font: "Liberation Serif", size: 14pt)
+#set text(font: "Liberation Serif", size: 14pt, lang: "pt", region: "BR")
 #set par(first-line-indent: 0.6cm, spacing: 0.8em)
 
 #let (editorial_note: sans_editorial_note) = quati-abnt.editorial_notes.configure(
@@ -12,31 +12,29 @@
   font_family: "Liberation Mono",
 )
 
-= Independent font-family configuration
+= Configuração independente da família tipográfica
 
-This ordinary paragraph uses Liberation Serif at 14 pt.
+Este parágrafo comum usa Liberation Serif em 14 pt.
 
 #sans_editorial_note[
-  This note uses Liberation Sans, while inheriting the surrounding 14 pt size.
+  Esta nota usa Liberation Sans e herda o tamanho de 14 pt do contexto.
 
-  It also inherits paragraph indentation and spacing from its context.
+  Ela também herda o recuo da primeira linha e o espaçamento dos parágrafos.
 ]
 
 #mono_editorial_note[
-  This independently configured note uses Liberation Mono at the same contextual size.
+  Esta nota, configurada de forma independente, usa Liberation Mono e mantém o mesmo tamanho contextual.
 
-  Its paragraph properties remain contextual too.
+  Suas propriedades de parágrafo também são herdadas do contexto.
 ]
 
 #[
   #set text(size: 9pt)
   #sans_editorial_note[
-    This note is placed in a smaller surrounding text scope.
-    Its font family is
-    overridden, but its 9 pt size and the surrounding paragraph settings are inherited.
+    Esta nota está em um escopo de texto com tamanho menor.
+    Sua família tipográfica é substituída, mas o tamanho de 9 pt e as configurações de parágrafo são herdados do contexto.
   ]
 ]
 
-This paragraph remains Liberation Serif at 14 pt.
-The note-specific font-family
-options do not alter the surrounding content or each other.
+Este parágrafo permanece em Liberation Serif e 14 pt.
+As opções de família tipográfica das notas não alteram o conteúdo ao redor nem umas às outras.

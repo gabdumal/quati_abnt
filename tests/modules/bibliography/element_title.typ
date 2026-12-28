@@ -1,17 +1,18 @@
-// # Bibliography Element Title. Título da lista de referências.
+// # Título da lista de referências.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure(
-  element_title: [Works consulted],
+  element_title: [Obras consultadas],
 )
 #show: apply_bibliography
 
 #set page(paper: "a4", margin: 2cm)
+#set text(lang: "pt", region: "BR")
 
-= Custom bibliography title
+= Título personalizado da lista de referências
 
-A parenthetical citation: @typst_manual.
+Citação entre parênteses: #cite(<typst:2026:documentation>).
 
-A narrative citation: #cite_prose(<typst_manual>, supplement: [p. 12]).
+Citação em forma narrativa: #cite_prose(<typst:2026:documentation>, supplement: [p. 12]).
 
 #bibliography("../../fixtures/references.bib")

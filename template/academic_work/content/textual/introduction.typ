@@ -41,7 +41,7 @@ As normas a seguir são contempladas.
     Informação e documentação — Livros e folhetos — Apresentação
   ],
   terms.item[
-    #nbr 6034:2004
+    #nbr 6034:2026
   ][
     Informação e documentação — Índice — Apresentação
   ],

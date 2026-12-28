@@ -1,13 +1,9 @@
-# Links artifact examples
+# Links module examples
 
-These standalone documents are compiled and inspected by `scripts/test.py`.
-The module contract and style defaults are maintained in
+These standalone Typst documents are for manual compilation and visual
+inspection; `scripts/test.py` does not register them as PDF artifacts. They
+cover the shared default link color, an explicit color override, and
+compatibility with footnotes, citations, and reference lists.
+
+The module API and style defaults are documented in
 [`docs/modules/links.md`](../../../docs/modules/links.md).
-
-| File | Artifact behavior |
-| --- | --- |
-| `defaults.typ` | Shared default link color. |
-| `color.typ` | Explicit color override. |
-| `../footnotes/links_compatibility.typ` | Composition with footnote markers and backlinks. |
-| `../bibliography/links_compatibility.typ` | Composition with parenthetical and prose citations and a reference list. |
-| `../footnotes/slides_24pt.typ` | Composition in a standalone 24 pt presentation. |

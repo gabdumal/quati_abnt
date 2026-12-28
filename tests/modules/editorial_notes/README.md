@@ -1,12 +1,10 @@
-# Editorial-notes artifact examples
+# Editorial-notes module examples
 
-These standalone documents are compiled and inspected by `scripts/test.py`.
-The public API and configuration contract are maintained in
+These standalone Typst documents are for manual compilation and visual
+inspection; `scripts/test.py` does not register them as PDF artifacts. They
+cover default typography and paragraph inheritance, independent font-family
+overrides, note visibility, and composition of prefixes, status notes, and
+nested notes.
+
+The API and configuration options are documented in
 [`docs/modules/editorial_notes.md`](../../../docs/modules/editorial_notes.md).
-
-| File | Artifact behavior |
-| --- | --- |
-| `defaults.typ` | Inherited typography and paragraph layout. |
-| `font_family.typ` | Independent font-family overrides. |
-| `visibility.typ` | Suppressed notes and unaffected document content. |
-| `composition.typ` | Prefixes, status notes, and nested composition. |

@@ -1,4 +1,4 @@
-# Editorial Notes module. Módulo de notas editoriais
+# Editorial notes module
 
 The `editorial_notes` module provides annotations for document authors and
 collaborators. These notes are distinct from footnotes and can be suppressed

@@ -1,48 +1,50 @@
-// # Bibliography Citation Author Rules. Regras de autoria nas citações.
+// # Regras de autoria nas citações e na lista de referências.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
 #show: apply_bibliography
 
 #set page(paper: "a4", margin: 2cm)
-#set text(font: "Liberation Serif", size: 12pt)
+#set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
 
-= Citation abbreviation and complete reference names
+= Abreviação nas citações e autoria completa nas referências
 
-Three-author parenthetical citation (all names): @three_authors_2023.
+Citação entre parênteses com três autores (todos os nomes): #cite(<nogueira:2023:obra_tres_autores>).
 
-Three-author prose citation (all names): #cite_prose(<three_authors_2023>).
+Citação em forma narrativa com três autores (todos os nomes): #cite_prose(<nogueira:2023:obra_tres_autores>).
 
-Four-author parenthetical citation (first author plus et al.): @four_authors_2023.
+Citação entre parênteses com quatro autores (primeiro autor seguido de *et al.*): #cite(<almeida:2023:obra_coletiva>).
 
-Four-author prose citation (first author plus et al.): #cite_prose(<four_authors_2023>).
+Citação em forma narrativa com quatro autores (primeiro autor seguido de *et al.*): #cite_prose(<almeida:2023:obra_coletiva>).
 
-= Same surname and publication year
+= Mesmo sobrenome e mesmo ano de publicação
 
-Both works have four authors and begin with Silva. The intended ABNT output uses given-name initials to disambiguate the
-citations, while the reference list retains all four authors. Typst 0.15.1 /
-Hayagriva 0.10.1 has a known issue that may truncate the reference author list
-in this exact situation; see `docs/modules/bibliography.md`.
+As duas obras têm quatro autores e apresentam Silva como primeiro autor.
+A forma esperada segundo a ABNT distingue as citações pelas iniciais dos prenomes,
+enquanto a lista de referências deve apresentar os quatro autores.
+O Typst 0.15.1, que incorpora o Hayagriva 0.10.1, tem um defeito conhecido que
+pode abreviar indevidamente a autoria dessas referências. Consulte
+`docs/modules/bibliography.md`.
 
-Parenthetical citation by Alice: @silva_alice_2023.
+Citação entre parênteses da obra de Alice: #cite(<silva:2023:pesquisa_alice>).
 
-Parenthetical citation by Bruno: @silva_bruno_2023.
+Citação entre parênteses da obra de Bruno: #cite(<silva:2023:pesquisa_bruno>).
 
-Prose citation by Alice: #cite_prose(<silva_alice_2023>).
+Citação em forma narrativa da obra de Alice: #cite_prose(<silva:2023:pesquisa_alice>).
 
-Prose citation by Bruno: #cite_prose(<silva_bruno_2023>).
+Citação em forma narrativa da obra de Bruno: #cite_prose(<silva:2023:pesquisa_bruno>).
 
-= Same author and publication year
+= Mesmo autor e mesmo ano de publicação
 
-Different works by the same author published in 2023 must receive lettered
-year suffixes in citations and references.
+Obras diferentes de um mesmo autor, publicadas em 2023, devem receber letras
+após o ano nas citações e nas referências.
 
-Parenthetical citation of the first work: @ramos_2023_first.
+Citação entre parênteses da primeira obra: #cite(<ramos:2023:primeira_obra>).
 
-Parenthetical citation of the second work: @ramos_2023_second.
+Citação entre parênteses da segunda obra: #cite(<ramos:2023:segunda_obra>).
 
-Prose citation of the first work: #cite_prose(<ramos_2023_first>).
+Citação em forma narrativa da primeira obra: #cite_prose(<ramos:2023:primeira_obra>).
 
-Prose citation of the second work: #cite_prose(<ramos_2023_second>).
+Citação em forma narrativa da segunda obra: #cite_prose(<ramos:2023:segunda_obra>).
 
 #bibliography("../../fixtures/bibliography/citation_author_rules.bib")

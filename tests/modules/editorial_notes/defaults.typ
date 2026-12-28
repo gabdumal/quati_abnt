@@ -1,26 +1,26 @@
-// # Editorial Notes Defaults. Padrões das Notas Editoriais.
+// # Configuração padrão das notas editoriais.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #set page(paper: "a4", margin: 1cm)
-#set text(font: "Liberation Serif", size: 14pt)
+#set text(font: "Liberation Serif", size: 14pt, lang: "pt", region: "BR")
 #set par(first-line-indent: 0.6cm, spacing: 0.8em)
 
 #let (editorial_note, todo_note) = quati-abnt.editorial_notes.configure()
 
-= Default configuration
+= Configuração padrão
 
-This paragraph establishes the surrounding context: Liberation Serif at 14 pt.
+Este parágrafo estabelece o contexto tipográfico: Liberation Serif em 14 pt.
 
 #editorial_note[
-  This note inherits the surrounding font family and 14 pt font size.
+  Esta nota herda a família tipográfica e o tamanho de 14 pt do texto ao redor.
 
-  Its paragraphs also retain the surrounding first-line indentation and spacing.
+  Seus parágrafos também preservam o recuo da primeira linha e o espaçamento do contexto.
 ]
 
 #todo_note[
-  The status-note constructors inherit the same contextual typography.
+  As notas de situação também herdam a mesma tipografia contextual.
 
-  Their paragraph formatting is inherited as well.
+  A formatação dos parágrafos é igualmente herdada do contexto.
 ]
 
-The surrounding document remains in its original text context.
+O documento ao redor permanece em seu contexto tipográfico original.

@@ -43,16 +43,33 @@
   let cite_prose = (
     key,
     supplement: none,
+    authorless_title: none,
   ) => {
     require_label(key, "key")
     require_optional_content(supplement, "supplement")
+    require_optional_content(authorless_title, "authorless_title")
 
-    cite(
+    let citation = cite(
       key,
       form: "prose",
       supplement: supplement,
       style: "bibliography_style_prose.csl",
     )
+
+    // Hayagriva 0.10.1 renders prose citations through an author-only path,
+    // which bypasses CSL substitutes for authorless entries (issue #536).
+    // NBR 10520:2023 §6.1.1.4 uses the title as the in-text entry element;
+    // allow callers to supply it explicitly before the parenthesized date.
+    if authorless_title == none {
+      citation
+    } else {
+      let title = if type(authorless_title) == str {
+        text(authorless_title)
+      } else {
+        authorless_title
+      }
+      title + [ ] + citation
+    }
   }
 
   (apply_bibliography, cite_prose)
