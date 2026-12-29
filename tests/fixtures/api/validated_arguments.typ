@@ -2,7 +2,7 @@
 // including the default and an explicit override for standalone foreign text.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#quati-abnt.common.components.foreign_text(language_tag: "en-GB")[A passage in English.]
+#quati-abnt.common.components.format_text_for_foreign_language(language_tag: "en-GB")[A passage in English.]
 
 #let (editorial_note,) = quati-abnt.editorial_notes.configure()
 
@@ -13,7 +13,7 @@
 #editorial_note(
   fill: none,
   stroke: none,
-  prefixes: ((body: [Sem contorno],),),
+  prefixes: ((body: [Sem contorno]),),
 )[A nota pode omitir o preenchimento e o contorno explicitamente.]
 
 #editorial_note(

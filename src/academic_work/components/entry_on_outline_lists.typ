@@ -1,6 +1,6 @@
 // # Outline entry. Entrada de sumário.
 
-#let format_outline_entry = it => {
+#let format_entry_of_outline = it => {
   link(
     it.element.location(),
     it.indented(

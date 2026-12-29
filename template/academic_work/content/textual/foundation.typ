@@ -252,16 +252,16 @@ Observe exemplos de demais termos registrados no glossário.
 Caso você utilize bastante algum termo, mas não deseja que ele seja colocado em nenhuma lista de glossário, você pode defini-lo como um termo útil.
 
 Para isso, inclua-os no arquivo `/data/terms.typ`.
-Então, você pode inseri-los no texto com o comando `get_term`.
+Então, você pode inseri-los no texto com o comando `term_for_key`.
 
-Você também pode definir formas no plural e com letras maiúsculas.se caso, utilize os atributos `plural` e `capitalize` para acessá-las.
+Você também pode acessar as formas no plural e com inicial maiúscula usando `plural: true` e `capitalize: true`.
 
 #list(
-  [#get_term("script")],
-  [#get_term("software")],
-  [#get_term("web")],
-  [#get_term("link")],
-  [#get_term("link", capitalize: true)],
-  [#get_term("link", plural: true)],
-  [#get_term("link", capitalize: true, plural: true)],
+  [#term_for_key("script")],
+  [#term_for_key("software")],
+  [#term_for_key("web")],
+  [#term_for_key("link")],
+  [#term_for_key("link", capitalize: true)],
+  [#term_for_key("link", plural: true)],
+  [#term_for_key("link", capitalize: true, plural: true)],
 )

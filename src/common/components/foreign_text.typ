@@ -1,12 +1,12 @@
 // # Foreign text. Texto estrangeiro.
 
-#import "document_metadata.typ": with_language
+#import "document_metadata.typ": apply_language_to_content
 
-#let foreign_text = (
+#let format_text_for_foreign_language = (
   it,
   language_tag: "en-US",
 ) => emph(
-  with_language(
+  apply_language_to_content(
     it,
     language_tag: language_tag,
   ),

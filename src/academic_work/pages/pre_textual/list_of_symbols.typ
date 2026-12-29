@@ -1,35 +1,35 @@
 // # List of symbols. Lista de símbolos.
 // NBR 14724:2024 4.2.1.12
 
-#import "../../components/entry_on_simple_glossary_lists.typ": print_gloss
-#import "../../components/page.typ": not_number_page
-#import "../post_textual/glossary.typ": include_glossary_page
+#import "../../components/entry_on_simple_glossary_lists.typ": format_entry_of_glossary_for_document
+#import "../../components/page.typ": suppress_page_number_for_page
+#import "../post_textual/glossary.typ": include_page_for_glossary
 #import "../../../common/components/validation.typ": (
   require_array, require_boolean, require_content, require_dictionary_fields,
 )
 
-#let include_list_of_symbols_page(
+#let include_page_for_list_of_symbols(
   invisible: false,
-  symbols_entries: none,
+  entries: none,
 ) = {
   require_boolean(invisible, "invisible")
-  require_array(symbols_entries, "symbols_entries", allow_empty: false)
-  for index in range(symbols_entries.len()) {
-    let entry = symbols_entries.at(index)
-    require_dictionary_fields(entry, "symbols_entries[" + str(index) + "]", ("key", "short", "long"))
-    require_content(entry.key, "symbols_entries[" + str(index) + "].key")
-    require_content(entry.short, "symbols_entries[" + str(index) + "].short")
-    require_content(entry.long, "symbols_entries[" + str(index) + "].long")
+  require_array(entries, "entries", allow_empty: false)
+  for symbol_index in range(entries.len()) {
+    let symbol_entry = entries.at(symbol_index)
+    require_dictionary_fields(symbol_entry, "entries[" + str(symbol_index) + "]", ("key", "short", "long"))
+    require_content(symbol_entry.key, "entries[" + str(symbol_index) + "].key")
+    require_content(symbol_entry.short, "entries[" + str(symbol_index) + "].short")
+    require_content(symbol_entry.long, "entries[" + str(symbol_index) + "].long")
   }
 
-  not_number_page(
-    include_glossary_page(
+  suppress_page_number_for_page(
+    include_page_for_glossary(
       disable_back_references: true,
       invisible: invisible,
-      print_gloss: print_gloss,
-      element_title: "Lista de símbolos",
-      outlined: false,
-      entries: symbols_entries,
+      printer_for_entries: format_entry_of_glossary_for_document,
+      title: "Lista de símbolos",
+      outline: false,
+      entries: entries,
     ),
   )
 }

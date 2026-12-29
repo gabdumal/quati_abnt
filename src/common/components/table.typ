@@ -1,10 +1,10 @@
 // # Tables. Tabelas.
 // NBR 14724:2024 5.9, IBGE Apresentação tabular 1993
 
-#import "../style.typ": font_size_for_smaller_text, simple_leading_for_smaller_text
+#import "../style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
 #import "validation.typ": require_content
 
-#let format_table(body: none) = {
+#let format_table_for_document(body: none) = {
   require_content(body, "body")
 
   // IBGE Apresentação tabular 1993 4.3.3
@@ -33,11 +33,11 @@
 
   // The content of a table should be in a smaller font size
   set text(
-    size: font_size_for_smaller_text,
+    size: font_size_of_smaller_text,
   )
   set par(
-    leading: simple_leading_for_smaller_text,
-    spacing: 0pt,
+    leading: line_leading_of_smaller_text,
+    spacing: line_leading_of_smaller_text,
   )
   body
 }

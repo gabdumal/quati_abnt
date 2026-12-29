@@ -15,8 +15,8 @@
   foreign_languages: (),
 )
 
-#quati-abnt.common.components.validate_document_metadata(
-  document_metadata: metadata,
+#quati-abnt.common.components.validate_metadata_for_document(
+  metadata: metadata,
   profile: "article",
 )
 

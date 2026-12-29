@@ -1,6 +1,6 @@
 // # Academic Work Metadata. Metadados para Trabalho Acadêmico.
 // Language tags use the supported language[-Script][-REGION] form, e.g. pt-BR or en-US.
-#let document_metadata = (
+#let metadata_of_document = (
   main_language: (
     language: "pt-BR",
     document_title: (

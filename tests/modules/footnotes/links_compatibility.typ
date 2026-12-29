@@ -2,7 +2,7 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 // A ordem de configuração é a mesma usada nos dois perfis de documento.
-#show: quati-abnt.links.configure(color_of_links: red)
+#show: quati-abnt.links.configure(color: red)
 #show: quati-abnt.footnotes.configure()
 
 #set page(paper: "a4", margin: 1cm)

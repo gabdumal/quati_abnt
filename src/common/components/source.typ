@@ -3,11 +3,11 @@
 
 #import "validation.typ": require_boolean
 
-#let source_for_content_created_by_authors(
-  start_with_uppercase: false,
+#let source_for_author_created_content(
+  capitalize_label: false,
 ) = {
   // NBR 14724:2024
-  require_boolean(start_with_uppercase, "start_with_uppercase")
+  require_boolean(capitalize_label, "capitalize_label")
 
-  [#if start_with_uppercase { "E" } else { "e" }laboração própria]
+  [#if capitalize_label { "E" } else { "e" }laboração própria]
 }

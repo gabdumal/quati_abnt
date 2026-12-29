@@ -11,8 +11,8 @@
   ),
 )
 
-#quati-abnt.common.components.print_title(
-  title_language_metadata: main_language,
-  main_language: main_language,
-  with_weight: "bold",
+#quati-abnt.common.components.print_title_for_document(
+  metadata_of_title: main_language,
+  metadata_of_main_language: main_language,
+  bold: "bold",
 )

@@ -1,9 +1,9 @@
 // # Information footer. Rodapé de informação.
 
-#import "source.typ": source_for_content_created_by_authors
+#import "source.typ": source_for_author_created_content
 #import "validation.typ": require_array, require_content
 
-#let figure_footer(
+#let format_footer_of_figure(
   note: none,
   source: none,
 ) = {
@@ -12,7 +12,7 @@
   if note != none {
     if type(note) == array {
       require_array(note, "note", allow_empty: false)
-      for index in range(note.len()) { require_content(note.at(index), "note[" + str(index) + "]") }
+      for note_index in range(note.len()) { require_content(note.at(note_index), "note[" + str(note_index) + "]") }
     } else {
       require_content(note, "note")
     }
@@ -23,7 +23,7 @@
     #if not source == false [
       Fonte:
       #if source == none {
-        [#source_for_content_created_by_authors().]
+        [#source_for_author_created_content().]
       } else {
         source
       }
@@ -31,8 +31,8 @@
     ]
     #if note != none {
       if type(note) == array {
-        for (index, item) in note.enumerate() {
-          [Nota #(index + 1): #item]
+        for (note_index, note_content) in note.enumerate() {
+          [Nota #(note_index + 1): #note_content]
           parbreak()
         }
       } else {

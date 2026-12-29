@@ -85,11 +85,24 @@ and duplex output, and the spacing model used throughout the templates. Do not
 claim complete ABNT conformance for these areas without checking the relevant
 standard and rendered output.
 
-The typography-spacing investigation is recorded in
-[`typography-spacing.md`](typography-spacing.md). It is a cross-cutting concern
-for headings, paragraphs, long quotations, and footnotes; avoid changing shared
-spacing constants until the investigation is completed with rendered-PDF
-measurements.
+## Typography and vertical rhythm
+
+The profiles set paragraph line leading and paragraph spacing to equal values.
+Typst treats these as separate, non-cumulative properties: `leading` measures
+the gap between lines, while `spacing` measures the gap between paragraphs.
+Academic works use 1.5 spacing for both; articles use simple spacing for both.
+The shared values live in `src/common/style.typ`.
+
+Heading margins are based on each heading's font size. Long quotations use
+simple leading and paragraph spacing based on the surrounding text size, not
+the reduced quotation font; their external margins inherit the active
+paragraph spacing. Footnotes, references, figure information, and table cells
+may use compact paragraph settings. Fractional `v(...)` spacers are reserved
+for page composition, not paragraph or block spacing.
+
+Review the rendered fixtures in `tests/modules/quotes/` and
+`tests/modules/footnotes/` after typography changes. A successful build alone
+does not establish correct spacing or prevent visual overlap.
 
 ## Next bibliography phase
 
@@ -101,7 +114,7 @@ and the expected rendered reference. Include permitted missing-field and
 combined-field cases. Mark cases unsupported by Hayagriva's data model instead
 of silently omitting them.
 
-The [bibliography module notes](modules/bibliography.md) are the detailed
-working brief for that phase. They retain the API, processor limitations,
-fixture conventions, and implementation questions; this guide keeps only the
-project-wide context.
+The [bibliography module guide](modules/README.md#bibliography) records the
+current API and processor limitation. Keep fixture metadata, normative
+references, parsed Hayagriva data, CSL behavior, and expected rendered output
+together when extending reference coverage.

@@ -3,7 +3,7 @@
 #import "../../../src/common/components/validation.typ": (
   require_content, require_dictionary_fields, require_label, require_one_of, require_string,
 )
-#import "../../../template/academic_work/data/terms.typ": get_term
+#import "../../../template/academic_work/data/terms.typ": term_for_key
 
 // Successful validation calls should not contribute visible content to the document.
 #require_string("en-US", "language_tag")
@@ -12,8 +12,8 @@
 #require_dictionary_fields((name: "Typst"), "entry", ("name",))
 #require_one_of("m", "gender", ("m", "f"))
 
-#let parsed = quati-abnt.common.components.parse_language_tag(language_tag: "zh-Hant-TW")
+#let parsed = quati-abnt.common.components.metadata_for_language_tag(language_tag: "zh-Hant-TW")
 
 VALIDATION_HELPERS_OUTPUT
 Parsed language tag: #(parsed.lang)-#(parsed.script)-#(parsed.region) (#parsed.canonical).
-Glossary term: #get_term("link").
+Glossary term: #term_for_key("link").

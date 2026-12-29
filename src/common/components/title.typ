@@ -1,76 +1,71 @@
 // # Title. Título do trabalho.
 
-#import "document_metadata.typ": parse_language_tag, with_language
-#import "foreign_text.typ": foreign_text
+#import "document_metadata.typ": metadata_for_language_tag, apply_language_to_content
+#import "foreign_text.typ": format_text_for_foreign_language
 #import "validation.typ": require_boolean, require_content, require_dictionary_fields
 
-// Build the shared title body once so main- and foreign-language titles keep
-// identical title/subtitle layout and punctuation.
-#let get_title_body(title_language_metadata: none) = {
+#let content_of_title_metadata(metadata_of_title: none) = {
   require_dictionary_fields(
-    title_language_metadata,
-    "title_language_metadata",
+    metadata_of_title,
+    "metadata_of_title",
     ("language", "document_title", "abstract"),
     allowed_fields: ("language", "document_title", "abstract"),
   )
   require_dictionary_fields(
-    title_language_metadata.document_title,
-    "title_language_metadata.document_title",
+    metadata_of_title.document_title,
+    "metadata_of_title.document_title",
     ("text", "subtitle"),
     allowed_fields: ("text", "subtitle"),
   )
-  require_content(title_language_metadata.document_title.text, "title_language_metadata.document_title.text")
-  if title_language_metadata.document_title.subtitle != none {
+  require_content(metadata_of_title.document_title.text, "metadata_of_title.document_title.text")
+  if metadata_of_title.document_title.subtitle != none {
     require_content(
-      title_language_metadata.document_title.subtitle,
-      "title_language_metadata.document_title.subtitle",
+      metadata_of_title.document_title.subtitle,
+      "metadata_of_title.document_title.subtitle",
     )
   }
 
-  [#title_language_metadata.document_title.text#if (
-      title_language_metadata.document_title.subtitle != none
-    ) [: #title_language_metadata.document_title.subtitle]]
+  [#metadata_of_title.document_title.text#if (
+      metadata_of_title.document_title.subtitle != none
+    ) [: #metadata_of_title.document_title.subtitle]]
 }
 
-// Return language-tagged title content for Typst's semantic document metadata.
-#let get_title_content(title_language_metadata: none) = {
-  let title_body = get_title_body(title_language_metadata: title_language_metadata)
-  with_language(
-    title_body,
-    language_tag: title_language_metadata.language,
+#let content_for_title(metadata_of_title: none) = {
+  let content_of_title = content_of_title_metadata(metadata_of_title: metadata_of_title)
+  apply_language_to_content(
+    content_of_title,
+    language_tag: metadata_of_title.language,
   )
 }
 
-// Render any title bundle using the document's main language as the reference.
-// Foreign-language titles receive the same layout plus foreign_text treatment.
-#let print_title(
-  title_language_metadata: none,
-  main_language: none,
-  with_weight: true,
+#let print_title_for_document(
+  metadata_of_title: none,
+  metadata_of_main_language: none,
+  bold: true,
 ) = {
   require_dictionary_fields(
-    main_language,
-    "main_language",
+    metadata_of_main_language,
+    "metadata_of_main_language",
     ("language", "document_title", "abstract"),
     allowed_fields: ("language", "document_title", "abstract"),
   )
-  require_boolean(with_weight, "with_weight")
+  require_boolean(bold, "bold")
 
-  let title_body = get_title_body(title_language_metadata: title_language_metadata)
-  let title_language = parse_language_tag(language_tag: title_language_metadata.language)
-  let document_main_language = parse_language_tag(language_tag: main_language.language)
+  let content_of_title = content_of_title_metadata(metadata_of_title: metadata_of_title)
+  let metadata_of_title_language_tag = metadata_for_language_tag(language_tag: metadata_of_title.language)
+  let metadata_of_main_language_tag = metadata_for_language_tag(language_tag: metadata_of_main_language.language)
 
-  set text(weight: if with_weight { "bold" } else { "regular" })
+  set text(weight: if bold { "bold" } else { "regular" })
 
-  if title_language.canonical == document_main_language.canonical {
-    with_language(
-      title_body,
-      language_tag: title_language_metadata.language,
+  if metadata_of_title_language_tag.canonical == metadata_of_main_language_tag.canonical {
+    apply_language_to_content(
+      content_of_title,
+      language_tag: metadata_of_title.language,
     )
   } else {
-    foreign_text(
-      title_body,
-      language_tag: title_language_metadata.language,
+    format_text_for_foreign_language(
+      content_of_title,
+      language_tag: metadata_of_title.language,
     )
   }
 }

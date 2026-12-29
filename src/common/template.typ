@@ -1,23 +1,25 @@
 // # Template. Modelo.
 
-#import "components/figure.typ": figure_with_spacing_around
+
 #import "components/font_family.typ": (
-  font_family_for_common_text_state, font_family_for_highlighted_text_state, font_family_for_math_text_state,
-  font_family_for_monospaced_text_state, font_family_math, font_family_mono, font_family_sans, font_family_serif,
+  font_family_of_common_text_state, font_family_of_highlighted_text_state, font_family_of_math_equations,
+  font_family_of_math_text_state, font_family_of_monospaced_text, font_family_of_monospaced_text_state,
+  font_family_of_sans_serif_text, font_family_of_serif_text,
 )
-#import "components/heading.typ": format_heading
-#import "components/document_metadata.typ": parse_language_tag
-#import "components/title.typ": get_title_content
+#import "components/heading.typ": format_heading_for_document
+#import "components/document_metadata.typ": metadata_for_language_tag
+#import "components/title.typ": content_for_title
 #import "components/validation.typ": (
   require_boolean, require_content, require_dictionary_fields, require_font_family, require_text_size,
 )
 #import "../quotes/main.typ": configure as configure_quotes
 #import "style.typ": (
-  base_font_size, indentation_for_paragraphs, indentation_for_subparagraphs, leading_for_common_text, paper_size,
+  font_size_of_document_by_default, first_line_indent_of_body_paragraphs, indentation_of_nested_list_items,
+  line_leading_of_academic_work_text, paper_format_of_page, paragraph_spacing_of_academic_work_text,
 )
 
 
-#let should_use_larger_text_instead_of_uppercase_to_highlight_state = state(
+#let state_for_highlight_heading_with_larger_text = state(
   "quati_abnt_should_use_larger_text_instead_of_uppercase_to_highlight",
   true,
 )
@@ -27,62 +29,63 @@
   doc,
   //
   // Shared document metadata. Profile templates validate profile-specific requirements.
-  document_metadata: none,
+  metadata: none,
   //
-  // Base font size and profile-specific body leading.
-  base_font_size: base_font_size,
-  body_leading: leading_for_common_text,
+  // Base font size, profile-specific paragraph line leading and paragraph spacing.
+  base_font_size: font_size_of_document_by_default,
+  line_leading_of_body: line_leading_of_academic_work_text,
+  paragraph_spacing_of_body: paragraph_spacing_of_academic_work_text,
   //
   // Font families.
-  font_family_for_common_text: font_family_serif,
-  font_family_for_highlighted_text: font_family_sans,
-  font_family_for_math_text: font_family_math,
-  font_family_for_monospaced_text: font_family_mono,
+  font_family_of_common_text: font_family_of_serif_text,
+  font_family_of_highlighted_text: font_family_of_sans_serif_text,
+  font_family_of_math_text: font_family_of_math_equations,
+  font_family_of_monospaced_text: font_family_of_monospaced_text,
   //
   // Whether to use uppercase as typographic highlight.
-  should_use_larger_text_instead_of_uppercase_to_highlight: false,
+  highlight_heading_with_larger_text: false,
 ) = {
   require_content(doc, "doc")
-  require_dictionary_fields(document_metadata, "document_metadata", ("main_language", "foreign_languages"))
+  require_dictionary_fields(metadata, "metadata", ("main_language", "foreign_languages"))
   require_text_size(base_font_size, "base_font_size")
-  require_font_family(font_family_for_common_text, "font_family_for_common_text")
-  require_font_family(font_family_for_highlighted_text, "font_family_for_highlighted_text")
-  require_font_family(font_family_for_math_text, "font_family_for_math_text")
-  require_font_family(font_family_for_monospaced_text, "font_family_for_monospaced_text")
+  require_font_family(font_family_of_common_text, "font_family_of_common_text")
+  require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
+  require_font_family(font_family_of_math_text, "font_family_of_math_text")
+  require_font_family(font_family_of_monospaced_text, "font_family_of_monospaced_text")
   require_boolean(
-    should_use_larger_text_instead_of_uppercase_to_highlight,
-    "should_use_larger_text_instead_of_uppercase_to_highlight",
+    highlight_heading_with_larger_text,
+    "highlight_heading_with_larger_text",
   )
 
-  font_family_for_common_text_state.update(font_family_for_common_text)
-  font_family_for_highlighted_text_state.update(font_family_for_highlighted_text)
-  font_family_for_math_text_state.update(font_family_for_math_text)
-  font_family_for_monospaced_text_state.update(font_family_for_monospaced_text)
+  font_family_of_common_text_state.update(font_family_of_common_text)
+  font_family_of_highlighted_text_state.update(font_family_of_highlighted_text)
+  font_family_of_math_text_state.update(font_family_of_math_text)
+  font_family_of_monospaced_text_state.update(font_family_of_monospaced_text)
 
-  should_use_larger_text_instead_of_uppercase_to_highlight_state.update(
-    should_use_larger_text_instead_of_uppercase_to_highlight,
+  state_for_highlight_heading_with_larger_text.update(
+    highlight_heading_with_larger_text,
   )
 
   // ## Document metadata and language. Metadados e idioma do documento.
-  let language = parse_language_tag(language_tag: document_metadata.main_language.language)
+  let settings_of_main_language = metadata_for_language_tag(language_tag: metadata.main_language.language)
 
   // Typst's native document title is the single semantic source of truth.
-  // All visible title copies use print_title, which selects language treatment from metadata.
-  set document(title: get_title_content(title_language_metadata: document_metadata.main_language))
+  // All visible title copies use print_title_for_document, which selects language treatment from metadata.
+  set document(title: content_for_title(metadata_of_title: metadata.main_language))
 
   set text(
-    lang: language.lang,
-    region: language.region,
-    script: language.script,
-    font: font_family_for_common_text,
+    lang: settings_of_main_language.lang,
+    region: settings_of_main_language.region,
+    script: settings_of_main_language.script,
+    font: font_family_of_common_text,
     size: base_font_size,
     hyphenate: true,
   )
   show raw: set text(
-    font: font_family_for_monospaced_text,
+    font: font_family_of_monospaced_text,
   )
   show math.equation: set text(
-    font: font_family_for_math_text,
+    font: font_family_of_math_text,
   )
   show heading: set text(
     size: base_font_size,
@@ -93,17 +96,17 @@
 
   // ## Page. Página.
   set page(
-    paper: paper_size,
+    paper: paper_format_of_page,
   )
 
   // ## Paragraphs. Parágrafos.
   set par(
     first-line-indent: (
-      amount: indentation_for_paragraphs,
+      amount: first_line_indent_of_body_paragraphs,
       all: true,
     ),
-    leading: body_leading,
-    spacing: 0pt,
+    leading: line_leading_of_body,
+    spacing: paragraph_spacing_of_body,
     justify: true,
   )
 
@@ -120,14 +123,14 @@
 
   // ## Lists. Listas.
   set list(
-    indent: indentation_for_subparagraphs,
+    indent: indentation_of_nested_list_items,
   )
   show list: it => {
     set list(indent: 0em)
     it
   }
   set enum(
-    indent: indentation_for_subparagraphs,
+    indent: indentation_of_nested_list_items,
     numbering: "a)",
   )
   show enum: it => {

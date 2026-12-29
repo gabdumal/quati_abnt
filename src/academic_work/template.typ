@@ -1,102 +1,109 @@
-#import "../common/components/font_family.typ": font_family_math, font_family_mono, font_family_sans, font_family_serif
-#import "../common/style.typ": base_font_size, margin_bottom, margin_end, margin_start, margin_top, paper_size
+// # Academic-work template. Modelo de trabalho acadêmico.
+
+#import "../common/components/font_family.typ": (
+  font_family_of_math_equations, font_family_of_monospaced_text, font_family_of_sans_serif_text,
+  font_family_of_serif_text,
+)
+#import "../common/style.typ": (
+  bottom_margin_of_page, font_size_of_document_by_default, inner_margin_of_page, outer_margin_of_page,
+  paper_format_of_page, top_margin_of_page,
+)
 #import "../common/template.typ": template as common_template
-#import "../common/components/document_metadata.typ": validate_document_metadata
+#import "../common/components/document_metadata.typ": validate_metadata_for_document
 #import "../common/components/validation.typ": (
   require_boolean, require_content, require_dictionary, require_font_family, require_text_size,
 )
-#import "components/heading.typ": format_heading
-#import "components/page.typ": format_header, should_consider_only_odd_pages as should_consider_only_odd_pages_state
+#import "components/heading.typ": format_heading_for_academic_work
+#import "components/page.typ": format_header_for_document, state_for_odd_page_filtering
 #import "../common/components/supplementary_material.typ": (
-  should_insert_odd_page_break_before_supplementary_material,
-  should_start_supplementary_material_on_new_page,
+  state_for_supplement_odd_page_break, state_for_supplement_start_on_new_page,
 )
 
 #let template(
   doc,
   //
   // Required shared metadata for titles and abstracts.
-  document_metadata: none,
+  metadata: none,
   //
   // Font size.
-  base_font_size: base_font_size,
+  base_font_size: font_size_of_document_by_default,
   //
   // Font families.
-  font_family_for_common_text: font_family_serif,
-  font_family_for_highlighted_text: font_family_sans,
-  font_family_for_math_text: font_family_math,
-  font_family_for_monospaced_text: font_family_mono,
+  font_family_of_common_text: font_family_of_serif_text,
+  font_family_of_highlighted_text: font_family_of_sans_serif_text,
+  font_family_of_math_text: font_family_of_math_equations,
+  font_family_of_monospaced_text: font_family_of_monospaced_text,
   //
   // Whether to use uppercase as typographic highlight.
-  should_use_larger_text_instead_of_uppercase_to_highlight: false,
+  highlight_heading_with_larger_text: false,
   //
   // Whether to print content on the back of pages.
-  should_consider_only_odd_pages: true,
+  odd_page_filter_enabled: true,
   //
   // Whether to number pages and print its number on the header.
-  should_number_pages: false,
+  page_numbering_enabled: false,
 ) = {
   require_content(doc, "doc")
-  require_dictionary(document_metadata, "document_metadata")
+  require_dictionary(metadata, "metadata")
   require_text_size(base_font_size, "base_font_size")
-  require_font_family(font_family_for_common_text, "font_family_for_common_text")
-  require_font_family(font_family_for_highlighted_text, "font_family_for_highlighted_text")
-  require_font_family(font_family_for_math_text, "font_family_for_math_text")
-  require_font_family(font_family_for_monospaced_text, "font_family_for_monospaced_text")
+  require_font_family(font_family_of_common_text, "font_family_of_common_text")
+  require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
+  require_font_family(font_family_of_math_text, "font_family_of_math_text")
+  require_font_family(font_family_of_monospaced_text, "font_family_of_monospaced_text")
   require_boolean(
-    should_use_larger_text_instead_of_uppercase_to_highlight,
-    "should_use_larger_text_instead_of_uppercase_to_highlight",
+    highlight_heading_with_larger_text,
+    "highlight_heading_with_larger_text",
   )
-  require_boolean(should_consider_only_odd_pages, "should_consider_only_odd_pages")
-  require_boolean(should_number_pages, "should_number_pages")
-  validate_document_metadata(document_metadata: document_metadata, profile: "academic_work")
+  require_boolean(odd_page_filter_enabled, "odd_page_filter_enabled")
+  require_boolean(page_numbering_enabled, "page_numbering_enabled")
+  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
 
-  should_consider_only_odd_pages_state.update(should_consider_only_odd_pages)
-  should_start_supplementary_material_on_new_page.update(true)
-  should_insert_odd_page_break_before_supplementary_material.update(not should_consider_only_odd_pages)
+  state_for_odd_page_filtering.update(odd_page_filter_enabled)
+  state_for_supplement_start_on_new_page.update(true)
+  state_for_supplement_odd_page_break.update(not odd_page_filter_enabled)
 
   // ## Page. Página.
   // NBR 14724:2024 5.1
   // When the document is printed double-sided, the inner margin should be larger than the outer margin
-  let margin = if should_consider_only_odd_pages {
+  let margins_of_document = if odd_page_filter_enabled {
     (
-      top: margin_top,
-      right: margin_end,
-      bottom: margin_bottom,
-      left: margin_start,
+      top: top_margin_of_page,
+      right: outer_margin_of_page,
+      bottom: bottom_margin_of_page,
+      left: inner_margin_of_page,
     )
   } else {
     (
-      top: margin_top,
-      outside: margin_end,
-      bottom: margin_bottom,
-      inside: margin_start,
+      top: top_margin_of_page,
+      outside: outer_margin_of_page,
+      bottom: bottom_margin_of_page,
+      inside: inner_margin_of_page,
     )
   }
   set page(
-    paper: paper_size,
-    margin: margin,
-    header: format_header(
-      should_number_pages: should_number_pages,
+    paper: paper_format_of_page,
+    margin: margins_of_document,
+    header: format_header_for_document(
+      page_numbering_enabled: page_numbering_enabled,
     ),
   )
 
   // ### Format. Formatação.
   show heading: it => {
-    format_heading(
-      should_use_larger_text_instead_of_uppercase_to_highlight: should_use_larger_text_instead_of_uppercase_to_highlight,
+    format_heading_for_academic_work(
+      highlight_heading_with_larger_text: highlight_heading_with_larger_text,
       it,
     )
   }
 
   common_template(
     doc,
-    document_metadata: document_metadata,
+    metadata: metadata,
     base_font_size: base_font_size,
-    font_family_for_common_text: font_family_for_common_text,
-    font_family_for_highlighted_text: font_family_for_highlighted_text,
-    font_family_for_math_text: font_family_for_math_text,
-    font_family_for_monospaced_text: font_family_for_monospaced_text,
-    should_use_larger_text_instead_of_uppercase_to_highlight: should_use_larger_text_instead_of_uppercase_to_highlight,
+    font_family_of_common_text: font_family_of_common_text,
+    font_family_of_highlighted_text: font_family_of_highlighted_text,
+    font_family_of_math_text: font_family_of_math_text,
+    font_family_of_monospaced_text: font_family_of_monospaced_text,
+    highlight_heading_with_larger_text: highlight_heading_with_larger_text,
   )
 }

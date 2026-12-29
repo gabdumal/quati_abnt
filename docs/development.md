@@ -1,11 +1,11 @@
 # Development and validation
 
-The project uses a local build and artifact-validation workflow. It does not
+The repository uses a local build and artifact-validation workflow. It does not
 require hosted CI, Docker, Compose, or a development container.
 
 ## Toolchain
 
-The pinned versions are recorded in [`tooling/toolchain.json`](../tooling/toolchain.json):
+Pinned versions are recorded in [`tooling/toolchain.json`](../tooling/toolchain.json):
 
 | Dependency | Version / requirement |
 | --- | --- |
@@ -17,93 +17,124 @@ The pinned versions are recorded in [`tooling/toolchain.json`](../tooling/toolch
 | `equate` | `0.3.3` |
 | Package self-import | `0.3.0` |
 
-Keep every package import in `src/`, `template/`, and `tests/` pinned to an
-exact version. The toolchain JSON is an audit manifest, not a second package
+Pin every package import in `src/`, `template/`, and `tests/` to an exact
+version. The toolchain JSON is an audit manifest, not a second package
 resolver. `tinymist.lock`, when present, is editor-generated workspace data.
-
-The optional dependency audit checks package versions and declared font
-families; it does not compile Typst:
-
-```bash
-python3 scripts/check_dependencies.py
-```
-
-## Fonts
 
 The templates use Liberation Serif, Liberation Sans, and Liberation Mono by
 default. Typst supplies New Computer Modern and New Computer Modern Math.
-Fonts are not bundled or installed by this repository. Check font discovery
-with `typst fonts`, or set `TYPST_FONT_PATHS` when running the tests:
+Fonts are not bundled. Check installed fonts with `typst fonts`, or set
+`TYPST_FONT_PATHS` when running the suite:
 
 ```bash
 TYPST_FONT_PATHS="$HOME/.local/share/fonts" python3 scripts/test.py
 ```
 
-Use the same font files and versions when comparing PDF output.
+Use the same font files and versions when comparing rendered PDFs.
 
-## Run validation
+## Run the tests
 
-Install Typst `0.15.1`, Python `3.9+`, the Liberation fonts, and PyMuPDF. From
-the repository root, run:
+Install Typst `0.15.1`, Python `3.9+`, the Liberation fonts, and PyMuPDF. Run
+from the repository root:
 
 ```bash
 python3 scripts/test.py
 ```
 
-The suite:
+The suite runs Python tests and generated-CSL checks, stages the local package,
+compiles registered API and metadata fixtures plus both templates, inspects
+PDF structure and typography, and verifies expected compiler failures. It
+writes reports and artifacts under `.build/phase-2/`.
 
-1. Runs the Python tests for the generated prose CSL and checks that the
-   generated file matches the canonical CSL.
-2. Stages the working tree as a local `@preview/quati-abnt:0.3.0` package and
-   compiles selected API and metadata fixtures, plus the article and
-   academic-work templates.
-3. Inspects generated PDFs for document structure, text, page geometry,
-   bookmarks, links, selected fonts, footnote sizes, and rich-text formatting.
-4. Compiles invalid-input fixtures and inspects their diagnostics.
-5. Writes `verification.json` and artifacts under `.build/phase-2/`.
-
-The artifact suite checks rendered output; it does not enforce source-code
-style or certify complete ABNT compliance. Manually inspect PDFs after changes
-to layout, pagination, tables, figures, headings, footnotes, or typography.
-
-For Python tooling tests and generated-CSL checks without Typst:
+For Python checks without Typst:
 
 ```bash
 python3 scripts/test.py --python-only
 ```
 
-For Hayagriva's parsed data and renderer, use `scripts/haya.py`; command
-reference and examples are in [`scripts/README.md`](../scripts/README.md). The
-standalone citation-rule examples in `tests/modules/bibliography/` are
-intentionally reviewed manually while the bibliography behavior is being
-developed.
-
-To choose another artifact directory:
+To select another artifact directory:
 
 ```bash
 python3 scripts/test.py --output-dir /path/to/output
 ```
 
-The first run may need network access to fetch packages not already cached by
-Typst. Later runs can use the cache offline.
+The optional dependency audit is separate; it checks exact package pins and
+font metadata but does not compile Typst:
 
-## Updating dependencies
+```bash
+python3 scripts/check_dependencies.py
+```
 
-1. Change `tooling/toolchain.json` and all matching package imports together.
-2. Run `scripts/check_dependencies.py` when versions, package metadata, or
-   shared font declarations change.
-3. Run the complete validation suite with the proposed toolchain.
-4. Inspect the generated PDFs and diagnostics, and record intentional visual
-   changes or unresolved limitations.
-5. Update this guide and the relevant module contract.
+A successful build does not establish complete ABNT compliance. Inspect PDFs
+manually after changes to layout, pagination, tables, figures, headings,
+footnotes, or typography. The suite checks selected artifacts, not every
+standard clause or every possible user document.
+
+## Citation-style maintenance
+
+`src/bibliography/bibliography_style.csl` is the canonical CSL. Regenerate its
+narrative-citation variant after editing it:
+
+```bash
+python3 scripts/gen_prose_csl.py
+python3 scripts/gen_prose_csl.py --check
+```
+
+The generator validates the expected CSL structure and writes the generated
+file atomically. Do not edit `bibliography_style_prose.csl` by hand; the unit
+tests and stale-output check are included in `scripts/test.py`.
+
+## Hayagriva investigation
+
+`scripts/haya.py` inspects parsed BibTeX data, reports source-field mapping
+watchpoints, and renders entries through the CSL styles. Use Hayagriva `0.10.1`
+for comparison with the version embedded in Typst 0.15.1:
+
+```bash
+cargo install hayagriva --version 0.10.1 --features cli
+hayagriva --version
+```
+
+Examples:
+
+```bash
+# Inspect parsed YAML for one entry.
+python3 scripts/haya.py inspect tests/fixtures/bibliography/citation_author_rules.bib \
+  silva:2023:pesquisa_alice
+
+# Audit source-field mappings and report entry-type mappings.
+python3 scripts/haya.py audit tests/fixtures/bibliography/citation_author_rules.bib
+
+# Render all references using the canonical CSL.
+python3 scripts/haya.py render tests/fixtures/bibliography/citation_author_rules.bib all
+
+# Render a narrative citation through the prose CSL.
+python3 scripts/haya.py render tests/fixtures/bibliography/citation_author_rules.bib \
+  silva:2023:pesquisa_alice,silva:2023:pesquisa_bruno \
+  --kind citation --csl src/bibliography/bibliography_style_prose.csl
+```
+
+`inspect` and `render` accept `--format biblatex|bibtex|yaml`; `audit` accepts
+BibLaTeX or BibTeX. `render` accepts `--kind reference|citation`; `all` is only
+valid for reference lists. Warnings are diagnostic prompts, not a complete
+BibTeX parser or ABNT validator. The command warns when its CLI version differs
+from Typst's embedded version.
+
+## Dependency updates
+
+1. Update `tooling/toolchain.json` and matching package imports together.
+2. Run the dependency audit when versions or font declarations change.
+3. Run the full artifact suite with the proposed toolchain.
+4. Inspect PDFs and compiler diagnostics; record intentional visual changes
+   and unresolved limitations.
+5. Update the relevant user or module guide.
 
 Never use an unbounded `latest` compiler or unversioned package imports in the
 reproducible fixture suite.
 
-## Documentation map
+## Repository guides
 
-- [`project.md`](project.md): package scope, architecture, standards baseline,
-  current gaps, and reference sources.
-- [`modules/`](modules/): public contracts and implementation notes for each
-  reusable feature.
-- [`AGENTS.md`](AGENTS.md): maintainer conventions for source changes.
+- [`templates.md`](templates.md): user-facing template and metadata setup.
+- [`modules/README.md`](modules/README.md): reusable module contracts.
+- [`project.md`](project.md): architecture, standards policy, and known gaps.
+- [`AGENTS.md`](AGENTS.md): source conventions and maintainer requirements.

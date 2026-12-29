@@ -11,9 +11,9 @@ de citações e permite configurar seu recuo e tamanho de fonte.
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph(
-  indent: true,
-  smaller_text: false,
+#quati-abnt.academic_work.components.include_epigraph_for_academic_work(
+  indentation: true,
+  smaller_font: false,
 )[
   Um trecho apresentado como epígrafe.
   Este exemplo mantém o recuo à esquerda,
@@ -22,18 +22,18 @@ de citações e permite configurar seu recuo e tamanho de fonte.
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph(
-  indent: false,
-  smaller_text: true,
+#quati-abnt.academic_work.components.include_epigraph_for_academic_work(
+  indentation: false,
+  smaller_font: true,
 )[
   Um segundo exemplo de epígrafe, sem recuo à esquerda e com tipografia menor.
 ]
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph(
-  indent: true,
-  smaller_text: true,
+#quati-abnt.academic_work.components.include_epigraph_for_academic_work(
+  indentation: true,
+  smaller_font: true,
 )[
   Um terceiro exemplo de epígrafe, com recuo à esquerda e com tipografia menor.
 ]

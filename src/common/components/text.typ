@@ -1,53 +1,53 @@
 // # Text. Texto.
 
-#let capitalize_first_string(it) = {
-  let trimmed = it.trim(at: start)
-  let leading_whitespace = it.len() - trimmed.len()
-  if trimmed.len() == 0 {
+#let capitalize_first_letter_of_string(it) = {
+  let string_without_edge_whitespace = it.trim(at: start)
+  let length_of_leading_whitespace = it.len() - string_without_edge_whitespace.len()
+  if string_without_edge_whitespace.len() == 0 {
     (it, false)
   } else {
     (
-      it.slice(0, leading_whitespace) + upper(trimmed.at(0)) + trimmed.slice(1),
+      it.slice(0, length_of_leading_whitespace) + upper(string_without_edge_whitespace.at(0)) + string_without_edge_whitespace.slice(1),
       true,
     )
   }
 }
 
-#let capitalize_first_text(it) = {
+#let capitalize_first_letter_of_text(it) = {
   if type(it) == str {
-    capitalize_first_string(it)
+    capitalize_first_letter_of_string(it)
   } else if type(it) == content {
     if it.func() == text and it.has("text") {
-      let fields = it.fields()
-      let value = fields.remove("text")
-      let (capitalized, did_capitalize) = capitalize_first_string(value)
-      if did_capitalize {
-        (text(capitalized, ..fields), true)
+      let fields_of_text_element = it.fields()
+      let value_of_text_element = fields_of_text_element.remove("text")
+      let (text_with_capitalized_first_letter, first_character_was_capitalized) = capitalize_first_letter_of_string(value_of_text_element)
+      if first_character_was_capitalized {
+        (text(text_with_capitalized_first_letter, ..fields_of_text_element), true)
       } else {
         (it, false)
       }
     } else if it.has("children") {
-      let updated_children = ()
-      let has_capitalized = false
+      let children_after_transformation = ()
+      let first_character_was_capitalized = false
       for child in it.children {
-        if has_capitalized {
-          updated_children += (child,)
+        if first_character_was_capitalized {
+          children_after_transformation += (child,)
         } else {
-          let (updated_child, did_capitalize) = capitalize_first_text(child)
-          updated_children += (updated_child,)
-          has_capitalized = did_capitalize
+          let (child_after_transformation, child_first_character_was_capitalized) = capitalize_first_letter_of_text(child)
+          children_after_transformation += (child_after_transformation,)
+          first_character_was_capitalized = child_first_character_was_capitalized
         }
       }
-      (updated_children.join(), has_capitalized)
+      (children_after_transformation.join(), first_character_was_capitalized)
     } else if it.has("body") {
-      let (updated_body, did_capitalize) = capitalize_first_text(it.body)
-      if did_capitalize {
+      let (body_after_transformation, first_character_was_capitalized) = capitalize_first_letter_of_text(it.body)
+      if first_character_was_capitalized {
         if it.func() == link {
-          (link(it.dest)[#updated_body], true)
+          (link(it.dest)[#body_after_transformation], true)
         } else {
-          let fields = it.fields()
-          let _ = fields.remove("body")
-          (it.func()(..fields)[#updated_body], true)
+          let fields_of_text_element = it.fields()
+          let _ = fields_of_text_element.remove("body")
+          (it.func()(..fields_of_text_element)[#body_after_transformation], true)
         }
       } else {
         (it, false)
@@ -60,12 +60,12 @@
   }
 }
 
-#let capitalize_first_letter(it) = {
+#let capitalize_first_letter_of_content(it) = {
   if type(it) not in (str, content) {
     panic(
       "Invalid argument `it`: expected a string or content, but received " + repr(type(it)) + ".",
     )
   }
-  let (capitalized, did_capitalize) = capitalize_first_text(it)
-  capitalized
+  let (text_with_capitalized_first_letter, first_character_was_capitalized) = capitalize_first_letter_of_text(it)
+  text_with_capitalized_first_letter
 }

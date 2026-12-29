@@ -5,26 +5,23 @@
   require_optional_one_of,
 )
 
-// Select the identity fields consumed by `print_person` from a richer record
-// (for example, an advisor or examiner with prefix/organization metadata).
-// The owning component remains responsible for validating its additional fields.
-#let get_person_name_fields(
+#let name_fields_of_person(
   person: none,
-  argument_name: "person",
+  validation_path: "person",
 ) = {
   require_dictionary_fields(
     person,
-    argument_name,
+    validation_path,
     ("first_name", "last_name"),
     allowed_fields: ("first_name", "middle_name", "last_name", "gender", "prefix", "organization"),
   )
-  require_content(person.first_name, argument_name + ".first_name")
-  require_content(person.last_name, argument_name + ".last_name")
+  require_content(person.first_name, validation_path + ".first_name")
+  require_content(person.last_name, validation_path + ".last_name")
   if "middle_name" in person {
-    require_optional_content(person.middle_name, argument_name + ".middle_name")
+    require_optional_content(person.middle_name, validation_path + ".middle_name")
   }
   if "gender" in person {
-    require_optional_one_of(person.gender, argument_name + ".gender", ("m", "f"))
+    require_optional_one_of(person.gender, validation_path + ".gender", ("m", "f"))
     (
       first_name: person.first_name,
       middle_name: person.at("middle_name", default: none),
@@ -40,9 +37,9 @@
   }
 }
 
-#let print_person(
+#let print_person_for_academic_work(
   person: none,
-  last_name_first: false,
+  surname_first: false,
 ) = {
   require_dictionary_fields(
     person,
@@ -52,25 +49,27 @@
   )
   require_content(person.first_name, "person.first_name")
   require_content(person.last_name, "person.last_name")
-  require_boolean(last_name_first, "last_name_first")
-  let middle_name = person.at("middle_name", default: none)
-  if middle_name != none { require_content(middle_name, "person.middle_name") }
+  require_boolean(surname_first, "surname_first")
+  let middle_name_of_person = person.at("middle_name", default: none)
+  if middle_name_of_person != none { require_content(middle_name_of_person, "person.middle_name") }
   if "gender" in person { require_optional_one_of(person.gender, "person.gender", ("m", "f")) }
 
-  if last_name_first {
-    [#person.last_name, #person.first_name#if middle_name != none [ #middle_name]]
+  if surname_first {
+    [#person.last_name, #person.first_name#if middle_name_of_person != none [ #middle_name_of_person]]
   } else {
-    [#person.first_name#if middle_name != none [ #middle_name] #person.last_name]
+    [#person.first_name#if middle_name_of_person != none [ #middle_name_of_person] #person.last_name]
   }
 }
 
-#let print_people(
+#let print_people_for_academic_work(
   people: none,
-  joiner: ", ",
+  separator: ", ",
 ) = {
   require_array(people, "people", allow_empty: false)
-  require_content(joiner, "joiner")
+  require_content(separator, "separator")
 
-  let rendered_people = people.map(person => print_person(person: person, last_name_first: false))
-  rendered_people.join(joiner)
+  let people_formatted_for_output = people.map(
+    person_record => print_person_for_academic_work(person: person_record, surname_first: false),
+  )
+  people_formatted_for_output.join(separator)
 }

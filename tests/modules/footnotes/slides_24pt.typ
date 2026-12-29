@@ -4,7 +4,7 @@
 
 // A ordem inversa e a cor explícita verificam a independência dos transformadores.
 #show: quati-abnt.footnotes.configure()
-#show: quati-abnt.links.configure(color_of_links: red)
+#show: quati-abnt.links.configure(color: red)
 
 #set page(paper: "presentation-16-9", margin: 0.8in)
 #set text(font: "Liberation Sans", size: 24pt, lang: "pt", region: "BR")

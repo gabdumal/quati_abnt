@@ -1,36 +1,37 @@
 // # Entry on simple glossary list. Entrada em lista simples de glossário.
 
 #import "../../common/packages.typ": glossarium
-#import "../../common/style.typ": spacing_for_common_text
+#import "../../common/style.typ": block_margin_of_common_text
 
-#let print_title = entry => {
+#let format_title_of_glossary_entry = glossary_entry => {
   (
     grid(
       columns: (1fr, 4fr),
-      column-gutter: spacing_for_common_text,
+      column-gutter: block_margin_of_common_text,
       align: top,
 
-      strong(entry.short), entry.long,
+      strong(glossary_entry.short), glossary_entry.long,
     )
   )
 }
 
-#let print_description = entry => {}
+#let format_description_of_glossary_entry = glossary_entry => {}
 
-#let print_back_references = entry => {}
+#let format_back_references_of_glossary_entry = glossary_entry => {}
 
-#let print_gloss = (
+#let format_entry_of_glossary_for_document = (
   deduplicate-back-references: true,
   description-separator: "",
   disable-back-references: false,
   minimum-refs: 1,
   show-all: false,
-  user-print-back-references: print_back_references,
-  user-print-description: print_description,
-  user-print-title: print_title,
+  user-print-back-references: format_back_references_of_glossary_entry,
+  user-print-description: format_description_of_glossary_entry,
+  user-print-title: format_title_of_glossary_entry,
   entry,
 ) => context {
-  if glossarium.count-refs(entry.key) != 0 {
-    print_title(entry)
+  let glossary_entry = entry
+  if glossarium.count-refs(glossary_entry.key) != 0 {
+    format_title_of_glossary_entry(glossary_entry)
   }
 }

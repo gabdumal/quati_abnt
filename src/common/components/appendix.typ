@@ -1,15 +1,15 @@
 // # Appendix. Apêndice.
 // NBR 14724:2024 4.2.3.3
 
-#import "supplementary_material.typ": include_supplementary_material
+#import "supplementary_material.typ": include_supplementary_material_in_document
 
-#let include_appendix(
-  element_title: none,
+#let include_appendix_for_document(
+  title: none,
   label: none,
-  body,
-) = include_supplementary_material(
-  heading_supplement: "Apêndice",
-  element_title: element_title,
+  it,
+) = include_supplementary_material_in_document(
+  heading_of_supplement: "Apêndice",
+  title: title,
   label: label,
-  body: body,
+  body: it,
 )

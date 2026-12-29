@@ -1,24 +1,24 @@
 // # Abstract. Resumo.
 // NBR 14724:2024 4.2.1.7, NBR 14724:2024 4.2.1.8.
 
-#import "../../../common/components/abstract.typ": include_abstract
-#import "../../components/heading.typ": not_start_on_new_page
-#import "../../components/page.typ": not_number_page, should_consider_only_odd_pages
+#import "../../../common/components/abstract.typ": include_abstract_for_document
+#import "../../components/heading.typ": allow_content_to_continue_on_page
+#import "../../components/page.typ": suppress_page_number_for_page, state_for_odd_page_filtering
 
-#let include_abstract_page(
-  language_entry: none,
-  main_language: none,
+#let include_page_for_abstract(
+  metadata_of_language: none,
+  language_tag_of_main_language: none,
 ) = context {
-  not_number_page(
-    not_start_on_new_page()[
+  suppress_page_number_for_page(
+    allow_content_to_continue_on_page()[
       #page()[
-        #include_abstract(
-          language_entry: language_entry,
-          main_language: main_language,
+        #include_abstract_for_document(
+          metadata_of_language: metadata_of_language,
+          language_tag_of_main_language: language_tag_of_main_language,
         )
       ]
 
-      #if not should_consider_only_odd_pages.get() {
+      #if not state_for_odd_page_filtering.get() {
         pagebreak(weak: true, to: "odd")
       }
     ],

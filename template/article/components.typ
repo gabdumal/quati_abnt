@@ -1,33 +1,34 @@
 // # Components. Componentes.
 
-#import "data/terms.typ": get_term
+#import "data/terms.typ": term_for_key
 #import "packages.typ": (
-  quati-abnt, quati-abnt.article.components.print_people, quati-abnt.article.components.print_person,
-  quati-abnt.common.components.describe_figure, quati-abnt.common.components.equation,
-  quati-abnt.common.components.foreign_text, quati-abnt.common.components.format_table,
-  quati-abnt.common.components.source_for_content_created_by_authors,
+  quati-abnt, quati-abnt.article.components.print_people_for_article,
+  quati-abnt.article.components.print_person_for_article, quati-abnt.common.components.equation,
+  quati-abnt.common.components.format_figure_for_document, quati-abnt.common.components.format_table_for_document,
+  quati-abnt.common.components.format_text_for_foreign_language,
+  quati-abnt.common.components.source_for_author_created_content,
 )
 
 
 // ## Bibliography. Referências.
 #let (
-  apply_bibliography,
-  cite_prose,
+  apply_bibliography_to_document,
+  cite_in_prose,
 ) = quati-abnt.bibliography.configure()
 
 
 // ## Editorial notes. Notas editoriais.
 #let (
   closed_discussion_note,
-  create_status_note,
+  create_note_for_status,
   done_note,
   editorial_note,
   open_discussion_note,
   progress_note,
   todo_note,
 ) = quati-abnt.editorial_notes.configure(
-  font_family: quati-abnt.common.style.font_family_sans,
-  display: true,
+  font_family: quati-abnt.common.style.font_family_of_sans_serif_text,
+  visible: true,
 )
 
 #let review_note = (
@@ -35,10 +36,10 @@
   it,
 ) => {
   let color = oklch(82.01%, 0.159, 323.15deg)
-  create_status_note(
+  create_note_for_status(
     fill: color,
     prefixes: prefixes,
-    status: "REVISAR",
+    label: "REVISAR",
     stroke: color.saturate(50%),
     it,
   )

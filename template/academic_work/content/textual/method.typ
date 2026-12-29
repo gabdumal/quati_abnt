@@ -13,14 +13,14 @@ Devemos abrir colchetes após sua chamada e escrever dentro deles a citação.
 === Citação curta
 
 A @abnt determina que uma citação curta, de até três linhas, deve ser inclusa em texto corrido.
-Para incluir uma referência nessa forma, utilize o comando `cite_prose`.
+Para incluir uma referência nessa forma, utilize o função `cite_in_prose`.
 
 ==== Exemplo
 
 No livro "O que eu vi, o que nós veremos",
-#cite_prose(
+#cite_in_prose(
   <dumont:1918:o_que_eu_vi_o_que_nós_veremos>,
-  supplement: [p.
+  supplement_of_citation: [p.
     49],
 ) escreveu
 #quote[
@@ -144,16 +144,16 @@ Elas também devem ser apresentadas em fonte menor que a do texto principal e li
   <abnt:2025:nbr_14724_2024>,
 ).
 
-Para cumprir essa exigência, devemos utilizar o ambiente `describe_figure()` em torno da ilustração.
+Para cumprir essa exigência, devemos utilizar o ambiente `format_figure_for_document()` em torno da ilustração.
 Esse comando recebe como parâmetros opcionais:
 + `source`: a fonte da ilustração; e
 + `note`: uma nota sobre a ilustração.
 
-Caso a fonte não seja informada, ela será automaticamente preenchida com o texto "#source_for_content_created_by_authors()".
+Caso a fonte não seja informada, ela será automaticamente preenchida com o texto "#source_for_author_created_content()".
 
 A @figura:quadrado_vermelho_com_fonte_implícita mostra o uso desses parâmetros.
 
-#describe_figure(
+#format_figure_for_document(
   [
     #figure(
       caption: [
@@ -171,7 +171,7 @@ A @figura:quadrado_vermelho_com_fonte_implícita mostra o uso desses parâmetros
 Caso você queira eliminar totalmente a descrição da fonte de uma imagem, defina o atributo `source` com o valor `false`, como na @figura:quadrado_vermelho_sem_fonte.
 Perceba, porém, que a @abnt exige que sempre seja descrita a fonte.
 
-#describe_figure(
+#format_figure_for_document(
   source: false,
   [
     #figure(
@@ -187,12 +187,12 @@ Perceba, porém, que a @abnt exige que sempre seja descrita a fonte.
   ],
 )
 
-O @texto:ismália_guimarães_1960 mostra o resultado do uso do ambiente `describe_figure()` preenchendo os parâmetros de fonte e nota.
-Nesse caso, é recomendado utilizar o comando `cite_prose` para incluir uma referência da bibliografia no formato de texto-livre.
+O @texto:ismália_guimarães_1960 mostra o resultado do uso do ambiente `format_figure_for_document()` preenchendo os parâmetros de fonte e nota.
+Nesse caso, é recomendado utilizar o função `cite_in_prose` para incluir uma referência da bibliografia no formato de texto-livre.
 
-#describe_figure(
+#format_figure_for_document(
   source: [
-    #cite_prose(<guimarães:1960:ismália>).
+    #cite_in_prose(<guimarães:1960:ismália>).
   ],
   note: [
     Alphonsus Guimarães foi um poeta brasileiro, conhecido por sua obra lírica e simbolista.
@@ -239,7 +239,7 @@ Para isso, basta definir o parâmetro `note` como uma lista de notas.
 Uma lista é representada com a abertura de parênteses, e cada item é separado com vírgula, como em: `(nota1, nota2)`.
 Observe o exemplo da @figura:retângulo_vermelho_com_múltiplas_notas.
 
-#describe_figure(
+#format_figure_for_document(
   note: (
     [
       #lorem(5)
@@ -264,12 +264,12 @@ Observe o exemplo da @figura:retângulo_vermelho_com_múltiplas_notas.
 
 === Posicionamento
 
-Para ilustrações que ficam mal posicionadas na página, como aquelas com altura muito elevada, pode-se utilizar o parâmetro `placement: auto` no ambiente `describe_figure()`, para que o Typst escolha automaticamente uma melhor posição.
+Para ilustrações que ficam mal posicionadas na página, como aquelas com altura muito elevada, pode-se utilizar o parâmetro `placement: auto` no ambiente `format_figure_for_document()`, para que o Typst escolha automaticamente uma melhor posição.
 
 A @figura:retângulo_vermelho_alto apresenta um retângulo vermelho com largura de 100% da página e altura de 20cm, com fonte de autoria e nota geradas automaticamente para ocupar mais de uma linha.
 Nela, o parâmetro `placement: auto` foi definido.
 
-#describe_figure(
+#format_figure_for_document(
   placement: auto,
   source: [
     #lorem(20)
@@ -306,7 +306,7 @@ Esta é a primeira sub-ilustração: @figura:primeira_sub-figura;
 esta é a segunda sub-ilustração: @figura:segunda_sub-figura; e
 esta é a terceira sub-ilustração: @figura:terceira_sub-figura.
 
-#describe_figure(
+#format_figure_for_document(
   source: [
     #lorem(20)
   ],
@@ -362,11 +362,11 @@ A seguir estão os tipos de ilustrações mais comuns, com exemplos de cada um.
 
 Uma figura deve ser inserida com o comando `image`, que recebe como parâmetro obrigatório o caminho do arquivo.
 
-Então, ela deve ser inserida dentro do ambiente `figure`, que, por sua vez, deve ser encapsulado no ambiente `describe_figure` para que a fonte e a nota sejam apresentadas corretamente.
+Então, ela deve ser inserida dentro do ambiente `figure`, que, por sua vez, deve ser encapsulado no ambiente `format_figure_for_document` para que a fonte e a nota sejam apresentadas corretamente.
 
 A @figura:quadrado_preto apresenta uma imagem importada do arquivo `./../../assets/images/black_square.png`, com largura de 10cm e altura ajustada proporcionalmente.
 
-#describe_figure(
+#format_figure_for_document(
   [
     #figure(
       caption: [
@@ -389,7 +389,7 @@ Para tal, deve-se utilizar no comando `figure` o parâmetro `kind: "board"` e o 
 Então, o conteúdo da ilustração deve ser uma tabela, que pode ser criada com o comando `table`.
 O @quadro:exemplo_de_quadro ilustra o uso esperado.
 
-#describe_figure(
+#format_figure_for_document(
   [
     #figure(
       kind: "board",
@@ -432,20 +432,20 @@ O @quadro:exemplo_de_quadro ilustra o uso esperado.
 A formatação de tabelas é definida pelas Normas de apresentação tabular do @ibge #cite(
   <ibge:1993:normas_apresentação_tabular>,
 ).
-Para incluí-las no documento, utilizamos os comandos `describe_figure` e `figure`.
+Para incluí-las no documento, utilizamos os comandos `format_figure_for_document` e `figure`.
 
-Dentro desse bloco, abrimos um ambiente de formatação da tabela com o comando `format_table`.
+Dentro desse bloco, abrimos um ambiente de formatação da tabela com o comando `format_table_for_document`.
 Dentro dele, utilizamos o ambiente `table`, definido pelo Typst.
 
 A @tabela:ingredientes se trata de uma tabela simples, com poucas linhas de dados, que representa quantidades de ingredientes para uma receita de bolo de chocolate.
 
-#describe_figure(
+#format_figure_for_document(
   note: [Não testamos essa receita.],
   [#figure(
     caption: "Quantidades dos ingredientes para uma receita de bolo de chocolate",
     block(
       width: 50%,
-      format_table(
+      format_table_for_document(
         body: table(
           columns: (5fr, 3fr),
           table.header([Ingrediente], [Quantidade]),
@@ -468,10 +468,10 @@ Já a @tabela:vendas_mensais é um exemplo de tabela longa, com muitas linhas, q
 Essa tabela utilizou os comandos `table.header` para criar seu cabeçalho e `table.footer` para seu rodapé.
 Dessa forma, ambos são incluídos em todas as páginas que a tabela ocupar.
 
-#describe_figure(
+#format_figure_for_document(
   [#figure(
     caption: "Dados de vendas mensais por região no Brasil (2023-2024)",
-    format_table(
+    format_table_for_document(
       body: table(
         columns: (1.25fr, 1fr, 1fr, 1fr, 1fr),
         table.header([Região], [Mês/Ano], [Vendas (R#sym.dollar)], [Unidades], [Crescimento (%)]),
@@ -591,12 +591,12 @@ Por exemplo, essa é a @equação:teorema_pitagórico e essa é a @equação:nú
 
 === Esquemas
 
-Além disso, caso deseje dar mais destaque a uma equação, você pode usar os comandos `describe_figure` e `figure` para criar um esquema de equações.
+Além disso, caso deseje dar mais destaque a uma equação, você pode usar os comandos `format_figure_for_document` e `figure` para criar um esquema de equações.
 
 Nessa caso, defina os seguinte atributos para o comando `figure`: `supplement: "Esquema"` e `kind: "scheme"`.
 Veja o exemplo do @esquema:soma.
 
-#describe_figure(
+#format_figure_for_document(
   // placement: auto,
 )[
   #figure(
@@ -628,18 +628,18 @@ Isso será interpretado pelo Typst como apenas um `\` que se deseja exibir.
 
 Esses ambientes são exemplificados pelo @esquema:uct_adaptada abaixo, que é composto pela @equação:uct_adaptada e sua descrição.
 
-#describe_figure(
+#format_figure_for_document(
   // placement: auto,
   source: [
     adaptado de
-    #cite_prose(
+    #cite_in_prose(
       <swiechowski:2022:monte_carlo_tree_search>,
-      supplement: [p.
+      supplement_of_citation: [p.
         2505],
     )
-    #cite_prose(
+    #cite_in_prose(
       <silver:2016:mastering_game_go>,
-      supplement: [p.
+      supplement_of_citation: [p.
         486],
     ).
   ],

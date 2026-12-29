@@ -1,7 +1,7 @@
 // # Block Quote Spacing in the Article Profile. Espaçamento de Citações em Bloco no Perfil de Artigo.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let document_metadata = (
+#let metadata_of_document = (
   main_language: (
     language: "pt-BR",
     document_title: (text: [Demonstração de espaçamento], subtitle: none),
@@ -17,16 +17,16 @@
 
 #show: it => quati-abnt.article.template(
   it,
-  document_metadata: document_metadata,
-  should_use_larger_text_instead_of_uppercase_to_highlight: true,
-  should_number_pages: false,
+  metadata: metadata_of_document,
+  highlight_heading_with_larger_text: true,
+  page_numbering_enabled: false,
 )
 
 #set page(paper: "a4")
 
 Um parágrafo em texto comum, com fonte de 12 pt e entrelinha simples.
 
-O próximo parágrafo comum deve começar sem espaço adicional entre parágrafos.
+O próximo parágrafo comum deve manter entre parágrafos o mesmo espaçamento da entrelinha simples.
 
 Este segundo parágrafo deve manter o tamanho de 12 pt e a entrelinha definida
 pelo perfil.
@@ -39,12 +39,12 @@ partir do tamanho do texto comum.
   A entrelinha simples continua calculada a partir
   do tamanho de 12 pt do fluxo externo, e não do tamanho reduzido aplicado à
   citação.
-  O afastamento depois do bloco deve ser calculado a partir da entrelinha
-  simples do texto comum do artigo.
+  O afastamento depois do bloco deve herdar o espaçamento entre parágrafos
+  do texto comum do artigo.
 ]
 
-O parágrafo após a citação deve recuperar o estilo do texto comum, sem espaço
-extra entre parágrafos.
+O parágrafo após a citação deve recuperar o estilo do texto comum e manter entre
+parágrafos o mesmo espaçamento da entrelinha simples.
 
 = Primeiro título com destaque por tamanho maior
 

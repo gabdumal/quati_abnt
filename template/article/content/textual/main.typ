@@ -24,7 +24,7 @@ Esta é a @seção:introdução, de introdução.
 
 == Ilustração
 
-#describe_figure(
+#format_figure_for_document(
   sticky: true,
   [
     #figure(
@@ -68,7 +68,7 @@ aliquam quaerat voluptatem.
 
 == Equações
 
-#describe_figure(
+#format_figure_for_document(
   // placement: auto,
 )[
   #figure(
@@ -91,7 +91,7 @@ aliquam quaerat voluptatem.
 Exemplo de uso de texto no glossário:
 @rn.
 
-Exemplo de uso de termo útil: #get_term("software").
+Exemplo de uso de termo útil: #term_for_key("software").
 
 = Fundamentação teórica <seção:fundamentação>
 

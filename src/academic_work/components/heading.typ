@@ -1,33 +1,33 @@
 // # Headings. Títulos.
 
-#import "../../common/components/heading.typ": format_heading as format_heading_from_common
-#import "page.typ": should_consider_only_odd_pages
+#import "../../common/components/heading.typ": format_heading_for_document as format_heading_from_common
+#import "page.typ": state_for_odd_page_filtering
 
-#let should_start_on_new_page = state(
-  "should_start_on_new_page",
+#let state_for_page_break_before_heading = state(
+  "state_for_page_break_before_heading",
   true,
 )
 
-#let not_start_on_new_page(
-  body,
+#let allow_content_to_continue_on_page(
+  it,
 ) = {
-  should_start_on_new_page.update(false)
-  body
-  should_start_on_new_page.update(true)
+  state_for_page_break_before_heading.update(false)
+  it
+  state_for_page_break_before_heading.update(true)
 }
 
-#let format_heading(
-  should_use_larger_text_instead_of_uppercase_to_highlight: false,
+#let format_heading_for_academic_work(
+  highlight_heading_with_larger_text: false,
   it,
 ) = context {
   // NBR 14724:2024 5.2.2.
 
-  let is_supplementary_heading = it.supplement == [Apêndice] or it.supplement == [Anexo]
+  let heading_is_supplementary_material = it.supplement == [Apêndice] or it.supplement == [Anexo]
 
-  if it.level == 1 and it.outlined and not is_supplementary_heading {
-    if should_start_on_new_page.get() {
+  if it.level == 1 and it.outlined and not heading_is_supplementary_material {
+    if state_for_page_break_before_heading.get() {
       // If considering odd/even pages, sections should start on odd pages
-      if not should_consider_only_odd_pages.get() {
+      if not state_for_odd_page_filtering.get() {
         pagebreak(weak: true, to: "odd")
       }
       pagebreak(weak: true)
@@ -35,7 +35,7 @@
   }
 
   format_heading_from_common(
-    should_use_larger_text_instead_of_uppercase_to_highlight: should_use_larger_text_instead_of_uppercase_to_highlight,
+    highlight_heading_with_larger_text: highlight_heading_with_larger_text,
     it,
   )
 }

@@ -6,7 +6,7 @@
 
 #let (
   editorial_note,
-  create_status_note,
+  create_note_for_status,
   todo_note,
   progress_note,
   done_note,
@@ -19,10 +19,10 @@
   it,
 ) => {
   let color = oklch(82.01%, 0.159, 323.15deg)
-  create_status_note(
+  create_note_for_status(
     fill: color,
     prefixes: prefixes,
-    status: "REVISAR",
+    label: "REVISAR",
     stroke: color.saturate(50%),
     it,
   )

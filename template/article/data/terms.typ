@@ -1,45 +1,45 @@
 // # Terms. Termos.
 
-#import "../packages.typ": quati-abnt.common.components.foreign_text, quati-abnt.common.components.get_term_in_list
+#import "../packages.typ": quati-abnt.common.components.format_text_for_foreign_language, quati-abnt.common.components.term_from_list
 
 
 // ## Definition. Definição.
-#let terms_entries = (
+#let term_entries = (
   (
     key: "link",
-    short: foreign_text[link],
-    short_capitalized: foreign_text[Link],
-    plural: foreign_text[links],
-    plural_capitalized: foreign_text[Links],
+    short: format_text_for_foreign_language[link],
+    short_capitalized: format_text_for_foreign_language[Link],
+    plural: format_text_for_foreign_language[links],
+    plural_capitalized: format_text_for_foreign_language[Links],
   ),
   (
     key: "script",
-    short: foreign_text[script],
-    plural: foreign_text[scripts],
+    short: format_text_for_foreign_language[script],
+    plural: format_text_for_foreign_language[scripts],
   ),
   (
     key: "software",
-    short: foreign_text[software],
+    short: format_text_for_foreign_language[software],
   ),
   (
     key: "web",
-    short: foreign_text[web],
+    short: format_text_for_foreign_language[web],
   ),
 )
 
 
 // ## Access. Acesso.
-#let get_term = (
+#let term_for_key = (
   capitalize: false,
   field: "short",
   plural: false,
-  term_key,
+  key,
 ) => {
-  get_term_in_list(
+  term_from_list(
     capitalize: capitalize,
     field: field,
     plural: plural,
-    terms_entries: terms_entries,
-    term_key: term_key,
+    entries: term_entries,
+    key: key,
   )
 }

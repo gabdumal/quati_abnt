@@ -1,60 +1,65 @@
 // # Opening. Abertura.
 
-#import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../common/components/title.typ": get_title_content, print_title
-#import "../../common/style.typ": leading_of_one, scale_for_larger_text, spacing_of_one_and_a_half
-#import "../../common/template.typ": should_use_larger_text_instead_of_uppercase_to_highlight_state
-#import "people.typ": print_people
-#import "../../common/components/document_metadata.typ": validate_document_metadata
+#import "../../common/components/font_family.typ": font_family_of_highlighted_text_state
+#import "../../common/components/title.typ": content_for_title, print_title_for_document
+#import "../../common/style.typ": (
+  line_leading_of_article_text, factor_of_one_and_a_half_line_spacing,
+  paragraph_spacing_of_article_text, font_scale_of_larger_text,
+  factor_of_single_line_spacing,
+)
+#import "../../common/template.typ": state_for_highlight_heading_with_larger_text
+#import "people.typ": print_people_for_article
+#import "../../common/components/document_metadata.typ": validate_metadata_for_document
 #import "../../common/components/validation.typ": require_array, require_dictionary
 
-#let include_opening(
+#let include_opening_for_article(
   authors: none,
-  document_metadata: none,
+  metadata: none,
 ) = context {
   require_array(authors, "authors", allow_empty: false)
-  require_dictionary(document_metadata, "document_metadata")
-  validate_document_metadata(document_metadata: document_metadata, profile: "article")
+  require_dictionary(metadata, "metadata")
+  validate_metadata_for_document(metadata: metadata, profile: "article")
 
   set text(
-    font: font_family_for_highlighted_text_state.get(),
+    font: font_family_of_highlighted_text_state.get(),
   )
   set par(
     first-line-indent: 0cm,
-    spacing: 0pt,
+    leading: line_leading_of_article_text,
+    spacing: paragraph_spacing_of_article_text,
   )
 
-  let common_text_size = text.size
-  let title_size = common_text_size
-  let should_use_larger_text_instead_of_uppercase_to_highlight = should_use_larger_text_instead_of_uppercase_to_highlight_state.get()
-  if should_use_larger_text_instead_of_uppercase_to_highlight {
-    title_size = common_text_size * scale_for_larger_text
+  let font_size_of_article_body = text.size
+  let font_size_of_article_title = font_size_of_article_body
+  let should_enlarge_article_title = state_for_highlight_heading_with_larger_text.get()
+  if should_enlarge_article_title {
+    font_size_of_article_title = font_size_of_article_body * font_scale_of_larger_text
   }
 
   block(
-    below: common_text_size * spacing_of_one_and_a_half,
+    below: font_size_of_article_body * factor_of_one_and_a_half_line_spacing,
     width: 100%,
   )[
     #align(center)[
-      #set text(size: title_size)
+      #set text(size: font_size_of_article_title)
       #set par(
-        leading: title_size * leading_of_one,
-        spacing: 0pt,
+        leading: font_size_of_article_title * factor_of_single_line_spacing,
+        spacing: font_size_of_article_title * factor_of_single_line_spacing,
       )
 
-      #hide[#heading(numbering: none, outlined: false, bookmarked: true)[#get_title_content(
-        title_language_metadata: document_metadata.main_language,
+      #hide[#heading(numbering: none, outlined: false, bookmarked: true)[#content_for_title(
+        metadata_of_title: metadata.main_language,
       )]]
-      #print_title(
-        title_language_metadata: document_metadata.main_language,
-        main_language: document_metadata.main_language,
+      #print_title_for_document(
+        metadata_of_title: metadata.main_language,
+        metadata_of_main_language: metadata.main_language,
       )
       #parbreak()
 
-      #for foreign_language in document_metadata.foreign_languages [
-        #print_title(
-          title_language_metadata: foreign_language,
-          main_language: document_metadata.main_language,
+      #for foreign_language in metadata.foreign_languages [
+        #print_title_for_document(
+          metadata_of_title: foreign_language,
+          metadata_of_main_language: metadata.main_language,
         )
         #parbreak()
       ]
@@ -63,7 +68,7 @@
   ]
 
   align(right)[
-    #print_people(people: authors)
+    #print_people_for_article(people: authors)
   ]
   parbreak()
 

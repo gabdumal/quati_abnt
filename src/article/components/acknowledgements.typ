@@ -2,19 +2,18 @@
 
 #import "../../common/components/validation.typ": require_content
 
-#let include_acknowledgements = (
-  element_title: "Agradecimentos",
-  body,
+#let include_acknowledgements_for_article = (
+  title: "Agradecimentos",
+  it,
 ) => {
-  require_content(element_title, "element_title")
-  require_content(body, "body")
+  require_content(title, "title")
+  require_content(it, "it")
 
   [
     #heading(
       numbering: none,
-    )[
-      #element_title
-    ]
-    #body
+      title,
+    )
+    #it
   ]
 }

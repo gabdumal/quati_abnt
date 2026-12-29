@@ -7,81 +7,82 @@
   require_optional_content, require_string,
 )
 
-// Validate the public subset of Glossarium's entry schema and remove `none`
-// sentinels from optional fields before forwarding entries to the dependency.
-// `custom` is intentionally opaque: Glossarium permits any value there.
-#let prepare_glossary_entries(
+// Validate Glossarium's public entry fields and omit `none` sentinels before forwarding.
+// The validation path identifies the source collection in diagnostics because this adapter
+// is shared by the glossary, abbreviation, and symbol collections.
+// `custom` remains opaque because Glossarium accepts any value there.
+#let prepare_entries_for_glossary(
   entries: none,
-  argument_name: "entries",
+  validation_path: "entries",
 ) = {
-  require_string(argument_name, "argument_name")
-  require_array(entries, argument_name, allow_empty: false)
+  require_string(validation_path, "validation_path")
+  require_array(entries, validation_path, allow_empty: false)
   entries
     .enumerate()
-    .map(((index, entry)) => {
-      let description = argument_name + "[" + str(index) + "]"
+    .map(((entry_index, glossary_entry)) => {
+      let validation_path_of_entry = validation_path + "[" + str(entry_index) + "]"
       require_dictionary_fields(
-        entry,
-        description,
+        glossary_entry,
+        validation_path_of_entry,
         ("key",),
         allowed_fields: ("key", "short", "long", "plural", "longplural", "custom", "description", "group"),
       )
-      require_string(entry.key, description + ".key")
-      for field in ("short", "long", "plural", "longplural", "description") {
-        if field in entry { require_optional_content(entry.at(field), description + "." + field) }
+      require_string(glossary_entry.key, validation_path_of_entry + ".key")
+      for field_name in ("short", "long", "plural", "longplural", "description") {
+        if field_name in glossary_entry { require_optional_content(glossary_entry.at(field_name), validation_path_of_entry + "." + field_name) }
       }
-      if "group" in entry and entry.group != none {
-        require_string(entry.group, description + ".group")
+      if "group" in glossary_entry and glossary_entry.group != none {
+        require_string(glossary_entry.group, validation_path_of_entry + ".group")
       }
       // Glossarium interprets an absent optional field as its default; passing
       // `none` as a present field bypasses that default, so strip sentinels here.
-      entry.filter(value => value != none)
+      glossary_entry.filter(field_value => field_value != none)
     })
 }
 
-#let include_glossary(
+#let include_glossary_for_document(
   disable_back_references: true,
   invisible: false,
-  print_gloss: none,
-  outlined: true,
-  element_title: "Glossário",
+  printer_for_entries: none,
+  outline: true,
+  title: "Glossário",
   entries: none,
 ) = context {
-  let prepared_entries = prepare_glossary_entries(entries: entries)
+  let entries_for_glossarium = prepare_entries_for_glossary(entries: entries)
   require_boolean(disable_back_references, "disable_back_references")
   require_boolean(invisible, "invisible")
-  require_boolean(outlined, "outlined")
-  require_content(element_title, "element_title")
-  if print_gloss != none { require_function(print_gloss, "print_gloss") }
+  require_boolean(outline, "outline")
+  require_content(title, "title")
+  if printer_for_entries != none { require_function(printer_for_entries, "printer_for_entries") }
 
-  let arguments = (
+  let options_for_glossarium = (
     deduplicate-back-references: true,
     description-separator: ". ",
     disable-back-references: disable_back_references,
     invisible: invisible,
   )
 
-  let print_glossary = if (print_gloss == none) {
+  let render_glossary = if (printer_for_entries == none) {
     () => glossarium.print-glossary(
-      ..arguments,
-      prepared_entries,
+      ..options_for_glossarium,
+      entries_for_glossarium,
     )
   } else {
     () => glossarium.print-glossary(
-      ..arguments,
-      user-print-gloss: print_gloss,
-      prepared_entries,
+      ..options_for_glossarium,
+      user-print-gloss: printer_for_entries,
+      entries_for_glossarium,
     )
   }
 
   if (invisible == false) {
     set heading(
       numbering: none,
-      outlined: outlined,
+      outlined: outline,
     )
-    heading(level: 1, element_title)
-    print_glossary()
+    heading(level: 1, title)
+    render_glossary()
   } else {
-    print_glossary()
+    render_glossary()
   }
 }

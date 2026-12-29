@@ -1,7 +1,7 @@
 // One main-language bundle and no foreign-language bundles.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let document_metadata = (
+#let metadata_of_document = (
   main_language: (
     language: "pt-BR",
     document_title: (text: [Título principal], subtitle: none),
@@ -17,11 +17,11 @@
 
 #show: it => quati-abnt.article.template(
   it,
-  document_metadata: document_metadata,
-  should_number_pages: false,
+  metadata: metadata_of_document,
+  page_numbering_enabled: false,
 )
 
-#quati-abnt.article.components.include_opening(
+#quati-abnt.article.components.include_opening_for_article(
   authors: (
     (
       first_name: [Grace],
@@ -30,6 +30,6 @@
       curriculum: [E-mail: #link("mailto:grace@example.invalid").],
     ),
   ),
-  document_metadata: document_metadata,
+  metadata: metadata_of_document,
 )
-#quati-abnt.article.components.include_abstracts(document_metadata: document_metadata)
+#quati-abnt.article.components.include_abstracts_for_article(metadata: metadata_of_document)

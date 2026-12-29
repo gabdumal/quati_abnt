@@ -1,7 +1,7 @@
 // This fixture is expected to fail metadata validation.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let document_metadata = (
+#let metadata_of_document = (
   main_language: (
     language: "pt-BR",
     document_title: (
@@ -15,13 +15,12 @@
       keywords: ("teste",),
     ),
   ),
-  foreign_languages: (
-  ),
+  foreign_languages: (),
 )
 #show: it => quati-abnt.academic_work.template(
   it,
-  document_metadata: document_metadata,
-  should_number_pages: false,
+  metadata: metadata_of_document,
+  page_numbering_enabled: false,
 )
 
 #title()

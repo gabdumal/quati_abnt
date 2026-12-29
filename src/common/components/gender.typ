@@ -2,17 +2,17 @@
 
 #import "validation.typ": require_boolean, require_one_of
 
-#let get_gender_ending(
+#let ending_for_gender(
   gender: none,
-  masculine_ends_with_vowel: true,
+  masculine_final_vowel: true,
   plural: false,
 ) = {
   require_one_of(gender, "gender", ("m", "f"))
-  require_boolean(masculine_ends_with_vowel, "masculine_ends_with_vowel")
+  require_boolean(masculine_final_vowel, "masculine_final_vowel")
   require_boolean(plural, "plural")
 
   if gender == "m" {
-    if masculine_ends_with_vowel {
+    if masculine_final_vowel {
       "o"
     } else {
       if plural {

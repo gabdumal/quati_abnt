@@ -4,9 +4,9 @@
 #import "../common/components/validation.typ": require_content, require_label, require_optional_content
 
 #let format_bibliography(
-  body,
+  it,
 ) = {
-  require_content(body, "body")
+  require_content(it, "it")
 
   set par(
     leading: 0.5em, // NBR 6023:2025, seção 6.3.
@@ -15,23 +15,23 @@
     first-line-indent: 0pt,
   )
 
-  body
+  it
 }
 
 
 // ## Configuration. Configuração.
 #let configure(
-  element_title: "Referências",
+  title: "Referências",
 ) = {
-  require_content(element_title, "element_title")
+  require_content(title, "title")
 
   // ### Document transformation. Transformação do documento.
-  let apply_bibliography = doc => {
+  let apply_bibliography_to_document = doc => {
     require_content(doc, "doc")
 
     set bibliography(
       style: "bibliography_style.csl",
-      title: element_title,
+      title: title,
     )
     show bibliography: it => format_bibliography(it)
 
@@ -40,19 +40,19 @@
 
   // ### Prose citation. Citação em prosa.
   // NBR 10520:2023, seção 6.1.
-  let cite_prose = (
+  let cite_in_prose = (
     key,
-    supplement: none,
-    authorless_title: none,
+    supplement_of_citation: none,
+    title_of_authorless_citation: none,
   ) => {
     require_label(key, "key")
-    require_optional_content(supplement, "supplement")
-    require_optional_content(authorless_title, "authorless_title")
+    require_optional_content(supplement_of_citation, "supplement_of_citation")
+    require_optional_content(title_of_authorless_citation, "title_of_authorless_citation")
 
-    let citation = cite(
+    let generated_citation = cite(
       key,
       form: "prose",
-      supplement: supplement,
+      supplement: supplement_of_citation,
       style: "bibliography_style_prose.csl",
     )
 
@@ -60,17 +60,17 @@
     // which bypasses CSL substitutes for authorless entries (issue #536).
     // NBR 10520:2023 §6.1.1.4 uses the title as the in-text entry element;
     // allow callers to supply it explicitly before the parenthesized date.
-    if authorless_title == none {
-      citation
+    if title_of_authorless_citation == none {
+      generated_citation
     } else {
-      let title = if type(authorless_title) == str {
-        text(authorless_title)
+      let narrative_citation_title = if type(title_of_authorless_citation) == str {
+        text(title_of_authorless_citation)
       } else {
-        authorless_title
+        title_of_authorless_citation
       }
-      title + [ ] + citation
+      narrative_citation_title + [ ] + generated_citation
     }
   }
 
-  (apply_bibliography, cite_prose)
+  (apply_bibliography_to_document, cite_in_prose)
 }

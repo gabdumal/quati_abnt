@@ -90,15 +90,15 @@ Sua instituição provavelmente fornecerá uma página em PDF para ser anexada a
 Nesse caso, coloque a página dentro da pasta `/academic_work/assets/documents`.
 Em seguida,
 + edite o arquivo `/academic_work/content/pre_textual.typ`
-+ de forma a não usar o comando `include_cataloging_in_publication`,
-+ mas sim o comando `include_custom_cataloging_in_publication`
++ de forma a não usar o comando `include_page_for_cataloging_in_publication`,
++ mas sim o comando `include_page_for_custom_cataloging_in_publication`
 + com o caminho referente à página a incluir.
 
 
 == Referências a outras seções
 
 É comum encerrar a introdução fazendo uma descrição da estrutura do projeto.
-Para isso, você pode definir e chamar os rótulos (ou #foreign_text[labels]) das seções e subseções.
+Para isso, você pode definir e chamar os rótulos (ou #format_text_for_foreign_language[labels]) das seções e subseções.
 Esses indicativos são definidos pela norma vigente da @abnt para numeração progressiva das seções.
 
 Um rótulo é aberto com o símbolo `<` e fechado com o símbolo `>`.

@@ -1,8 +1,8 @@
 // # Regras de citação no sistema autor-data.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
-#show: apply_bibliography
+#let (apply_bibliography_to_document, cite_in_prose) = quati-abnt.bibliography.configure()
+#show: apply_bibliography_to_document
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
@@ -23,7 +23,7 @@ um teste de formatação da lista de referências.
 
 Citação entre parênteses: #cite(<authier-revuz:1982:obra_citada>).
 
-Citação em forma narrativa: #cite_prose(<authier-revuz:1982:obra_citada>).
+Citação em forma narrativa: #cite_in_prose(<authier-revuz:1982:obra_citada>).
 
 Em uma citação direta, o localizador é indicado após o ano: #cite(<derrida:1967:citação_direta>, supplement: [p.
   293]).
@@ -35,7 +35,7 @@ Nome completo da instituição: #cite(<organização_mundial_da_saúde:2010:cita
 Sigla da instituição: #cite(<ibge:2011:publicação_institucional>, supplement: [p.
   3]).
 
-Citação em forma narrativa com indicação da pessoa jurídica: #cite_prose(
+Citação em forma narrativa com indicação da pessoa jurídica: #cite_in_prose(
   <organização_mundial_da_saúde:2010:citação_institucional>,
 ).
 
@@ -46,7 +46,7 @@ A instituição governamental da administração direta é indicada pelo nome do
 
 Citação entre parênteses: #cite(<brasil:1995:plano_diretor_reforma>).
 
-Citação em forma narrativa: #cite_prose(<brasil:1995:plano_diretor_reforma>).
+Citação em forma narrativa: #cite_in_prose(<brasil:1995:plano_diretor_reforma>).
 
 == 6.1.1.4 — Fontes sem autoria ou responsabilidade
 
@@ -56,7 +56,7 @@ Título constituído por uma palavra: #cite(<inglês:2012:guia_conversação>, s
 Na citação em forma narrativa de uma fonte sem autoria, o título é informado
 explicitamente porque o Hayagriva 0.10.1 não aplica o elemento de substituição
 do CSL nessa forma:
-#cite_prose(<inglês:2012:guia_conversação>, authorless_title: [Inglês], supplement: [p.
+#cite_in_prose(<inglês:2012:guia_conversação>, title_of_authorless_citation: [Inglês], supplement_of_citation: [p.
   7]).
 
 Título constituído por mais de uma palavra: indica-se a primeira palavra,
@@ -79,7 +79,7 @@ autor seguido de *et al.* para obras com quatro ou mais autores, tanto nas
 citações entre parênteses quanto nas citações em forma narrativa:
 #cite(<maciel:2019:artigo_com_quatro_autores>, supplement: [p.
   163]).
-#cite_prose(<maciel:2019:artigo_com_quatro_autores>, supplement: [p.
+#cite_in_prose(<maciel:2019:artigo_com_quatro_autores>, supplement_of_citation: [p.
   163]).
 
 == 6.1.3 — Citações entre parênteses
@@ -100,21 +100,21 @@ Pessoa jurídica com indicação de página: #cite(<comissão_das_comunidades_eu
 == 6.1.4 — Citações em forma narrativa
 
 Dois autores pessoas físicas são ligados pela conjunção *e*:
-#cite_prose(<oliveira:1943:obra_com_leonardos>, supplement: [p.
+#cite_in_prose(<oliveira:1943:obra_com_leonardos>, supplement_of_citation: [p.
   146]).
 
 Quatro ou mais autores são representados pelo primeiro autor seguido de *et al.*:
-#cite_prose(<grilli:1991:obra_com_quatro_autores>).
+#cite_in_prose(<grilli:1991:obra_com_quatro_autores>).
 
 A pessoa jurídica permanece integrada à frase:
-#cite_prose(<organização_para_cooperação_e_desenvolvimento_econômico:2015:publicação>, supplement: [p.
+#cite_in_prose(<organização_para_cooperação_e_desenvolvimento_econômico:2015:publicação>, supplement_of_citation: [p.
   18]).
 
 Dois autores são ligados por *e* na citação narrativa:
-#cite_prose(<merriam:1991:obra_com_caffarella>).
+#cite_in_prose(<merriam:1991:obra_com_caffarella>).
 
 Citação de uma pessoa física com localizador:
-#cite_prose(<bobbio:1995:obra_com_localizador>, supplement: [p.
+#cite_in_prose(<bobbio:1995:obra_com_localizador>, supplement_of_citation: [p.
   30]).
 
 == 6.1.5 — Autores com o mesmo sobrenome e o mesmo ano de publicação
@@ -123,21 +123,21 @@ As iniciais dos prenomes distinguem autores com o mesmo sobrenome e ano:
 #cite(<barbosa:1958:inicial_c>) #cite(<barbosa:1958:inicial_o>).
 
 A mesma distinção em citações narrativas:
-#cite_prose(<barbosa:1958:inicial_c>) e #cite_prose(<barbosa:1958:inicial_o>).
+#cite_in_prose(<barbosa:1958:inicial_c>) e #cite_in_prose(<barbosa:1958:inicial_o>).
 
 Quando as iniciais não forem suficientes para distinguir os autores, indicam-se
 os prenomes por extenso:
 #cite(<barbosa:1965:cássio>) #cite(<barbosa:1965:celso>).
 
 Citações narrativas para o mesmo caso:
-#cite_prose(<barbosa:1965:cássio>) e #cite_prose(<barbosa:1965:celso>).
+#cite_in_prose(<barbosa:1965:cássio>) e #cite_in_prose(<barbosa:1965:celso>).
 
 == 6.1.6 — Mesmo autor e mesmo ano de publicação
 
 Obras diferentes de um mesmo autor, publicadas no mesmo ano, recebem letras
 minúsculas após o ano em ambas as formas de citação.
 
-Citações narrativas: #cite_prose(<reeside:1927:primeira_obra>) e #cite_prose(<reeside:1927:segunda_obra>).
+Citações narrativas: #cite_in_prose(<reeside:1927:primeira_obra>) e #cite_in_prose(<reeside:1927:segunda_obra>).
 
 Citação entre parênteses: #cite(<reeside:1927:primeira_obra>) #cite(<reeside:1927:segunda_obra>).
 
@@ -153,7 +153,7 @@ O mesmo se aplica a obras dos mesmos três autores publicadas em anos diferentes
 #cite(<cruz:1998:obra_correa_costa>) #cite(<cruz:1999:obra_correa_costa>) #cite(<cruz:2000:obra_correa_costa>).
 
 Citação em forma narrativa:
-#cite_prose(<cruz:1998:obra_correa_costa>).
+#cite_in_prose(<cruz:1998:obra_correa_costa>).
 
 == 6.1.8 — Autores diferentes citados em conjunto
 

@@ -1,7 +1,7 @@
 // # Sobrescrita da cor dos hiperlinks.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#show: quati-abnt.links.configure(color_of_links: red)
+#show: quati-abnt.links.configure(color: red)
 #set text(lang: "pt", region: "BR")
 #set heading(numbering: "1")
 

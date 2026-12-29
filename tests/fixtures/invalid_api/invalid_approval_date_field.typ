@@ -15,15 +15,15 @@
   ),
 )
 
-#quati-abnt.academic_work.pages.include_approval_page(
+#quati-abnt.academic_work.pages.include_page_for_approval(
   authors: ((first_name: [Ana], last_name: [Silva], gender: "f"),),
-  document_metadata: metadata,
+  metadata: metadata,
   organization: (name: [Universidade], gender: "f"),
   type_of_work: (gender: "f"),
   advisors: ((first_name: [Maria], last_name: [Souza], gender: "f", prefix: [Prof.]),),
   examination_committee: (),
-  address: [Cidade],
-  year: [2026],
+  publication_address: [Cidade],
+  publication_year: [2026],
   custom_nature: [Natureza do trabalho.],
-  approval_date: (day: [01], month: [janeiro], year: [2026], yeer: [typo]),
+  approval_date: (day: [01], month: [janeiro], publication_year: [2026], yeer: [typo]),
 )

@@ -1,27 +1,27 @@
 // # Cataloging-in-publication. Ficha catalográfica.
 // NBR 14724:2024 4.2.1.1.2.
 
-#import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../../common/components/text.typ": capitalize_first_letter
-#import "../../../common/components/document_metadata.typ": get_abstract_for_language, validate_document_metadata
-#import "../../../common/components/title.typ": print_title
+#import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
+#import "../../../common/components/text.typ": capitalize_first_letter_of_content
+#import "../../../common/components/document_metadata.typ": abstract_for_language, validate_metadata_for_document
+#import "../../../common/components/title.typ": print_title_for_document
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_optional_one_of,
 )
-#import "../../../common/style.typ": font_size_for_smaller_text, simple_leading_for_smaller_text
-#import "../../components/advisors.typ": get_advisor_role, validate_advisor
-#import "../../components/heading.typ": not_start_on_new_page
+#import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
+#import "../../components/advisors.typ": role_of_advisor, validate_advisor_for_document
+#import "../../components/heading.typ": allow_content_to_continue_on_page
 #import "../../components/page.typ": (
-  not_count_page, not_number_page, quantity_of_counted_pages, should_consider_only_odd_pages,
+  exclude_page_from_document_page_count, suppress_page_number_for_page, page_counter_of_document, state_for_odd_page_filtering,
 )
-#import "../../components/people.typ": get_person_name_fields, print_people, print_person
+#import "../../components/people.typ": name_fields_of_person, print_people_for_academic_work, print_person_for_academic_work
 
-#let page_definitions(
+#let define_page_layout(
   authors: none,
-  document_metadata: none,
+  metadata: none,
   volume_number: none,
-  address: none,
-  year: none,
+  publication_address: none,
+  publication_year: none,
   advisors: none,
   type_of_work: none,
   degree: none,
@@ -31,10 +31,10 @@
 ) = page()[
   #set align(center + bottom)
   #set text(
-    font: font_family_for_highlighted_text_state.get(),
-    size: font_size_for_smaller_text,
+    font: font_family_of_highlighted_text_state.get(),
+    size: font_size_of_smaller_text,
   )
-  #set par(first-line-indent: 0.5cm, leading: simple_leading_for_smaller_text, spacing: 0pt)
+  #set par(first-line-indent: 0.5cm, leading: line_leading_of_smaller_text, spacing: 0pt)
 
   #box(
     stroke: (thickness: auto),
@@ -47,44 +47,44 @@
   )[
     #set align(start + horizon)
 
-    #print_person(person: authors.first(), last_name_first: true).
+    #print_person_for_academic_work(person: authors.first(), surname_first: true).
     #parbreak()
 
-    #print_title(
-      title_language_metadata: document_metadata.main_language,
-      main_language: document_metadata.main_language,
-      with_weight: false,
+    #print_title_for_document(
+      metadata_of_title: metadata.main_language,
+      metadata_of_main_language: metadata.main_language,
+      bold: false,
     )
     #sym.slash
-    #print_people(people: authors).
+    #print_people_for_academic_work(people: authors).
     #sym.dash.en
     #if volume_number != none { "v. " + volume_number + sym.space + sym.dash.en }
-    #address,
-    #year.
+    #publication_address,
+    #publication_year.
 
-    #context { quantity_of_counted_pages.final() }
-    #if should_consider_only_odd_pages.get() [f.] else [p.]
+    #context { page_counter_of_document.final() }
+    #if state_for_odd_page_filtering.get() [f.] else [p.]
     #if (counter(figure.where(kind: image)).final().first() > 0) [: il.]
     #parbreak()#linebreak()
 
-    #let is_first_advisor = true
-    #for advisor in advisors {
+    #let advisor_is_first_in_list = true
+    #for advisor_record in advisors {
       [
-        #capitalize_first_letter(
-          get_advisor_role(
-            gender: advisor.gender,
-            is_co_advisor: not is_first_advisor,
+        #capitalize_first_letter_of_content(
+          role_of_advisor(
+            gender: advisor_record.gender,
+            co_advisor: not advisor_is_first_in_list,
           ),
         ):
-        #print_person(
-          person: get_person_name_fields(
-            person: advisor,
-            argument_name: "advisor",
+        #print_person_for_academic_work(
+          person: name_fields_of_person(
+            person: advisor_record,
+            validation_path: "advisor",
           ),
         )
         #parbreak()
       ]
-      is_first_advisor = false
+      advisor_is_first_in_list = false
     }
 
     #type_of_work.name
@@ -93,45 +93,45 @@
     #organization.name#if institution != none { [, #institution.name] }.
     #if program != none { [#program.name,] }
     #if volume_number != none { "v. " + volume_number + sym.comma }
-    #year.
+    #publication_year.
     #parbreak()#linebreak()
 
-    #let main_language_abstract = get_abstract_for_language(
-      document_metadata: document_metadata,
-      language_tag: document_metadata.main_language.language,
+    #let metadata_of_abstract_for_main_language = abstract_for_language(
+      metadata: metadata,
+      language_tag: metadata.main_language.language,
     )
-    #let keywords_counter = 1
-    #for keyword in main_language_abstract.keywords {
-      numbering("1. ", keywords_counter)
-      [#capitalize_first_letter(keyword). ]
-      keywords_counter += 1
+    #let keyword_number = 1
+    #for keyword_content in metadata_of_abstract_for_main_language.keywords {
+      numbering("1. ", keyword_number)
+      [#capitalize_first_letter_of_content(keyword_content). ]
+      keyword_number += 1
     }
-    #let notes_counter = 1
-    #for advisor in advisors {
-      numbering("I. ", notes_counter)
-      [#print_person(person: get_person_name_fields(person: advisor, argument_name: "advisor"), last_name_first: true),
-        #if notes_counter > 1 { "co" }orient.
+    #let cataloging_note_number = 1
+    #for advisor_record in advisors {
+      numbering("I. ", cataloging_note_number)
+      [#print_person_for_academic_work(person: name_fields_of_person(person: advisor_record, validation_path: "advisor"), surname_first: true),
+        #if cataloging_note_number > 1 { "co" }orient.
       ]
-      notes_counter += 1
+      cataloging_note_number += 1
     }
     #if institution != none {
-      numbering("I. ", notes_counter)
+      numbering("I. ", cataloging_note_number)
       [#institution.name.]
-      notes_counter += 1
+      cataloging_note_number += 1
     }
     #{
-      numbering("I. ", notes_counter)
+      numbering("I. ", cataloging_note_number)
       [Título.]
     }
   ]
 ]
 
-#let include_cataloging_in_publication(
+#let include_page_for_cataloging_in_publication(
   authors: none,
-  document_metadata: none,
+  metadata: none,
   volume_number: none,
-  address: none,
-  year: none,
+  publication_address: none,
+  publication_year: none,
   advisors: none,
   type_of_work: none,
   degree: none,
@@ -140,13 +140,13 @@
   program: none,
 ) = context {
   require_array(authors, "authors", allow_empty: false)
-  require_dictionary(document_metadata, "document_metadata")
-  validate_document_metadata(document_metadata: document_metadata, profile: "academic_work")
-  require_content(address, "address")
-  require_content(year, "year")
+  require_dictionary(metadata, "metadata")
+  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
+  require_content(publication_address, "publication_address")
+  require_content(publication_year, "publication_year")
   require_array(advisors, "advisors", allow_empty: false)
-  for index in range(advisors.len()) {
-    validate_advisor(advisors.at(index), argument_name: "advisors[" + str(index) + "]")
+  for advisor_index in range(advisors.len()) {
+    validate_advisor_for_document(advisors.at(advisor_index), validation_path: "advisors[" + str(advisor_index) + "]")
   }
   require_dictionary_fields(type_of_work, "type_of_work", ("name",), allowed_fields: ("name", "gender"))
   require_content(type_of_work.name, "type_of_work.name")
@@ -178,16 +178,16 @@
     if "gender" in program { require_optional_one_of(program.gender, "program.gender", ("m", "f")) }
   }
 
-  not_number_page(
-    not_start_on_new_page()[
+  suppress_page_number_for_page(
+    allow_content_to_continue_on_page()[
       // The UFJF manual (2023), section 2.4, excludes cataloging data from the page count.
-      #not_count_page(
-        page_definitions(
+      #exclude_page_from_document_page_count(
+        define_page_layout(
           authors: authors,
-          document_metadata: document_metadata,
+          metadata: metadata,
           volume_number: volume_number,
-          address: address,
-          year: year,
+          publication_address: publication_address,
+          publication_year: publication_year,
           advisors: advisors,
           type_of_work: type_of_work,
           degree: degree,

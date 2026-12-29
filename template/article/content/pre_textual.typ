@@ -1,17 +1,17 @@
 // # Pre-textual elements. Elementos pré-textuais.
 
-#import "../data/data.typ": authors, document_metadata
+#import "../data/data.typ": authors, metadata_of_document
 #import "../components.typ": *
 #import "../packages.typ": (
-  glossarium, quati-abnt.article.components.include_abstracts, quati-abnt.article.components.include_opening,
+  glossarium, quati-abnt.article.components.include_abstracts_for_article, quati-abnt.article.components.include_opening_for_article,
 )
 
 
 // ## Display. Exibição.
 
-#include_opening(
+#include_opening_for_article(
   authors: authors,
-  document_metadata: document_metadata,
+  metadata: metadata_of_document,
 )
 
-#include_abstracts(document_metadata: document_metadata)
+#include_abstracts_for_article(metadata: metadata_of_document)

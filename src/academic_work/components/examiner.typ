@@ -1,12 +1,12 @@
 // # Examiner Signature. Assinatura do examinador.
 // NBR 14724:2024 4.2.1.3
 
-#import "../../common/components/text.typ": capitalize_first_letter
+#import "../../common/components/text.typ": capitalize_first_letter_of_content
 #import "../../common/components/validation.typ": require_content, require_dictionary_fields, require_optional_one_of
-#import "../../common/style.typ": leading_for_common_text
-#import "../components/people.typ": get_person_name_fields, print_person
+#import "../../common/style.typ": line_leading_of_academic_work_text
+#import "../components/people.typ": name_fields_of_person, print_person_for_academic_work
 
-#let print_examiner(
+#let print_examiner_for_academic_work(
   examiner: none,
   role: none,
 ) = {
@@ -34,16 +34,16 @@
   block(
     above: 1.5cm,
   )[
-    #block(below: leading_for_common_text)[#line(length: 100%)]
+    #block(below: line_leading_of_academic_work_text)[#line(length: 100%)]
     #par()[
       #examiner.prefix
-      #print_person(
-        person: get_person_name_fields(
+      #print_person_for_academic_work(
+        person: name_fields_of_person(
           person: examiner,
-          argument_name: "examiner",
+          validation_path: "examiner",
         ),
       )
-      #if role != none [#sym.dash.en #capitalize_first_letter(role)]
+      #if role != none [#sym.dash.en #capitalize_first_letter_of_content(role)]
       #linebreak()
       #examiner.organization.name
     ]

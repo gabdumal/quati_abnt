@@ -4,8 +4,8 @@
 #set page(paper: "a4", margin: 1cm)
 #set text(font: "Liberation Serif", size: 14pt, lang: "pt", region: "BR")
 
-#let (todo_note: visible_todo_note) = quati-abnt.editorial_notes.configure(display: true)
-#let (todo_note: hidden_todo_note) = quati-abnt.editorial_notes.configure(display: false)
+#let (todo_note: visible_todo_note) = quati-abnt.editorial_notes.configure(visible: true)
+#let (todo_note: hidden_todo_note) = quati-abnt.editorial_notes.configure(visible: false)
 
 = Configuração de visibilidade
 

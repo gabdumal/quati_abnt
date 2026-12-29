@@ -1,44 +1,46 @@
 // # Quotes. Citações.
 // NBR 10520:2023 7.1, 7.1.1.
 
-#import "../common/style.typ": leading_of_one, scale_for_smaller_text
+#import "../common/style.typ": factor_of_single_line_spacing, font_scale_of_smaller_text
 #import "../common/components/validation.typ": require_boolean, require_content
 
 
 // ## Formatting. Formatação.
-#let format_quote(
+#let format_quotation(
   it,
   attribution: none,
-  indent: true,
-  smaller_text: true,
+  indentation: true,
+  smaller_font: true,
 ) = context {
   require_content(it, "it")
-  require_boolean(indent, "indent")
-  require_boolean(smaller_text, "smaller_text")
+  require_boolean(indentation, "indentation")
+  require_boolean(smaller_font, "smaller_font")
   if attribution != none { require_content(attribution, "attribution") }
 
   // Resolve all relative dimensions against the surrounding text, not the reduced quotation size.
-  let common_text_size = text.size
-  let quote_font_size = if smaller_text {
-    common_text_size * scale_for_smaller_text
+  let font_size_of_surrounding_text = text.size
+  let font_size_of_quotation = if smaller_font {
+    font_size_of_surrounding_text * font_scale_of_smaller_text
   } else {
-    common_text_size
+    font_size_of_surrounding_text
   }
-  let block_spacing = par.leading * 2
+  let line_leading_of_quotation = font_size_of_surrounding_text * factor_of_single_line_spacing
+  let paragraph_spacing_of_quotation = line_leading_of_quotation
+
   block(
-    above: block_spacing,
-    below: block_spacing,
+    above: auto,
+    below: auto,
     breakable: true,
     width: 100%,
   )[
-    #set text(size: quote_font_size)
+    #set text(size: font_size_of_quotation)
     #set par(
       first-line-indent: 0pt,
-      leading: common_text_size * leading_of_one,
-      spacing: 0pt,
+      leading: line_leading_of_quotation,
+      spacing: paragraph_spacing_of_quotation,
     )
 
-    #pad(left: if indent { 4cm } else { 0cm })[
+    #pad(left: if indentation { 4cm } else { 0cm })[
       #it
       #if attribution != none [#attribution]
     ]
@@ -52,7 +54,7 @@
 
   show quote: quote_element => {
     if quote_element.block {
-      format_quote(
+      format_quotation(
         quote_element.body,
         attribution: quote_element.attribution,
       )

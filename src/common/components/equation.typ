@@ -1,48 +1,48 @@
 // # Equation. Equação.
 // NBR 14724:2024 5.7
 
-#import "../components/font_family.typ": font_family_for_math_text_state
-#import "validation.typ": fail_argument, require_content, require_one_of, require_relative_width
+#import "../components/font_family.typ": font_family_of_math_text_state
+#import "validation.typ": fail_validation, require_content, require_one_of, require_relative_width
 
 #let equation(
   placement: none,
   width: auto,
-  body,
+  it,
 ) = context {
   require_one_of(placement, "placement", (none, auto, top, bottom))
   require_relative_width(width, "width")
-  require_content(body, "body")
+  require_content(it, "it")
 
   set text(
-    font: font_family_for_math_text_state.get(),
+    font: font_family_of_math_text_state.get(),
   )
 
-  let equation_block = align(
+  let block_of_equation_for_output = align(
     center,
     block(
       sticky: true,
       width: width,
       align(
         start,
-        body,
+        it,
       ),
     ),
   )
 
   if placement == none {
-    equation_block
+    block_of_equation_for_output
   } else {
-    let alignment = if placement == auto {
+    let alignment_of_floating_equation = if placement == auto {
       auto
     } else if (placement == top or placement == bottom) {
       placement + center
     } else {
-      fail_argument("placement", "expected one of none, auto, top, or bottom.")
+      fail_validation("placement", "expected one of none, auto, top, or bottom.")
     }
     place(
-      alignment,
+      alignment_of_floating_equation,
       float: true,
-      equation_block,
+      block_of_equation_for_output,
     )
   }
 }

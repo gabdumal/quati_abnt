@@ -1,35 +1,35 @@
 // # Cover. Capa.
 // NBR 14724:2024 4.1.1
 
-#import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../../common/components/title.typ": get_title_content, print_title
-#import "../../components/heading.typ": not_start_on_new_page
-#import "../../components/institutional_information.typ": print_institutional_information
-#import "../../components/page.typ": not_count_page, not_number_page, should_consider_only_odd_pages
-#import "../../components/people.typ": print_people
-#import "../../../common/components/document_metadata.typ": validate_document_metadata
+#import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
+#import "../../../common/components/title.typ": content_for_title, print_title_for_document
+#import "../../components/heading.typ": allow_content_to_continue_on_page
+#import "../../components/institutional_information.typ": print_institutional_information_for_academic_work
+#import "../../components/page.typ": exclude_page_from_document_page_count, suppress_page_number_for_page, state_for_odd_page_filtering
+#import "../../components/people.typ": print_people_for_academic_work
+#import "../../../common/components/document_metadata.typ": validate_metadata_for_document
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_optional_one_of,
 )
 
-#let include_cover(
+#let include_page_for_cover(
   organization: none,
   institution: none,
   program: none,
   authors: none,
-  document_metadata: none,
+  metadata: none,
   volume_number: none,
-  address: none,
-  year: none,
+  publication_address: none,
+  publication_year: none,
 ) = context {
   require_array(authors, "authors", allow_empty: false)
   require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
   require_content(organization.name, "organization.name")
   if "gender" in organization { require_optional_one_of(organization.gender, "organization.gender", ("m", "f")) }
-  require_dictionary(document_metadata, "document_metadata")
-  validate_document_metadata(document_metadata: document_metadata, profile: "academic_work")
-  require_content(address, "address")
-  require_content(year, "year")
+  require_dictionary(metadata, "metadata")
+  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
+  require_content(publication_address, "publication_address")
+  require_content(publication_year, "publication_year")
   if institution != none {
     require_dictionary_fields(institution, "institution", ("name",), allowed_fields: ("name", "gender"))
     require_content(institution.name, "institution.name")
@@ -42,21 +42,21 @@
   }
   if volume_number != none { require_content(volume_number, "volume_number") }
 
-  not_number_page(
-    not_count_page(
-      not_start_on_new_page()[
+  suppress_page_number_for_page(
+    exclude_page_from_document_page_count(
+      allow_content_to_continue_on_page()[
         #page()[
           #set align(center)
           #set par(spacing: 0pt)
           #set text(
-            font: font_family_for_highlighted_text_state.get(),
+            font: font_family_of_highlighted_text_state.get(),
           )
 
           // Institutional information
           #text(
             weight: "bold",
           )[
-            #print_institutional_information(
+            #print_institutional_information_for_academic_work(
               organization: organization,
               program: program,
               institution: institution,
@@ -67,7 +67,7 @@
 
           // Authors
           #strong[
-            #print_people(
+            #print_people_for_academic_work(
               people: authors,
             )
           ]
@@ -75,10 +75,10 @@
           #v(0.5fr)
 
           // Cover titles belong in PDF navigation, not the printed table of contents.
-          #hide[#heading(numbering: none, outlined: false, bookmarked: true)[#get_title_content(title_language_metadata: document_metadata.main_language)]]
-          #print_title(
-            title_language_metadata: document_metadata.main_language,
-            main_language: document_metadata.main_language,
+          #hide[#heading(numbering: none, outlined: false, bookmarked: true)[#content_for_title(metadata_of_title: metadata.main_language)]]
+          #print_title_for_document(
+            metadata_of_title: metadata.main_language,
+            metadata_of_main_language: metadata.main_language,
           )
 
           #v(1fr)
@@ -88,12 +88,12 @@
             Volume #volume_number
             #parbreak()
           ]
-          #address
+          #publication_address
           #linebreak()
-          #year
+          #publication_year
         ]
 
-        #if not should_consider_only_odd_pages.get() {
+        #if not state_for_odd_page_filtering.get() {
           pagebreak(weak: true, to: "odd")
         }
       ],

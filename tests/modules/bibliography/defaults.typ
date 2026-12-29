@@ -1,8 +1,8 @@
 // # Configuração padrão do módulo de referências.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
-#show: apply_bibliography
+#let (apply_bibliography_to_document, cite_in_prose) = quati-abnt.bibliography.configure()
+#show: apply_bibliography_to_document
 
 #set page(paper: "a4", margin: 2cm)
 #set text(lang: "pt", region: "BR")
@@ -11,6 +11,7 @@
 
 Citação entre parênteses: #cite(<typst:2026:documentation>).
 
-Citação em forma narrativa: #cite_prose(<typst:2026:documentation>, supplement: [p. 12]).
+Citação em forma narrativa: #cite_in_prose(<typst:2026:documentation>, supplement_of_citation: [p.
+  12]).
 
 #bibliography("../../fixtures/references.bib")

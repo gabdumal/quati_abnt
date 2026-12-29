@@ -1,80 +1,80 @@
 // # Advisors. Orientadores.
 
-#import "../../common/components/text.typ": capitalize_first_letter
+#import "../../common/components/text.typ": capitalize_first_letter_of_content
 #import "../../common/components/validation.typ": (
   require_array, require_boolean, require_content, require_dictionary_fields, require_one_of, require_optional_content,
   require_optional_one_of,
 )
-#import "../components/people.typ": get_person_name_fields, print_person
+#import "../components/people.typ": name_fields_of_person, print_person_for_academic_work
 
-#let get_advisor_role(
+#let role_of_advisor(
   gender: none,
-  is_co_advisor: false,
+  co_advisor: false,
 ) = {
   require_one_of(gender, "gender", ("m", "f"))
-  require_boolean(is_co_advisor, "is_co_advisor")
+  require_boolean(co_advisor, "co_advisor")
 
-  if is_co_advisor { "co" }
+  if co_advisor { "co" }
   "orientador"
   if gender == "f" { "a" }
 }
 
-#let validate_advisor(advisor, argument_name: "advisor") = {
+#let validate_advisor_for_document(advisor_record, validation_path: "advisor") = {
   require_dictionary_fields(
-    advisor,
-    argument_name,
+    advisor_record,
+    validation_path,
     ("gender", "prefix", "first_name", "last_name"),
     allowed_fields: ("gender", "prefix", "first_name", "middle_name", "last_name", "organization"),
   )
-  require_one_of(advisor.gender, argument_name + ".gender", ("m", "f"))
-  require_content(advisor.prefix, argument_name + ".prefix")
-  require_content(advisor.first_name, argument_name + ".first_name")
-  require_content(advisor.last_name, argument_name + ".last_name")
-  if "middle_name" in advisor {
-    require_optional_content(advisor.middle_name, argument_name + ".middle_name")
+  require_one_of(advisor_record.gender, validation_path + ".gender", ("m", "f"))
+  require_content(advisor_record.prefix, validation_path + ".prefix")
+  require_content(advisor_record.first_name, validation_path + ".first_name")
+  require_content(advisor_record.last_name, validation_path + ".last_name")
+  if "middle_name" in advisor_record {
+    require_optional_content(advisor_record.middle_name, validation_path + ".middle_name")
   }
-  if "organization" in advisor and advisor.organization != none {
+  if "organization" in advisor_record and advisor_record.organization != none {
     require_dictionary_fields(
-      advisor.organization,
-      argument_name + ".organization",
+      advisor_record.organization,
+      validation_path + ".organization",
       ("name",),
       allowed_fields: ("name", "gender"),
     )
-    require_content(advisor.organization.name, argument_name + ".organization.name")
-    if "gender" in advisor.organization {
-      require_optional_one_of(advisor.organization.gender, argument_name + ".organization.gender", ("m", "f"))
+    require_content(advisor_record.organization.name, validation_path + ".organization.name")
+    if "gender" in advisor_record.organization {
+      require_optional_one_of(advisor_record.organization.gender, validation_path + ".organization.gender", ("m", "f"))
     }
   }
   none
 }
 
-#let print_advisors = (
+#let print_advisors_for_academic_work = (
   advisors: none,
 ) => {
   require_array(advisors, "advisors", allow_empty: false)
 
-  let is_first_advisor = true
-  for index in range(advisors.len()) {
-    let advisor = advisors.at(index)
-    let argument_name = "advisors[" + str(index) + "]"
-    validate_advisor(advisor, argument_name: argument_name)
+  let advisor_is_first_in_list = true
+  for advisor_index in range(advisors.len()) {
+    let advisor_record = advisors.at(advisor_index)
+    let validation_path = "advisors[" + str(advisor_index) + "]"
+    validate_advisor_for_document(advisor_record, validation_path: validation_path)
 
     [
-      #capitalize_first_letter(
-        get_advisor_role(
-          gender: advisor.gender,
-          is_co_advisor: not is_first_advisor,
+      #capitalize_first_letter_of_content(
+        role_of_advisor(
+          gender: advisor_record.gender,
+          co_advisor: not advisor_is_first_in_list,
         ),
       ):
-      #advisor.prefix
-      #print_person(
-        person: get_person_name_fields(
-          person: advisor,
-          argument_name: argument_name,
+      #advisor_record.prefix
+      #print_person_for_academic_work(
+        person: name_fields_of_person(
+          person: advisor_record,
+          validation_path: validation_path,
         ),
       )
       #linebreak()
     ]
-    is_first_advisor = false
+    advisor_is_first_in_list = false
   }
 }

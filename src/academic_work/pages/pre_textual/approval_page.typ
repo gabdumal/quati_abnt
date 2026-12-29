@@ -1,45 +1,46 @@
 // # Approval page. Folha de aprovação.
 // NBR 14724:2024 4.2.1.3, NBR 14724:2024 5.2.4
 
-#import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../../../common/components/gender.typ": get_gender_ending
-#import "../../../common/components/title.typ": print_title
+#import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
+#import "../../../common/components/gender.typ": ending_for_gender
+#import "../../../common/components/title.typ": print_title_for_document
 #import "../../../common/style.typ": (
-  font_size_for_larger_text, font_size_for_smaller_text, leading_for_larger_text, simple_leading_for_smaller_text,
+  line_leading_of_larger_text, line_leading_of_smaller_text, paragraph_spacing_of_larger_text,
+  font_size_of_larger_text, font_size_of_smaller_text,
 )
-#import "../../../common/template.typ": should_use_larger_text_instead_of_uppercase_to_highlight_state
-#import "../../components/advisors.typ": get_advisor_role
-#import "../../components/examiner.typ": print_examiner
-#import "../../components/heading.typ": not_start_on_new_page
-#import "../../components/nature.typ": print_nature
-#import "../../components/page.typ": not_number_page, should_consider_only_odd_pages
-#import "../../components/people.typ": print_people
-#import "../../../common/components/document_metadata.typ": validate_document_metadata
+#import "../../../common/template.typ": state_for_highlight_heading_with_larger_text
+#import "../../components/advisors.typ": role_of_advisor
+#import "../../components/examiner.typ": print_examiner_for_academic_work
+#import "../../components/heading.typ": allow_content_to_continue_on_page
+#import "../../components/nature.typ": print_nature_for_academic_work
+#import "../../components/page.typ": suppress_page_number_for_page, state_for_odd_page_filtering
+#import "../../components/people.typ": print_people_for_academic_work
+#import "../../../common/components/document_metadata.typ": validate_metadata_for_document
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
   require_optional_content, require_optional_one_of,
 )
 
-#let include_approval_page(
+#let include_page_for_approval(
   authors: none,
-  document_metadata: none,
+  metadata: none,
   volume_number: none,
   organization: none,
   program: none,
   type_of_work: none,
   degree: none,
-  degree_topic: none,
+  topic: none,
   area_of_concentration: none,
   advisors: none,
   examination_committee: none,
-  address: none,
-  year: none,
+  publication_address: none,
+  publication_year: none,
   custom_nature: none,
   approval_date: none,
 ) = context {
   require_array(authors, "authors", allow_empty: false)
-  require_dictionary(document_metadata, "document_metadata")
-  validate_document_metadata(document_metadata: document_metadata, profile: "academic_work")
+  require_dictionary(metadata, "metadata")
+  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
   require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
   require_content(organization.name, "organization.name")
   if custom_nature == none {
@@ -52,16 +53,16 @@
   if "name" in type_of_work { require_optional_content(type_of_work.name, "type_of_work.name") }
   require_array(advisors, "advisors", allow_empty: false)
   require_array(examination_committee, "examination_committee")
-  require_content(address, "address")
-  require_content(year, "year")
+  require_content(publication_address, "publication_address")
+  require_content(publication_year, "publication_year")
   require_dictionary_fields(
     approval_date,
     "approval_date",
     ("day", "month", "year"),
     allowed_fields: ("day", "month", "year"),
   )
-  for field in ("day", "month", "year") {
-    require_content(approval_date.at(field, default: none), "approval_date." + field)
+  for date_field_name in ("day", "month", "year") {
+    require_content(approval_date.at(date_field_name, default: none), "approval_date." + date_field_name)
   }
   if volume_number != none { require_content(volume_number, "volume_number") }
   if area_of_concentration != none { require_content(area_of_concentration, "area_of_concentration") }
@@ -83,26 +84,26 @@
     require_content(degree.title.masculine, "degree.title.masculine")
     require_content(degree.title.feminine, "degree.title.feminine")
   }
-  if degree_topic != none { require_content(degree_topic, "degree_topic") }
+  if topic != none { require_content(topic, "topic") }
   if custom_nature == none {
     require_dictionary_fields(program, "program", ("name", "gender"), allowed_fields: ("name", "gender"))
     require_dictionary_fields(degree, "degree", ("name", "title"), allowed_fields: ("name", "title"))
-    require_content(degree_topic, "degree_topic")
+    require_content(topic, "topic")
   }
 
-  not_number_page(
-    not_start_on_new_page()[
+  suppress_page_number_for_page(
+    allow_content_to_continue_on_page()[
       #page()[
         // Approval page should not have title or numbering.
         #set align(center)
         #set par(spacing: 0pt)
         #set text(
-          font: font_family_for_highlighted_text_state.get(),
+          font: font_family_of_highlighted_text_state.get(),
         )
 
         // Authors
         #strong[
-          #print_people(
+          #print_people_for_academic_work(
             people: authors,
           )
         ]
@@ -110,9 +111,9 @@
         #v(0.25fr)
 
         // Title
-        #print_title(
-          title_language_metadata: document_metadata.main_language,
-          main_language: document_metadata.main_language,
+        #print_title_for_document(
+          metadata_of_title: metadata.main_language,
+          metadata_of_main_language: metadata.main_language,
         )
 
         #if volume_number != none [
@@ -126,22 +127,22 @@
           #box(width: 50%)[
             #set align(start)
             #set text(
-              size: font_size_for_smaller_text,
+              size: font_size_of_smaller_text,
             )
             #set par(
-              leading: simple_leading_for_smaller_text,
+              leading: line_leading_of_smaller_text,
               spacing: 0pt,
             )
             #if custom_nature != none [
               #custom_nature
             ] else [
-              #print_nature(
+              #print_nature_for_academic_work(
                 authors: authors,
                 organization: organization,
                 program: program,
                 type_of_work: type_of_work,
                 degree: degree,
-                degree_topic: degree_topic,
+                topic: topic,
                 area_of_concentration: area_of_concentration,
               )
             ]
@@ -152,7 +153,7 @@
 
         #align(start)[
           #set par(first-line-indent: 0cm)
-          Aprovad#get_gender_ending(gender: type_of_work.gender) em
+          Aprovad#ending_for_gender(gender: type_of_work.gender) em
           #approval_date.day
           de #approval_date.month
           de #approval_date.year
@@ -163,42 +164,42 @@
         // Examination committee
         #[
           #set text(weight: "bold")
-          #let content = [Banca examinadora]
+          #let examination_committee_heading = [Banca examinadora]
 
-          #let should_use_larger_text_instead_of_uppercase_to_highlight = should_use_larger_text_instead_of_uppercase_to_highlight_state.get()
+          #let highlight_heading_with_larger_text = state_for_highlight_heading_with_larger_text.get()
 
-          #if should_use_larger_text_instead_of_uppercase_to_highlight {
+          #if highlight_heading_with_larger_text {
             set par(
-              leading: leading_for_larger_text,
-              spacing: 0pt,
+              leading: line_leading_of_larger_text,
+              spacing: paragraph_spacing_of_larger_text,
             )
             text(
-              size: font_size_for_larger_text,
-              content,
+              size: font_size_of_larger_text,
+              examination_committee_heading,
             )
           } else {
-            upper(content)
+            upper(examination_committee_heading)
           }
 
         ]
 
-        #let is_first_advisor = true
-        #for advisor in advisors {
-          print_examiner(examiner: advisor, role: get_advisor_role(
-            gender: advisor.gender,
-            is_co_advisor: not is_first_advisor,
+        #let advisor_is_first_in_committee = true
+        #for advisor_record in advisors {
+          print_examiner_for_academic_work(examiner: advisor_record, role: role_of_advisor(
+            gender: advisor_record.gender,
+            co_advisor: not advisor_is_first_in_committee,
           ))
-          is_first_advisor = false
+          advisor_is_first_in_committee = false
         }
-        #for examiner in examination_committee {
-          print_examiner(
-            examiner: examiner,
+        #for examiner_record in examination_committee {
+          print_examiner_for_academic_work(
+            examiner: examiner_record,
             role: none,
           )
         }
       ]
 
-      #if not should_consider_only_odd_pages.get() {
+      #if not state_for_odd_page_filtering.get() {
         pagebreak(weak: true, to: "odd")
       }
     ],

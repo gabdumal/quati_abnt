@@ -2,7 +2,7 @@
 
 #import "../components.typ": *
 
-#let abbreviations_entries = (
+#let abbreviation_entries = (
   (
     key: "abnt",
     short: "ABNT",
@@ -19,22 +19,22 @@
   ),
 )
 
-#let glossary_entries = (
+#let term_entries = (
   (
     key: "rn",
     short: "rede neural",
     plural: "redes neurais",
-    custom: foreign_text[neural network],
-    description: [Em inglês, #foreign_text[neural network]. Modelo computacional composto por camadas de unidades interligadas que aprendem padrões em dados por meio de ajustes de pesos @li:2022:survey_convolutional_neural_networks.],
+    custom: format_text_for_foreign_language[neural network],
+    description: [Em inglês, #format_text_for_foreign_language[neural network]. Modelo computacional composto por camadas de unidades interligadas que aprendem padrões em dados por meio de ajustes de pesos @li:2022:survey_convolutional_neural_networks.],
     group: "Computação",
   ),
 )
 
-#let symbols_entries = ()
+#let symbol_entries = ()
 
 
-#let glossaries_entries = (
-  ..abbreviations_entries,
-  ..glossary_entries,
-  ..symbols_entries,
+#let all_glossary_entries = (
+  ..abbreviation_entries,
+  ..term_entries,
+  ..symbol_entries,
 )

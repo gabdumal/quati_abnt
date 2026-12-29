@@ -10,4 +10,4 @@
   foreign_languags: (),
 )
 
-#quati-abnt.article.template([Body], document_metadata: metadata)
+#quati-abnt.article.template([Body], metadata: metadata)
