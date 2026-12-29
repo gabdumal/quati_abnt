@@ -13,7 +13,7 @@
 )
 #import "../quotes/main.typ": configure as configure_quotes
 #import "style.typ": (
-  base_font_size, indentation_for_paragraphs, indentation_for_subparagraphs, leading_for_common_text, paragraph_spacing_for_common_text, paper_size,
+  base_font_size, indentation_for_paragraphs, indentation_for_subparagraphs, leading_for_common_text, paper_size,
 )
 
 
@@ -29,8 +29,9 @@
   // Shared document metadata. Profile templates validate profile-specific requirements.
   document_metadata: none,
   //
-  // Base font size.
+  // Base font size and profile-specific body leading.
   base_font_size: base_font_size,
+  body_leading: leading_for_common_text,
   //
   // Font families.
   font_family_for_common_text: font_family_serif,
@@ -101,8 +102,8 @@
       amount: indentation_for_paragraphs,
       all: true,
     ),
-    leading: leading_for_common_text,
-    spacing: paragraph_spacing_for_common_text,
+    leading: body_leading,
+    spacing: 0pt,
     justify: true,
   )
 

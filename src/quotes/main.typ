@@ -24,9 +24,10 @@
   } else {
     common_text_size
   }
+  let block_spacing = par.leading * 2
   block(
-    above: auto,
-    below: auto,
+    above: block_spacing,
+    below: block_spacing,
     breakable: true,
     width: 100%,
   )[

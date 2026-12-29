@@ -24,14 +24,14 @@
 
 #set page(paper: "a4")
 
-Um parágrafo em texto comum, com fonte de 12 pt e entrelinha de 1,5.
+Um parágrafo em texto comum, com fonte de 12 pt e entrelinha simples.
 
-O próximo parágrafo comum permite conferir o espaço de 1,5 em entre parágrafos.
+O próximo parágrafo comum deve começar sem espaço adicional entre parágrafos.
 
 Este segundo parágrafo deve manter o tamanho de 12 pt e a entrelinha definida
 pelo perfil.
-A citação seguinte deve ficar separada dele pelo espaçamento de parágrafo
-configurado no perfil de artigo (1,5 em, com base no corpo de 12 pt).
+A citação seguinte deve ficar separada dele por um espaço simples calculado a
+partir do tamanho do texto comum.
 
 #quote(block: true)[
   Esta citação direta extensa demonstra a composição de um bloco com fonte
@@ -39,12 +39,12 @@ configurado no perfil de artigo (1,5 em, com base no corpo de 12 pt).
   A entrelinha simples continua calculada a partir
   do tamanho de 12 pt do fluxo externo, e não do tamanho reduzido aplicado à
   citação.
-  O espaço depois do bloco deve recuperar o espaçamento de parágrafo de
-  1,5 em definido pelo perfil de artigo.
+  O afastamento depois do bloco deve ser calculado a partir da entrelinha
+  simples do texto comum do artigo.
 ]
 
-O parágrafo após a citação deve recuperar o estilo do texto comum e manter o
-espaçamento de 1,5 em entre parágrafos definido pelo perfil.
+O parágrafo após a citação deve recuperar o estilo do texto comum, sem espaço
+extra entre parágrafos.
 
 = Primeiro título com destaque por tamanho maior
 
@@ -53,7 +53,7 @@ espaçamento de 1,5 em entre parágrafos definido pelo perfil.
   seção.
   O espaço entre o título e o bloco deve ser governado pela margem inferior
   do título, calculada com o tamanho tipográfico maior (13 pt), que prevalece
-  sobre o espaçamento de parágrafo herdado pelo bloco de citação.
+  sobre a margem superior da citação.
 ]
 
 O texto seguinte deve retornar ao tamanho de 12 pt e à entrelinha do corpo.

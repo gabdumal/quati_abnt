@@ -44,8 +44,6 @@
 // Compact block margins for common and larger text contexts.
 #let spacing_for_larger_text = font_size_for_larger_text * spacing_of_one_and_a_half
 #let spacing_for_common_text = font_size_for_common_text * spacing_of_one_and_a_half
-// Running paragraphs use a larger inter-paragraph gap than their line leading.
-#let paragraph_spacing_for_common_text = font_size_for_common_text * 1.5
 //
 // ### Smaller text. Texto menor.
 // Single-line-sized block margins are used for smaller typographic components where needed.
@@ -59,9 +57,11 @@
 #let leading_of_one_and_a_half = spacing_of_one_and_a_half
 //
 // ### Common text. Texto comum.
-// Leading of 1.5 must be used for common text.
+// Academic-work body text uses 1.5 line spacing.
 #let leading_for_larger_text = font_size_for_larger_text * leading_of_one_and_a_half
 #let leading_for_common_text = font_size_for_common_text * leading_of_one_and_a_half
+// Article body text uses simple line spacing.
+#let simple_leading_for_common_text = font_size_for_common_text * leading_of_one
 //
 // ### Smaller text. Texto menor.
 // Leading of 1 must be used for: quotations with more than 3 lines, footnotes, nature, references and information of figures and tables. We interpret that nature should also use this leading.

@@ -1,6 +1,6 @@
 #import "../common/components/font_family.typ": font_family_math, font_family_mono, font_family_sans, font_family_serif
 #import "../common/components/heading.typ": format_heading
-#import "../common/style.typ": base_font_size, margin_bottom, margin_end, margin_start, margin_top
+#import "../common/style.typ": base_font_size, margin_bottom, margin_end, margin_start, margin_top, simple_leading_for_common_text
 #import "../common/template.typ": template as common_template
 #import "../common/components/document_metadata.typ": validate_document_metadata
 #import "../common/components/supplementary_material.typ": (
@@ -72,6 +72,7 @@
     doc,
     document_metadata: document_metadata,
     base_font_size: base_font_size,
+    body_leading: simple_leading_for_common_text,
     font_family_for_common_text: font_family_for_common_text,
     font_family_for_highlighted_text: font_family_for_highlighted_text,
     font_family_for_math_text: font_family_for_math_text,

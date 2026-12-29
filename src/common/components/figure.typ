@@ -2,7 +2,7 @@
 // NBR 14724:2024 5.8, NBR 14724:2024 5.9
 
 #import "../style.typ": (
-  font_size_for_common_text, font_size_for_smaller_text, leading_for_common_text, simple_leading_for_smaller_text,
+  font_size_for_common_text, font_size_for_smaller_text, simple_leading_for_smaller_text,
   spacing_around_figure, spacing_for_common_text,
 )
 #import "figure_footer.typ": figure_footer
@@ -13,14 +13,15 @@
 #let format_caption_of_figure(
   width: auto,
   it,
-) = {
+) = context {
   // NBR 14724:2024 5.8
-  // The caption of a figure should be in the same font size as the common text
+  // The caption follows the active profile line spacing.
+  let active_leading = par.leading
   set text(
     size: font_size_for_common_text,
   )
   set par(
-    leading: leading_for_common_text,
+    leading: active_leading,
     spacing: 0pt,
   )
   it

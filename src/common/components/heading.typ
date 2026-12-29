@@ -1,11 +1,12 @@
 // # Headings. Títulos.
 
 #import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
-#import "../style.typ": scale_for_larger_text, spacing_of_one_and_a_half
+#import "../style.typ": leading_for_common_text, scale_for_larger_text, spacing_of_one_and_a_half
 
 #let get_styling_for_heading(
   should_use_larger_text_instead_of_uppercase_to_highlight: false,
   base_font_size: none,
+  body_leading: leading_for_common_text,
   it,
 ) = {
   // Resolve heading dimensions from the active text flow so custom base sizes remain proportional.
@@ -34,7 +35,7 @@
     text_style = "italic"
   }
 
-  let leading = font_size * spacing_of_one_and_a_half
+  let leading = body_leading * font_size / base_font_size
   let spacing = font_size * spacing_of_one_and_a_half
 
   return (
@@ -83,6 +84,7 @@
   ) = get_styling_for_heading(
     should_use_larger_text_instead_of_uppercase_to_highlight: should_use_larger_text_instead_of_uppercase_to_highlight,
     base_font_size: text.size,
+    body_leading: par.leading,
     it,
   )
 

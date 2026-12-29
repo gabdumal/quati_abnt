@@ -6,7 +6,7 @@
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
 // Valores de contexto intencionalmente distintos do perfil ABNT, usados para verificar que a citação longa não altera a formatação dos parágrafos vizinhos.
-#set par(first-line-indent: 1.25cm, leading: 0.75em, spacing: 1.5em)
+#set par(first-line-indent: 1.25cm, leading: 0.75em, spacing: 0pt)
 
 = Citações Diretas
 

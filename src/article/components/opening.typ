@@ -2,7 +2,7 @@
 
 #import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../common/components/title.typ": get_title_content, print_title
-#import "../../common/style.typ": scale_for_larger_text, spacing_of_one_and_a_half
+#import "../../common/style.typ": leading_of_one, scale_for_larger_text, spacing_of_one_and_a_half
 #import "../../common/template.typ": should_use_larger_text_instead_of_uppercase_to_highlight_state
 #import "people.typ": print_people
 #import "../../common/components/document_metadata.typ": validate_document_metadata
@@ -38,7 +38,7 @@
     #align(center)[
       #set text(size: title_size)
       #set par(
-        leading: title_size * spacing_of_one_and_a_half,
+        leading: title_size * leading_of_one,
         spacing: 0pt,
       )
 

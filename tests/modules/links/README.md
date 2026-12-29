@@ -1,9 +1,5 @@
-# Links module examples
+# Links examples
 
-These standalone Typst documents are for manual compilation and visual
-inspection; `scripts/test.py` does not register them as PDF artifacts. They
-cover the shared default link color, an explicit color override, and
-compatibility with footnotes, citations, and reference lists.
-
-The module API and style defaults are documented in
-[`docs/modules/links.md`](../../../docs/modules/links.md).
+These Typst files demonstrate the default and custom link colors and integration
+with footnotes, citations, and reference lists. They are compiled by the artifact
+suite; inspect the PDFs after link-formatting changes.

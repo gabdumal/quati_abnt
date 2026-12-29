@@ -9,7 +9,11 @@
 // Render the abstract from its language bundle. Its body and keyword line are
 // automatically tagged and emphasized when its language differs from the
 // document's main language. Callers must not wrap these passages manually.
-#let include_abstract(language_entry: none, main_language: none) = {
+#let include_abstract(
+  language_entry: none,
+  main_language: none,
+  leading: leading_for_common_text,
+) = {
   require_dictionary_fields(
     language_entry,
     "language_entry",
@@ -46,7 +50,7 @@
 
   let abstract_content = [
     #abstract.body
-    #block(above: leading_for_common_text)[
+    #block(above: leading)[
       #par(first-line-indent: 0pt)[
         #text(weight: "bold")[#abstract.keywords_title:]
         #abstract.keywords.join("; ").
