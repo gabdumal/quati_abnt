@@ -9,17 +9,31 @@
 O componente de epígrafe do perfil de trabalho acadêmico reutiliza o formatador
 de citações e permite configurar seu recuo e tamanho de fonte.
 
+#v(1fr)
+
 #quati-abnt.academic_work.components.include_epigraph(
   indent: true,
   smaller_text: false,
 )[
-  Um trecho apresentado como epígrafe. Este exemplo mantém o recuo à esquerda,
+  Um trecho apresentado como epígrafe.
+  Este exemplo mantém o recuo à esquerda,
   mas conserva o tamanho de fonte do texto ao redor.
 ]
+
+#v(1fr)
 
 #quati-abnt.academic_work.components.include_epigraph(
   indent: false,
   smaller_text: true,
 )[
   Um segundo exemplo de epígrafe, sem recuo à esquerda e com tipografia menor.
+]
+
+#v(1fr)
+
+#quati-abnt.academic_work.components.include_epigraph(
+  indent: true,
+  smaller_text: true,
+)[
+  Um terceiro exemplo de epígrafe, com recuo à esquerda e com tipografia menor.
 ]

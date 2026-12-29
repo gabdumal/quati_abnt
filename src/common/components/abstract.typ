@@ -46,11 +46,11 @@
 
   let abstract_content = [
     #abstract.body
-    #v(leading_for_common_text)
-
-    #par(first-line-indent: 0cm)[
-      #text(weight: "bold")[#abstract.keywords_title:]
-      #abstract.keywords.join("; ").
+    #block(above: leading_for_common_text)[
+      #par(first-line-indent: 0pt)[
+        #text(weight: "bold")[#abstract.keywords_title:]
+        #abstract.keywords.join("; ").
+      ]
     ]
   ]
 

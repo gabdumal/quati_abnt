@@ -4,7 +4,7 @@
 #import "../../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../../../common/components/title.typ": print_title
 #import "../../../common/style.typ": (
-  font_size_for_smaller_text, simple_leading_for_smaller_text, simple_spacing_for_smaller_text,
+  font_size_for_smaller_text, simple_leading_for_smaller_text
 )
 #import "../../components/advisors.typ": print_advisors
 #import "../../components/heading.typ": not_start_on_new_page
@@ -82,6 +82,7 @@
     not_start_on_new_page()[
       #page()[
         #set align(center)
+        #set par(spacing: 0pt)
         #set text(
           font: font_family_for_highlighted_text_state.get(),
         )
@@ -117,7 +118,7 @@
           #box(width: 50%)[
             #set align(start)
             #set text(size: font_size_for_smaller_text)
-            #set par(leading: simple_leading_for_smaller_text, spacing: simple_spacing_for_smaller_text)
+            #set par(leading: simple_leading_for_smaller_text, spacing: 0pt)
             #if custom_nature != none [
               #custom_nature
             ] else [

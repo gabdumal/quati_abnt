@@ -47,6 +47,7 @@
       not_start_on_new_page()[
         #page()[
           #set align(center)
+          #set par(spacing: 0pt)
           #set text(
             font: font_family_for_highlighted_text_state.get(),
           )

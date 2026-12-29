@@ -45,7 +45,8 @@ These instructions define how an LLM must inspect, modify, test, and deliver cha
 
 - The ABNT profiles establish `base_font_size` as the document-wide baseline (12 pt by default) and normalize heading/title text to that baseline. Reusable modules must inherit the active flow and must not assume the ABNT baseline or transport it through state.
 - Footnote entries inherit the style of their containing content flow. Establish the flow's text size before page content; use a page break before a new page run with a different size.
-- Typst 0.15.1 applies an additional `0.85em` scale to `footnote.entry`. The `footnotes` module compensates for this before applying the shared `0.916667em` smaller-text factor. Revisit the compensation when the pinned compiler changes; the PDF artifact tests verify 11 pt, approximately 9.167 pt, and 22 pt outputs from 12 pt, 10 pt, and 24 pt flows respectively.
+- Typst 0.15.1 applies an additional `0.85em` scale to `footnote.entry`. The `footnotes` module compensates for this before applying the shared `0.916667em` smaller-text factor, and styles the native entry renderer (including a 0.5 em inter-entry gap) instead of rebuilding it with `block` and `grid`. Revisit the compensation when the pinned compiler changes; the PDF artifact tests verify proportional output from 12 pt, 10 pt, and 24 pt flows.
+- Running paragraphs use 0.75 em leading and 1.5 em paragraph spacing; the leading value must remain smaller than the paragraph gap. Components with compact flows set paragraph spacing explicitly. Use block margins for structural spacing. Footnote restart at headings is explicitly unsupported; keep explanatory notes continuous through headings and pages.
 - The `links` and `footnotes` transformations are independent: links formats hyperlink elements and footnote markers/backlinks; footnotes formats `footnote.entry`. Both are installed before page content.
 
 ### Text composition and typography conventions

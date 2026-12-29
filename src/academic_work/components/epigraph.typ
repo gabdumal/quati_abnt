@@ -9,16 +9,14 @@
   indent: true,
   smaller_text: true,
   body,
-) = context {
+) = {
   require_boolean(indent, "indent")
   require_boolean(smaller_text, "smaller_text")
   require_content(body, "body")
 
-  show quote: quote_element => format_quote(
-    quote_element,
+  format_quote(
+    body,
     indent: indent,
     smaller_text: smaller_text,
   )
-
-  body
 }

@@ -1,4 +1,4 @@
-// # Configuração padrão das notas de rodapé.
+// # Default Footnotes. Notas de Rodapé Padrão.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: quati-abnt.footnotes.configure()
@@ -8,18 +8,15 @@
 
 = Notas de rodapé em documento independente
 
-Esta primeira página usa texto em corpo de 12 pt.
-A nota de rodapé deve ter aproximadamente
-11 pt (0,916667 em), mesmo sem o modelo de documento ABNT.
-#footnote[VERIFICAÇÃO_TAMANHO_NOTA_12PT: Esta nota de rodapé deve ter 11 pt, ou 0,916667 do tamanho do texto de 12 pt.]
+Esta primeira página usa texto em corpo de 12 pt e apresenta duas notas na
+mesma página. A primeira nota é breve#footnote[Esta nota breve permite conferir a separação entre entradas.], enquanto a segunda é mais extensa#footnote[Esta nota explicativa ocupa várias linhas para permitir a inspeção do alinhamento das linhas de continuação. O marcador deve ficar associado à primeira linha, e as linhas seguintes devem começar alinhadas ao texto da nota, sem sobrepor a nota anterior.].
+
+Uma terceira nota também permanece na mesma área de rodapé#footnote[Esta terceira nota ajuda a verificar que a linha separadora, a primeira entrada e as entradas seguintes mantêm distâncias consistentes.].
 
 #pagebreak()
 
 #set text(size: 10pt)
 
-Esta segunda página inicia um novo fluxo de texto em corpo de 10 pt.
-A nota de rodapé deve ter aproximadamente 9,17 pt.
-A quebra explícita de página torna intencional o novo estilo do fluxo; uma regra
-local aninhada ao redor da chamada da nota não seria uma forma confiável de
-formatar a entrada da nota de rodapé.
-#footnote[VERIFICAÇÃO_TAMANHO_NOTA_10PT: Esta nota de rodapé deve ter aproximadamente 9,17 pt, ou 0,916667 do tamanho do texto de 10 pt.]
+Esta segunda página inicia um novo fluxo de texto em corpo de 10 pt. A nota de
+rodapé deve ter aproximadamente 9,17 pt, proporcionalmente ao corpo do texto.
+#footnote[Esta nota deve ter aproximadamente 9,17 pt, ou 0,916667 do tamanho do texto de 10 pt. A quebra explícita de página torna intencional o novo estilo do fluxo; as regras das entradas de nota são uniformes dentro de cada sequência de páginas.]

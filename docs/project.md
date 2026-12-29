@@ -60,10 +60,10 @@ are described below.
 
 - Both templates and the shared component library are present.
 - `editorial_notes`, `footnotes`, `quotes`, and `links` have documented APIs.
-- `footnotes` supports explanatory notes under NBR 10520:2023 §8.2; academic
-  works restart their sequence at first-level headings, while articles keep a
-  continuous sequence. Reference notes and the numeric citation system are
-  outside the project scope.
+- `footnotes` supports explanatory notes under NBR 10520:2023 §8.2 with
+  continuous numbering through headings and pages. Restarting note numbers at
+  headings is explicitly unsupported. Reference notes and the numeric citation
+  system are outside the project scope.
 - `quotes` applies the presentation rules for direct quotations in NBR
   10520:2023 §7.1. Inline quotations use Typst's native quote rendering;
   block quotations use the package's shared formatter.

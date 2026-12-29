@@ -25,28 +25,34 @@
 // ## Font size. Tamanho da fonte.
 #let base_font_size = 12pt
 //
-#let font_size_for_larger_text = 1.083333em
+#let scale_for_larger_text = 1.083333
+#let scale_for_smaller_text = 0.916667
+#let font_size_for_larger_text = scale_for_larger_text * 1em
 #let font_size_for_common_text = 1em
 // Smaller text must be used for: quotations with more than 3 lines, footnotes, page numbering, cataloging-in-publication, references and information of figures and tables.
-#let font_size_for_smaller_text = 0.916667em
+#let font_size_for_smaller_text = scale_for_smaller_text * 1em
 
-// ## Spacing. Espaçamento.
+// ## Block spacing. Espaçamento de blocos.
+// Paragraph gaps, line leading, and block margins are independent dimensions.
+// These coefficients are used for compact block margins and single-spaced material.
 //
 // ### Multipliers. Multiplicadores.
 #let spacing_of_one = 1.0 / 2
 #let spacing_of_one_and_a_half = 1.5 / 2
 //
 // ### Common text. Texto comum.
-// Spacing of 1.5 must be used for common text.
+// Compact block margins for common and larger text contexts.
 #let spacing_for_larger_text = font_size_for_larger_text * spacing_of_one_and_a_half
 #let spacing_for_common_text = font_size_for_common_text * spacing_of_one_and_a_half
+// Running paragraphs use a larger inter-paragraph gap than their line leading.
+#let paragraph_spacing_for_common_text = font_size_for_common_text * 1.5
 //
 // ### Smaller text. Texto menor.
-// Spacing of 1 must be used for: quotations with more than 3 lines, footnotes, nature, references and information of figures and tables. We interpret that nature should also use this leading.
+// Single-line-sized block margins are used for smaller typographic components where needed.
 #let simple_spacing_for_smaller_text = font_size_for_smaller_text * spacing_of_one
 
 // ## Leading. Entrelinha.
-// NBR 14724:2024 5.2.
+// NBR 14724:2024 5.2. These values configure the gap between line boxes, not paragraph margins.
 //
 // ### Multipliers. Multiplicadores.
 #let leading_of_one = spacing_of_one

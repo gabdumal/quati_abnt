@@ -10,7 +10,7 @@
 // Epigraph on pre-textual elements can present a quote without following long quote formatting, as determined by NBR 14724:2024 4.2.1.6.
 #let include_epigraph_page(
   indent: true,
-  smaller_text: true,
+  smaller_text: false,
   body,
 ) = context {
   require_boolean(indent, "indent")

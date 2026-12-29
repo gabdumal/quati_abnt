@@ -65,16 +65,22 @@ main = "file:tests/modules/footnotes/slides_24pt.typ"
 root = "file:."
 system-fonts = true
 
+[[document]]
+id = "file:tests/modules/quotes/article_profile_spacing.typ"
+inputs = []
+main = "file:tests/modules/quotes/article_profile_spacing.typ"
+root = "file:."
+system-fonts = true
+
+[[document]]
+id = "file:tests/modules/quotes/defaults.typ"
+inputs = []
+main = "file:tests/modules/quotes/defaults.typ"
+root = "file:."
+system-fonts = true
+
 [[route]]
 id = "file:examples/academic_work/guide/main.typ"
-priority = 256
-
-[[route]]
-id = "file:tests/modules/footnotes/defaults.typ"
-priority = 256
-
-[[route]]
-id = "file:tests/modules/footnotes/links_compatibility.typ"
 priority = 256
 
 [[route]]
@@ -99,4 +105,20 @@ priority = 256
 
 [[route]]
 id = "file:tests/modules/bibliography/citation_rules.typ"
+priority = 256
+
+[[route]]
+id = "file:tests/modules/footnotes/defaults.typ"
+priority = 256
+
+[[route]]
+id = "file:tests/modules/footnotes/links_compatibility.typ"
+priority = 256
+
+[[route]]
+id = "file:tests/modules/quotes/defaults.typ"
+priority = 256
+
+[[route]]
+id = "file:tests/modules/quotes/article_profile_spacing.typ"
 priority = 256

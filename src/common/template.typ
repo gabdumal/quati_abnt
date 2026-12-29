@@ -13,8 +13,7 @@
 )
 #import "../quotes/main.typ": configure as configure_quotes
 #import "style.typ": (
-  base_font_size, indentation_for_paragraphs, indentation_for_subparagraphs, leading_for_common_text, paper_size,
-  spacing_for_common_text,
+  base_font_size, indentation_for_paragraphs, indentation_for_subparagraphs, leading_for_common_text, paragraph_spacing_for_common_text, paper_size,
 )
 
 
@@ -103,7 +102,7 @@
       all: true,
     ),
     leading: leading_for_common_text,
-    spacing: spacing_for_common_text,
+    spacing: paragraph_spacing_for_common_text,
     justify: true,
   )
 

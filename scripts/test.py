@@ -327,8 +327,8 @@ def main() -> int:
             package_path = Path(temporary) / "package-path"
             stage_local_package(package_path, package_version)
 
-            # Documents under tests/modules are manual compile-and-review examples.
-            # The automated suite compiles API/metadata fixtures and the real templates only.
+            # Most documents under tests/modules are manual examples; selected layout regressions
+            # reported by maintainers are compiled here as part of the artifact suite.
             fixtures = (
                 ("api_validated_arguments", ROOT / "tests" / "fixtures" / "api" / "validated_arguments.typ"),
                 ("academic_person_validation", ROOT / "tests" / "fixtures" / "api" / "academic_person_validation.typ"),
@@ -340,6 +340,12 @@ def main() -> int:
                 ("prose_citation_label", ROOT / "tests" / "fixtures" / "api" / "prose_citation_label.typ"),
                 ("api_bibliography_configure", ROOT / "tests" / "fixtures" / "api" / "bibliography_configure.typ"),
                 ("quotes_and_explanatory_notes", ROOT / "tests" / "fixtures" / "api" / "quotes_and_explanatory_notes.typ"),
+                ("quotes_article_profile_spacing", ROOT / "tests" / "modules" / "quotes" / "article_profile_spacing.typ"),
+                ("quotes_epigraph_style", ROOT / "tests" / "modules" / "quotes" / "epigraph_style.typ"),
+                ("footnotes_defaults", ROOT / "tests" / "modules" / "footnotes" / "defaults.typ"),
+                ("footnotes_continuous_numbering", ROOT / "tests" / "modules" / "footnotes" / "continuous_at_first_level_heading.typ"),
+                ("footnotes_slides_24pt", ROOT / "tests" / "modules" / "footnotes" / "slides_24pt.typ"),
+                ("footnotes_links_compatibility", ROOT / "tests" / "modules" / "footnotes" / "links_compatibility.typ"),
                 ("metadata_single_abstract", ROOT / "tests" / "fixtures" / "metadata" / "single_abstract.typ"),
                 ("metadata_multiple_languages", ROOT / "tests" / "fixtures" / "metadata" / "multiple_languages.typ"),
                 ("article", ROOT / "template" / "article" / "main.typ"),

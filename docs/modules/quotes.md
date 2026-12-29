@@ -12,7 +12,7 @@ The module exports only `configure`:
 #show: quati-abnt.quotes.configure()
 ```
 
-`configure` takes no parameters and returns a document transformation. Both
+`configure()` takes no arguments and returns a document transformation. Both
 `article` and `academic_work` apply it automatically through their shared
 profile template. Custom documents can apply it independently.
 
@@ -44,21 +44,30 @@ For a direct quotation longer than three lines, set `block: true`:
 ```
 
 The formatter uses a 4 cm left indent, as recommended by §7.1.1, a smaller
-font than the surrounding text, and single line spacing. It does not add
-quotation marks around the block. The attribution remains part of the block;
-include the appropriate source citation in it or in the surrounding sentence.
+font than the surrounding text, and single line spacing. The font size is
+reduced relative to the text flow, but the simple line-leading value is
+calculated from the original flow size (for example, 12 pt), not from the
+smaller quotation font. The margins above and below the block use the same
+simple-leading value derived from that common text size (6 pt for a 12 pt
+flow). These block margins take precedence over the article profile's ordinary
+paragraph spacing at paragraph/block boundaries. At a heading boundary,
+Typst's block-spacing collapse preserves the larger heading margin (for
+example, the margin based on a 13 pt heading: 19.5 pt).
+
+The attribution remains part of the block; include the appropriate source
+citation in it or in the surrounding sentence.
 
 ## Relationship to epigraphs
 
-The academic-work epigraph component reuses the same long-quotation formatter
-where its presentation calls for block formatting. Its component-level options
-remain available for the epigraph layout; ordinary profile quotations use the
-normative defaults above.
+The academic-work epigraph component directly invokes the same formatter for
+its supplied body. Its `indent` and `smaller_text` options therefore affect the
+actual epigraph content without requiring the caller to wrap it in a Typst
+`quote` element.
 
 Standalone examples for manual compilation and visual review are in
-`tests/modules/quotes/`. They complement the article and academic-work artifact
-builds; the module examples are not automatically compiled by the artifact
-runner.
+`tests/modules/quotes/`. The article-profile spacing example is also compiled
+by the artifact suite. Review its PDF to inspect the margins around a block
+quotation after ordinary text and immediately after a larger heading.
 
 The formatter controls presentation only. It does not infer the source, add
 locators, or validate the punctuation and source information required by

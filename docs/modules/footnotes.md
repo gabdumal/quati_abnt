@@ -11,64 +11,59 @@ its scope.
 The module exports only `configure`. Call it before document content:
 
 ```typst
-#show: quati-abnt.footnotes.configure(
-  restart_numbering_at_first_level_heading: true,
-)
+#show: quati-abnt.footnotes.configure()
 ```
 
-`configure` returns a document transformation and accepts the following named
-option:
-
-- `restart_numbering_at_first_level_heading`: whether to restart explanatory-note
-  numbering at every first-level heading. Defaults to `false`.
-
-Use Typst's native `#footnote[...]` element to add an explanatory note.
+`configure()` takes no arguments and returns a document transformation. It
+styles Typst's native `#footnote[...]` elements and leaves their numbering,
+linking, line wrapping, and page splitting to Typst.
 
 The formatter applies the following presentation to native footnote entries:
 
-- Sequential numbering using Typst's footnote counter; the default is Arabic
-  numerals and numbering is never restarted on each page. When
-  `restart_numbering_at_first_level_heading` is `true`, the counter restarts
-  immediately before each level-one heading, including unnumbered level-one
-  headings. Lower-level headings do not reset it. The module styles native
-  footnote markers, so profile components can
-  retain a deliberate alternate marker such as the article author-note asterisk.
-- A superscript marker linked to its entry.
-- Continuation lines aligned below the first letter of the note text.
-- No vertical gap between consecutive note entries.
-- A 5 cm separator and clearance above the footnote area.
+- Sequential Arabic numbering throughout the document, including across
+  first-level and lower-level headings. Numbering is not restarted at headings
+  or page boundaries.
+- A superscript marker linked to its entry and a native return link.
+- The native footnote-entry layout, which keeps continuation lines aligned and
+  supports entries that continue across pages.
+- A 0.5 em gap between consecutive entries, preventing adjacent note blocks
+  from running together.
+- A 5 cm separator and 1 em clearance between the document body and the
+  footnote area.
 - Smaller text and single line spacing, inherited proportionally from the
   surrounding text flow.
 
-NBR 10520:2023 §8.2 specifies sequential Arabic numbering and does not permit
-restarting on each page. The academic-work profile enables restarting at each
-first-level heading.
-The article profile keeps a continuous document-wide sequence. A custom
-document can choose either behavior through the configuration option.
+Restarting explanatory-note numbering at headings is explicitly unsupported.
+The module exposes no option to enable it. NBR 10520:2023 §8.2 requires
+sequential Arabic numbering and disallows restarting on each page. The package
+uses continuous numbering through the document rather than introducing a
+separate heading-based numbering policy.
+
+The article profile may use asterisk markers for author curriculum annotations
+in its opening. Those annotations form a separate prefatory sequence; the
+article body starts its explanatory notes at 1. This is not a heading-based
+restart feature.
 
 The smaller font size uses `font_size_for_smaller_text` from the shared style
-module. That value is expressed in `em`, so its absolute size is derived from
-the text size of the containing flow. The module does not read the document's
-base font size through `state`, and it does not assume a 12 pt document.
+module. That value is expressed relative to the active text flow, so the
+formatter does not assume a 12 pt document. Establish the text size before
+page content; footnote-entry styles must be uniform within each page run. Use
+an explicit page break before a new page run that needs a different base text
+size.
 
-Typst lays out footnote entries using the styles of their containing content
-flow. Establish the text size before page content; a locally scoped
-`set text(size: ...)` where `#footnote` is called may not apply to the entry at
-the bottom of the page. Footnote-entry styles must also be uniform within a
-page run, so use an explicit page break when the next run needs a different base
-text size.
-
-The pinned Typst 0.15.1 implementation applies `text(size: 0.85em)` to every
-footnote entry before the custom show rule. The module compensates for this
-before applying the shared `0.916667em` smaller-text factor. Revisit this
-compiler-specific compensation when upgrading Typst. See the [Typst 0.15.1
-footnote implementation](https://github.com/typst/typst/blob/v0.15.1/crates/typst-library/src/model/footnote.rs#L1454-L1466),
+The pinned Typst 0.15.1 implementation applies `text(size: 0.85em)` to each
+footnote entry. The module compensates for this built-in scale before applying
+the shared `0.916667em` smaller-text factor. It relies on the native entry
+renderer instead of recreating the marker/body layout with custom blocks or a
+grid. Revisit the compiler-specific compensation when upgrading Typst. See the
+[Typst 0.15.1 footnote implementation](https://github.com/typst/typst/blob/v0.15.1/crates/typst-library/src/model/footnote.rs#L1454-L1466),
 [footnote documentation](https://typst.app/docs/reference/model/footnote/),
 and [text-size documentation](https://typst.app/docs/reference/text/text).
 
 ## Examples
 
-The manual examples in `tests/modules/footnotes/` cover 12 pt and 10 pt page
-runs, integration with the `links` module, a 24 pt slide presentation, and both
-numbering policies. Compile and review them manually; the artifact runner
-compiles the real article and academic-work templates as part of its suite.
+The examples in `tests/modules/footnotes/` cover multiple notes in one footer,
+continuous numbering across headings, 12 pt and 10 pt page runs, integration
+with the `links` module, and a 24 pt slide presentation. The default-layout, continuous-numbering, 24 pt slide, and link-compatibility
+examples are compiled by the artifact suite; review the generated PDFs visually
+for separator clearance and entry alignment.

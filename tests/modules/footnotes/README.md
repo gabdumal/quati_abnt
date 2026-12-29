@@ -1,11 +1,13 @@
 # Footnotes module examples
 
-These standalone Typst documents are for manual compilation and visual
-inspection; `scripts/test.py` does not register them as PDF artifacts. They
-cover proportional note text in 12 pt, 10 pt, and 24 pt flows; compatibility
-with the `links` module; and both numbering policies. The restart fixture
-checks that level-one headings reset notes while level-two headings do not.
+These standalone Typst documents demonstrate the default explanatory-note
+layout, continuous numbering across section headings, proportional type in
+12 pt and 10 pt page runs, and compatibility with the `links` module. The
+24 pt slide example demonstrates a separate presentation context.
 
-The module contract, configuration option, text-flow behavior, and Typst
-0.15.1 size compensation are documented in
+`defaults.typ`, `continuous_at_first_level_heading.typ`, `slides_24pt.typ`, and
+`links_compatibility.typ` are also compiled by the artifact suite. Review their PDFs visually to confirm the separator clearance,
+inter-entry spacing, hanging alignment, and continuous numbering.
+
+The module contract and Typst 0.15.1 size compensation are documented in
 [`docs/modules/footnotes.md`](../../../docs/modules/footnotes.md).

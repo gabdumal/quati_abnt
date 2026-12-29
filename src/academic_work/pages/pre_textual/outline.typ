@@ -33,6 +33,7 @@
             should_underline,
           ) = get_styling_for_heading(
             should_use_larger_text_instead_of_uppercase_to_highlight: should_use_larger_text_instead_of_uppercase_to_highlight_state.get(),
+            base_font_size: text.size,
             it,
           )
 
@@ -45,7 +46,7 @@
 
           set par(
             leading: leading,
-            spacing: spacing,
+            spacing: 0pt,
             first-line-indent: 0cm,
           )
 
@@ -68,10 +69,9 @@
             it.inner(),
           )
 
-          // NBR 14724:2024 5.2.2.
-          // Headings must have a blank space of 1.5 above and below.
+          // NBR 14724:2024 5.2.2. The outline entry follows the same single-margin spacing model as headings.
           block(
-            below: spacing * 2,
+            below: spacing,
           )[
             #link(
               it.element.location(),

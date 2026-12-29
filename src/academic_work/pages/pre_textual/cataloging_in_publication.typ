@@ -34,7 +34,7 @@
     font: font_family_for_highlighted_text_state.get(),
     size: font_size_for_smaller_text,
   )
-  #set par(first-line-indent: 0.5cm, leading: simple_leading_for_smaller_text, spacing: simple_leading_for_smaller_text)
+  #set par(first-line-indent: 0.5cm, leading: simple_leading_for_smaller_text, spacing: 0pt)
 
   #box(
     stroke: (thickness: auto),

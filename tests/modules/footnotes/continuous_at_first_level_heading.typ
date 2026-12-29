@@ -1,9 +1,7 @@
-// # Continuous Explanatory Notes Across First-Level Headings. Notas Explicativas Contínuas entre Títulos de Primeiro Nível.
+// # Continuous Explanatory Notes. Notas Explicativas Contínuas.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#show: quati-abnt.footnotes.configure(
-  restart_numbering_at_first_level_heading: false,
-)
+#show: quati-abnt.footnotes.configure()
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
@@ -11,11 +9,15 @@
 
 = Seção primária 1
 
-Esta nota deve receber o número 1.
-#footnote[VERIFICAÇÃO_CONTÍNUA_UM: Primeira nota do documento.]
+A primeira nota explicativa recebe o número 1.
+#footnote[Primeira nota explicativa do documento.]
+
+== Seção secundária 1.1
+
+Um título de segundo nível também não altera a sequência.
+#footnote[Segunda nota explicativa do documento.]
 
 = Seção primária 2
 
-Um título de primeiro nível não reinicia a numeração quando a opção é falsa.
-Esta nota deve receber o número 2.
-#footnote[VERIFICAÇÃO_CONTÍNUA_DOIS: Segunda nota do documento.]
+A numeração continua após outro título de primeiro nível.
+#footnote[Terceira nota explicativa do documento.]

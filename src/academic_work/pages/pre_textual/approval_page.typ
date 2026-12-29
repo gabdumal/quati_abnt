@@ -6,7 +6,6 @@
 #import "../../../common/components/title.typ": print_title
 #import "../../../common/style.typ": (
   font_size_for_larger_text, font_size_for_smaller_text, leading_for_larger_text, simple_leading_for_smaller_text,
-  simple_spacing_for_smaller_text, spacing_for_larger_text,
 )
 #import "../../../common/template.typ": should_use_larger_text_instead_of_uppercase_to_highlight_state
 #import "../../components/advisors.typ": get_advisor_role
@@ -96,6 +95,7 @@
       #page()[
         // Approval page should not have title or numbering.
         #set align(center)
+        #set par(spacing: 0pt)
         #set text(
           font: font_family_for_highlighted_text_state.get(),
         )
@@ -130,7 +130,7 @@
             )
             #set par(
               leading: simple_leading_for_smaller_text,
-              spacing: simple_spacing_for_smaller_text,
+              spacing: 0pt,
             )
             #if custom_nature != none [
               #custom_nature
@@ -170,7 +170,7 @@
           #if should_use_larger_text_instead_of_uppercase_to_highlight {
             set par(
               leading: leading_for_larger_text,
-              spacing: spacing_for_larger_text,
+              spacing: 0pt,
             )
             text(
               size: font_size_for_larger_text,

@@ -18,12 +18,13 @@
 
 #let format_heading(
   should_use_larger_text_instead_of_uppercase_to_highlight: false,
-  body,
+  it,
 ) = context {
   // NBR 14724:2024 5.2.2.
 
-  let is_supplementary_heading = body.supplement == [Apêndice] or body.supplement == [Anexo]
-  if body.level == 1 and body.outlined and not is_supplementary_heading {
+  let is_supplementary_heading = it.supplement == [Apêndice] or it.supplement == [Anexo]
+
+  if it.level == 1 and it.outlined and not is_supplementary_heading {
     if should_start_on_new_page.get() {
       // If considering odd/even pages, sections should start on odd pages
       if not should_consider_only_odd_pages.get() {
@@ -35,6 +36,6 @@
 
   format_heading_from_common(
     should_use_larger_text_instead_of_uppercase_to_highlight: should_use_larger_text_instead_of_uppercase_to_highlight,
-    body,
+    it,
   )
 }
