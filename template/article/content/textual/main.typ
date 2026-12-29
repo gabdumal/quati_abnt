@@ -10,7 +10,8 @@ Esta é a @seção:introdução, de introdução.
 
 #quote(
   attribution: [
-    @dumont:1918:o_que_eu_vi_o_que_nos_veremos[p. 15].
+    @dumont:1918:o_que_eu_vi_o_que_nós_veremos[p.
+      15].
   ],
   block: true,
 )[

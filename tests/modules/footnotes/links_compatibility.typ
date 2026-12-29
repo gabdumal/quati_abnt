@@ -7,7 +7,6 @@
 
 #set page(paper: "a4", margin: 1cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
-#set par(leading: 1.5em, spacing: 1em)
 #set heading(numbering: "1")
 
 = Links e notas de rodapé <links-and-footnotes>
@@ -19,6 +18,8 @@ Uma citação: #cite(<typst:2026:documentation>).
 Uma referência cruzada a esta seção: @links-and-footnotes.
 
 A chamada da nota de rodapé deve usar a cor configurada pelo módulo de links.
-#footnote[VERIFICACAO_TAMANHO_NOTA_COM_LINK_12PT: Esta nota de rodapé, em um fluxo de 12 pt, deve ser composta em 11 pt. O link de retorno deve usar a cor configurada pelo módulo de links. A nota também pode conter um #link("https://typst.app/docs/")[hiperlink] comum sem interferir na numeração das notas.]
+#footnote[VERIFICAÇÃO_TAMANHO_NOTA_COM_LINK_12PT: Esta nota de rodapé, em um fluxo de 12 pt, deve ser composta em 11 pt.
+  O link de retorno deve usar a cor configurada pelo módulo de links.
+  A nota também pode conter um #link("https://typst.app/docs/")[hiperlink] comum sem interferir na numeração das notas.]
 
 #bibliography("../../fixtures/references.bib")

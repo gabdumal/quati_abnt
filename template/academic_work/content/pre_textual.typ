@@ -154,7 +154,8 @@
   set par(first-line-indent: 0cm)
   include_epigraph_page(
     quote(
-      attribution: [@dumont:1918:o_que_eu_vi_o_que_nos_veremos[p. 15].],
+      attribution: [@dumont:1918:o_que_eu_vi_o_que_nós_veremos[p.
+          15].],
       block: true,
     )[
 

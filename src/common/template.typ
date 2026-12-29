@@ -11,10 +11,10 @@
 #import "components/validation.typ": (
   require_boolean, require_content, require_dictionary_fields, require_font_family, require_text_size,
 )
-#import "components/quote.typ": format_quote
+#import "../quotes/main.typ": configure as configure_quotes
 #import "style.typ": (
   base_font_size, indentation_for_paragraphs, indentation_for_subparagraphs, leading_for_common_text, paper_size,
-  simple_leading_for_smaller_text, simple_spacing_for_smaller_text, spacing_for_common_text,
+  spacing_for_common_text,
 )
 
 
@@ -152,15 +152,5 @@
   )
 
   // ## Quotes. Citações.
-  // NBR 10520:2023 7.1.1
-  show quote: it => {
-    // Long quotes (more than 3 lines) should be blocks.
-    if it.block {
-      format_quote(it)
-    } else {
-      it
-    }
-  }
-
-  doc
+  configure_quotes()(doc)
 }

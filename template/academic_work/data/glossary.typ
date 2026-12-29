@@ -76,10 +76,11 @@
     group: "Computação",
   ),
   (
-    key: "aprendizado_maquina",
+    key: "aprendizado_máquina",
     short: [aprendizado de máquina],
     custom: foreign_text[machine learning],
-    description: [Em inglês, #foreign_text[machine learning]. Área da @ia que desenvolve algoritmos capazes de aprender padrões a partir de dados sem programação explícita, melhorando seu desempenho através da experiência @geeksforgeeks:2025:machine_learning_algorithms.],
+    description: [Em inglês, #foreign_text[machine learning].
+      Área da @ia que desenvolve algoritmos capazes de aprender padrões a partir de dados sem programação explícita, melhorando seu desempenho através da experiência @geeksforgeeks:2025:machine_learning_algorithms.],
     group: "Computação",
   ),
   (
@@ -87,7 +88,8 @@
     short: foreign_text[fitness],
     plural: foreign_text[fitnesses],
     custom: [avaliação],
-    description: [Em português, avaliação. Métrica que quantifica a qualidade de uma solução em relação aos objetivos, atribuindo um valor numérico que orienta a tomada de decisão ou o processo de aprendizado.],
+    description: [Em português, avaliação.
+      Métrica que quantifica a qualidade de uma solução em relação aos objetivos, atribuindo um valor numérico que orienta a tomada de decisão ou o processo de aprendizado.],
     group: "Computação",
   ),
   (
@@ -95,7 +97,8 @@
     short: [exploração],
     plural: [explorações],
     custom: foreign_text[exploration],
-    description: [Em inglês #foreign_text[exploration]. Componente do critério @uct na @mcts que prioriza nós pouco visitados, ampliando a busca e evitando convergir cedo demais @kocsis:2006:bandit_based_mcts_planning.],
+    description: [Em inglês #foreign_text[exploration].
+      Componente do critério @uct na @mcts que prioriza nós pouco visitados, ampliando a busca e evitando convergir cedo demais @kocsis:2006:bandit_based_mcts_planning.],
     group: "Computação",
   ),
   (
@@ -103,7 +106,8 @@
     short: [aproveitamento],
     plural: [aproveitamentos],
     custom: [exploitation],
-    description: [Em inglês, #foreign_text[exploitation]. Componente do critério @uct na @mcts que favorece nós com maior valor médio estimado, aproveitando recompensas já observadas para guiar a seleção @kocsis:2006:bandit_based_mcts_planning.],
+    description: [Em inglês, #foreign_text[exploitation].
+      Componente do critério @uct na @mcts que favorece nós com maior valor médio estimado, aproveitando recompensas já observadas para guiar a seleção @kocsis:2006:bandit_based_mcts_planning.],
     group: "Computação",
   ),
   (
@@ -111,7 +115,8 @@
     short: "rede neural",
     plural: "redes neurais",
     custom: foreign_text[neural network],
-    description: [Em inglês, #foreign_text[neural network]. Modelo computacional composto por camadas de unidades interligadas que aprendem padrões em dados por meio de ajustes de pesos @li:2022:survey_convolutional_neural_networks.],
+    description: [Em inglês, #foreign_text[neural network].
+      Modelo computacional composto por camadas de unidades interligadas que aprendem padrões em dados por meio de ajustes de pesos @li:2022:survey_convolutional_neural_networks.],
     group: "Computação",
   ),
   (
@@ -125,7 +130,8 @@
     short: "casa",
     plural: "casas",
     custom: foreign_text[slot],
-    description: [Em inglês, #foreign_text[slot]. Unidade discreta que compõe o tabuleiro e pode conter peças ou recursos.],
+    description: [Em inglês, #foreign_text[slot].
+      Unidade discreta que compõe o tabuleiro e pode conter peças ou recursos.],
     group: "Jogos",
   ),
   (
@@ -133,7 +139,8 @@
     short: "estado",
     plural: "estados",
     custom: foreign_text[state],
-    description: [Em inglês, #foreign_text[state]. Representação completa da situação do @jogo em um instante, incluindo o conteúdo das @casa:pl, os recursos, a @pontuacao dos @jogador:pl e demais condições vigentes.],
+    description: [Em inglês, #foreign_text[state].
+      Representação completa da situação do @jogo em um instante, incluindo o conteúdo das @casa:pl, os recursos, a @pontuação dos @jogador:pl e demais condições vigentes.],
     group: "Jogos",
   ),
   (
@@ -141,7 +148,8 @@
     short: "jogo",
     plural: "jogos",
     custom: foreign_text[game],
-    description: [Em inglês, #foreign_text[game]. Sistema de regras que define objetivos, @jogador:pl, @movimento:pl e condições de vitória ou encerramento @suits:1967:what_is_a_game.],
+    description: [Em inglês, #foreign_text[game].
+      Sistema de regras que define objetivos, @jogador:pl, @movimento:pl e condições de vitória ou encerramento @suits:1967:what_is_a_game.],
     group: "Jogos",
   ),
   (
@@ -149,7 +157,8 @@
     short: "jogador",
     plural: "jogadores",
     custom: foreign_text[player],
-    description: [Em inglês, #foreign_text[player]. Participante que toma decisões e executa @movimento:pl conforme as regras do @jogo.],
+    description: [Em inglês, #foreign_text[player].
+      Participante que toma decisões e executa @movimento:pl conforme as regras do @jogo.],
     group: "Jogos",
   ),
   (
@@ -157,7 +166,8 @@
     short: "movimento",
     plural: "movimentos",
     custom: foreign_text[move],
-    description: [Em inglês, #foreign_text[move]. Ação tomada a partir de um @estado que altera as condições atuais, levando a um novo @estado.],
+    description: [Em inglês, #foreign_text[move].
+      Ação tomada a partir de um @estado que altera as condições atuais, levando a um novo @estado.],
     group: "Jogos",
   ),
   (
@@ -165,15 +175,17 @@
     short: "partida",
     plural: "partidas",
     custom: foreign_text[match],
-    description: [Em inglês, #foreign_text[match]. Sessão completa do @jogo, iniciando nas condições iniciais e terminando quando uma condição de fim é atingida.],
+    description: [Em inglês, #foreign_text[match].
+      Sessão completa do @jogo, iniciando nas condições iniciais e terminando quando uma condição de fim é atingida.],
     group: "Jogos",
   ),
   (
-    key: "pontuacao",
+    key: "pontuação",
     short: "pontuação",
     plural: "pontuações",
     custom: foreign_text[score],
-    description: [Em inglês, #foreign_text[score]. Valor que indica o desempenho de um @jogador segundo as regras do @jogo.],
+    description: [Em inglês, #foreign_text[score].
+      Valor que indica o desempenho de um @jogador segundo as regras do @jogo.],
     group: "Jogos",
   ),
 )

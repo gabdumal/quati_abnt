@@ -1,0 +1,36 @@
+// # Formatação de Citações. Exemplos em português.
+#import "@preview/quati-abnt:0.3.0" as quati-abnt
+
+#show: quati-abnt.quotes.configure()
+
+#set page(paper: "a4", margin: 2cm)
+#set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
+// Valores de contexto intencionalmente distintos do perfil ABNT, usados para verificar que a citação longa não altera a formatação dos parágrafos vizinhos.
+#set par(first-line-indent: 1.25cm, leading: 0.75em, spacing: 1.5em)
+
+= Citações Diretas
+
+Uma citação curta permanece no parágrafo: #quote[as palavras citadas aparecem
+  no texto e recebem as aspas correspondentes ao idioma do documento].
+O
+parágrafo mantém seu recuo de primeira linha e as definições de entrelinha e
+espaçamento do documento.
+
+Uma citação direta com mais de três linhas é apresentada em bloco:
+
+#quote(
+  block: true,
+  attribution: [(Sobrenome, 2023, p.
+    12).],
+)[
+  Uma citação direta com mais de três linhas deve ser apresentada em bloco,
+  com recuo à esquerda de quatro centímetros, fonte menor que a do texto
+  principal e espaçamento simples.
+  Não se utilizam aspas para delimitar o
+  bloco.
+  Este trecho é propositalmente extenso para ocupar várias linhas
+  impressas e permitir a inspeção visual da formatação.
+]
+
+O parágrafo após a citação em bloco deve recuperar o tamanho de fonte, o recuo
+de primeira linha e as definições de entrelinha e espaçamento do documento.

@@ -339,6 +339,7 @@ def main() -> int:
                 ("document_metadata_validator_output", ROOT / "tests" / "fixtures" / "api" / "document_metadata_validator_output.typ"),
                 ("prose_citation_label", ROOT / "tests" / "fixtures" / "api" / "prose_citation_label.typ"),
                 ("api_bibliography_configure", ROOT / "tests" / "fixtures" / "api" / "bibliography_configure.typ"),
+                ("quotes_and_explanatory_notes", ROOT / "tests" / "fixtures" / "api" / "quotes_and_explanatory_notes.typ"),
                 ("metadata_single_abstract", ROOT / "tests" / "fixtures" / "metadata" / "single_abstract.typ"),
                 ("metadata_multiple_languages", ROOT / "tests" / "fixtures" / "metadata" / "multiple_languages.typ"),
                 ("article", ROOT / "template" / "article" / "main.typ"),

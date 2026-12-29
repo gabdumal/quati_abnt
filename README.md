@@ -38,8 +38,8 @@ The package also exports reusable features independently of the `article` and
 `academic_work` templates. The root import alias deliberately uses the package
 name `quati-abnt`; internal module and function names retain the project's
 `snake_case` convention. For example, a custom document or slide deck can use
-the bibliography, editorial notes, footnotes, and the links module without applying
-either document profile:
+the bibliography, editorial notes, explanatory footnotes, quotations, and links
+modules without applying either document profile:
 
 ```typst
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
@@ -47,6 +47,7 @@ either document profile:
 #let (apply_bibliography, cite_prose) = quati-abnt.bibliography.configure()
 #show: apply_bibliography
 #show: quati-abnt.footnotes.configure()
+#show: quati-abnt.quotes.configure()
 #show: quati-abnt.links.configure(
   color_of_links: blue
 )
@@ -64,8 +65,9 @@ either document profile:
 
 The templates compose these features with profile-specific formatting; they
 are not prerequisites for using the modules independently. The reusable
-features include editorial notes, footnotes, links, and bibliography. Each
-module exposes its configuration through a `configure` function.
+features include editorial notes, explanatory footnotes, quotation formatting,
+links, and bibliography. Each module exposes its configuration through a
+`configure` function.
 
 The bibliography configuration returns both the document transformer and the
 prose-citation helper. Prose citations use the same key type and positional
@@ -322,8 +324,7 @@ You can include those files on the `/content/textual/main.typ` file using the `#
 #include "introduction.typ"
 ```
 
-An academic work is organized into sections, not chapters. A monograph commonly
-organizes its main content into sections such as:
+The main text of a monograph can be organized into sections such as:
 
 - introduction (_introdução_);
 - theoretical foundation (_fundamentação teórica_);

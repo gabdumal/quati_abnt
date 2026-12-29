@@ -199,7 +199,7 @@ module examples:
 - The article template sample bibliography contains a book and a journal
   article.
 - The academic-work sample contains 13 entries: books, online resources, a
-  book chapter, conference proceedings paper, and journal articles.
+  contribution in an edited book, conference proceedings paper, and journal articles.
 - The footnotes/links and bibliography/links integration examples also use
   Typst's native bibliography element; the latter additionally checks that
   the links module styling is retained by parenthetical and prose citations.
@@ -266,7 +266,7 @@ manual fixture is the working checklist for that first citation milestone.
    parenthetically. For entries without an author, a CSL title substitute inside
    `<names variable="author">` is therefore suppressed too, leaving only the
    date/locator. Supply the title explicitly through `authorless_title: [Title]`,
-   for example `#cite_prose(<ingles:2012:guia_conversacao>, authorless_title:
+   for example `#cite_prose(<inglês:2012:guia_conversação>, authorless_title:
    [Inglês], supplement: [p. 7])`. NBR 10520:2023 §6.1.1.4 illustrates the
    title-led parenthetical form; this helper parameter is the package's explicit
    integration for including the title in a prose sentence.

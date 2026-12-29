@@ -1,6 +1,7 @@
 // # Headings. Títulos.
 
 #import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
+#import "../../footnotes/main.typ": restart_numbering_at_first_level_heading_state
 #import "../style.typ": (
   font_size_for_common_text, font_size_for_larger_text, leading_for_common_text, leading_for_larger_text,
   spacing_for_common_text, spacing_for_larger_text,
@@ -135,10 +136,17 @@
     body.body,
   )
 
+  let reset_explanatory_note_counter = if body.level == 1 and restart_numbering_at_first_level_heading_state.get() {
+    counter(footnote).update(0)
+  } else {
+    none
+  }
+
   // NBR 14724:2024 5.2.2.
   // Headings must have a blank space of 1.5 above and below.
   let space_around = v(spacing * 2, weak: true)
 
+  reset_explanatory_note_counter
   space_around
   if body.numbering == none {
     // Heading formatting follows the current section-numbering requirements.

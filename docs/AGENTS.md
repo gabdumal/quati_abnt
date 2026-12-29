@@ -17,6 +17,7 @@ These instructions define how an LLM must inspect, modify, test, and deliver cha
 - Prefer named arguments for configuration. Typst parameters with defaults are named; do not pass them positionally. Required named configuration arguments use a `none` sentinel and are validated explicitly. Retain deliberate positional APIs such as the first `doc` argument of template functions and the label argument of `cite_prose(key)`.
 - In markup/content blocks, reference variables using `#` (for example, `[#body]`). A bare word or quoted string is literal content, not variable interpolation. Quoted parameter names are appropriate only as literal diagnostic labels or other actual string values.
 - Preserve Unicode diacritics in Typst labels when they belong to the identifier (for example, `<apêndice:instrumento>`); do not transliterate them unnecessarily.
+- In Portuguese prose, comments, sample content, labels, and bibliography identifiers, preserve standard orthography with Unicode diacritics and cedilla; do not transliterate Portuguese words to ASCII. Keep deliberately English API and filesystem identifiers unchanged.
 - Keep interpolated title and bookmark content adjacent to the opening `[` when leading whitespace is significant. Newlines and indentation inside square-bracket content are content whitespace and can become part of PDF navigation labels.
 
 ### Public API and validation contracts
@@ -69,6 +70,12 @@ python3 scripts/test.py
 The optional `python3 scripts/check_dependencies.py` command audits package-version and font metadata consistency. It is separate from the artifact suite and does not test source syntax or implementation behavior.
 
 The suite requires the pinned Typst version, declared fonts, and PyMuPDF. It compiles representative documents and inspects generated PDFs and compiler-diagnostic artifacts. It must not parse implementation source to assert function signatures, naming conventions, formatting patterns, internal state usage, or syntax. Syntax and source conventions are checked through editor/compiler inspection during development.
+Every reusable module added to `src/` must also have a corresponding
+`tests/modules/<module>/` directory containing a short `README.md` and one or
+more standalone `.typ` examples. These examples are for manual compilation and
+visual inspection unless they are separately registered as artifact fixtures.
+They should demonstrate the module's default behavior and meaningful public
+configuration options.
 
 Do not claim compilation passed if Typst is missing or if the runner stopped before compiling the fixtures. Report separately artifact-build and artifact-inspection results.
 

@@ -10,10 +10,13 @@
 = Regras de citação no sistema autor-data
 
 Este documento reúne exemplos de aplicação das regras de citação da ABNT NBR
-10520:2023, seção 6.1. Os dados de autoria, data, título e localizador seguem os
-exemplos da norma. Quando a norma não apresenta uma referência completa, os
+10520:2023, seção 6.1.
+Os dados de autoria, data, título e localizador seguem os
+exemplos da norma.
+Quando a norma não apresenta uma referência completa, os
 metadados bibliográficos ausentes foram omitidos intencionalmente no arquivo
-BibLaTeX complementar. Portanto, este documento não constitui, nesta etapa,
+BibLaTeX complementar.
+Portanto, este documento não constitui, nesta etapa,
 um teste de formatação da lista de referências.
 
 == 6.1.1.1 — Pessoa física
@@ -22,15 +25,19 @@ Citação entre parênteses: #cite(<authier-revuz:1982:obra_citada>).
 
 Citação em forma narrativa: #cite_prose(<authier-revuz:1982:obra_citada>).
 
-Em uma citação direta, o localizador é indicado após o ano: #cite(<derrida:1967:citacao_direta>, supplement: [p. 293]).
+Em uma citação direta, o localizador é indicado após o ano: #cite(<derrida:1967:citação_direta>, supplement: [p.
+  293]).
 
 == 6.1.1.2 — Pessoa jurídica
 
 Nome completo da instituição: #cite(<organização_mundial_da_saúde:2010:citação_institucional>, supplement: [p. xi]).
 
-Sigla da instituição: #cite(<ibge:2011:publicacao_institucional>, supplement: [p. 3]).
+Sigla da instituição: #cite(<ibge:2011:publicação_institucional>, supplement: [p.
+  3]).
 
-Citação em forma narrativa com indicação da pessoa jurídica: #cite_prose(<organização_mundial_da_saúde:2010:citação_institucional>).
+Citação em forma narrativa com indicação da pessoa jurídica: #cite_prose(
+  <organização_mundial_da_saúde:2010:citação_institucional>,
+).
 
 == 6.1.1.3 — Instituição governamental da administração direta
 
@@ -43,59 +50,72 @@ Citação em forma narrativa: #cite_prose(<brasil:1995:plano_diretor_reforma>).
 
 == 6.1.1.4 — Fontes sem autoria ou responsabilidade
 
-Título constituído por uma palavra: #cite(<ingles:2012:guia_conversacao>, supplement: [p. 7]).
+Título constituído por uma palavra: #cite(<inglês:2012:guia_conversação>, supplement: [p.
+  7]).
 
 Na citação em forma narrativa de uma fonte sem autoria, o título é informado
 explicitamente porque o Hayagriva 0.10.1 não aplica o elemento de substituição
 do CSL nessa forma:
-#cite_prose(<ingles:2012:guia_conversacao>, authorless_title: [Inglês], supplement: [p. 7]).
+#cite_prose(<inglês:2012:guia_conversação>, authorless_title: [Inglês], supplement: [p.
+  7]).
 
 Título constituído por mais de uma palavra: indica-se a primeira palavra,
 seguida de reticências entre colchetes:
-#cite(<anteprojeto:1987:lei>, supplement: [p. 55]).
+#cite(<anteprojeto:1987:lei>, supplement: [p.
+  55]).
 
 Título iniciado por artigo: mantém-se o artigo e a palavra seguinte:
-#cite(<flor:1995:a_flor_prometida>, supplement: [p. 4]).
+#cite(<flor:1995:a_flor_prometida>, supplement: [p.
+  4]).
 
 Título iniciado por monossílabo: mantém-se o monossílabo e a palavra seguinte:
-#cite(<canaviais:1995:mutilacoes_lazer_escola>, supplement: [p. 12]).
+#cite(<canaviais:1995:mutilações_lazer_escola>, supplement: [p.
+  12]).
 
 == 6.1.2 — Citações com quatro ou mais autores
 
 Este projeto adota, de forma consistente, a forma permitida com o primeiro
 autor seguido de *et al.* para obras com quatro ou mais autores, tanto nas
 citações entre parênteses quanto nas citações em forma narrativa:
-#cite(<maciel:2019:artigo_com_quatro_autores>, supplement: [p. 163]).
-#cite_prose(<maciel:2019:artigo_com_quatro_autores>, supplement: [p. 163]).
+#cite(<maciel:2019:artigo_com_quatro_autores>, supplement: [p.
+  163]).
+#cite_prose(<maciel:2019:artigo_com_quatro_autores>, supplement: [p.
+  163]).
 
 == 6.1.3 — Citações entre parênteses
 
-Citação direta com indicação de página: #cite(<clarac:1985:obra_com_bonnin>, supplement: [p. 72]).
+Citação direta com indicação de página: #cite(<clarac:1985:obra_com_bonnin>, supplement: [p.
+  72]).
 
-Fonte sem paginação: #cite(<santos:2005:obra_sem_paginacao>).
+Fonte sem paginação: #cite(<santos:2005:obra_sem_paginação>).
 
-Citação indireta com localizador: #cite(<lopes:2000:citacao_indireta>, supplement: [p. 225]).
+Citação indireta com localizador: #cite(<lopes:2000:citação_indireta>, supplement: [p.
+  225]).
 
 Dois autores são separados por ponto e vírgula: #cite(<jossua:1976:obra_com_metz>).
 
-Pessoa jurídica com indicação de página: #cite(<comissao_das_comunidades_europeias:1992:publicacao>, supplement: [p. 34]).
+Pessoa jurídica com indicação de página: #cite(<comissão_das_comunidades_europeias:1992:publicação>, supplement: [p.
+  34]).
 
 == 6.1.4 — Citações em forma narrativa
 
 Dois autores pessoas físicas são ligados pela conjunção *e*:
-#cite_prose(<oliveira:1943:obra_com_leonardos>, supplement: [p. 146]).
+#cite_prose(<oliveira:1943:obra_com_leonardos>, supplement: [p.
+  146]).
 
 Quatro ou mais autores são representados pelo primeiro autor seguido de *et al.*:
 #cite_prose(<grilli:1991:obra_com_quatro_autores>).
 
 A pessoa jurídica permanece integrada à frase:
-#cite_prose(<organizacao_para_cooperacao_e_desenvolvimento_economico:2015:publicacao>, supplement: [p. 18]).
+#cite_prose(<organização_para_cooperação_e_desenvolvimento_econômico:2015:publicação>, supplement: [p.
+  18]).
 
 Dois autores são ligados por *e* na citação narrativa:
 #cite_prose(<merriam:1991:obra_com_caffarella>).
 
 Citação de uma pessoa física com localizador:
-#cite_prose(<bobbio:1995:obra_com_localizador>, supplement: [p. 30]).
+#cite_prose(<bobbio:1995:obra_com_localizador>, supplement: [p.
+  30]).
 
 == 6.1.5 — Autores com o mesmo sobrenome e o mesmo ano de publicação
 
@@ -107,10 +127,10 @@ A mesma distinção em citações narrativas:
 
 Quando as iniciais não forem suficientes para distinguir os autores, indicam-se
 os prenomes por extenso:
-#cite(<barbosa:1965:cassio>) #cite(<barbosa:1965:celso>).
+#cite(<barbosa:1965:cássio>) #cite(<barbosa:1965:celso>).
 
 Citações narrativas para o mesmo caso:
-#cite_prose(<barbosa:1965:cassio>) e #cite_prose(<barbosa:1965:celso>).
+#cite_prose(<barbosa:1965:cássio>) e #cite_prose(<barbosa:1965:celso>).
 
 == 6.1.6 — Mesmo autor e mesmo ano de publicação
 
@@ -122,7 +142,7 @@ Citações narrativas: #cite_prose(<reeside:1927:primeira_obra>) e #cite_prose(<
 Citação entre parênteses: #cite(<reeside:1927:primeira_obra>) #cite(<reeside:1927:segunda_obra>).
 
 A mesma regra se aplica às instituições como indicação de responsabilidade:
-#cite(<brasil:2005:informacao_atencao_basica>) #cite(<brasil:2005:informacao_atencao_especializada>).
+#cite(<brasil:2005:informação_atenção_básica>) #cite(<brasil:2005:informação_atenção_especializada>).
 
 == 6.1.7 — Mesmo autor e anos diferentes
 

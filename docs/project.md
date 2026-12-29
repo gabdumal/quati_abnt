@@ -9,7 +9,7 @@ feature modules.
 | --- | --- |
 | Templates | `article` and `academic_work` |
 | Shared components | Typography, headings, figures, tables, equations, glossary, appendices, and annexes |
-| Feature modules | Bibliography and citations, footnotes, editorial notes, and links |
+| Feature modules | Bibliography and author–date citations, explanatory footnotes, quotation formatting, editorial notes, and links |
 
 Templates compose the shared components and feature modules. Feature modules
 can also be used in other Typst documents, but they do not apply either
@@ -45,7 +45,7 @@ older editions of some standards.
 | NBR 6028 | 2021 | Abstracts, reviews, and recensions. |
 | NBR 6029 | 2023 | Books and booklets; referenced by the academic-work example. |
 | NBR 6034 | 2026 | Index presentation; no dedicated index feature is implemented. |
-| NBR 10520 | 2023 | Citation presentation; current examples focus on §6.1 author–date cases. |
+| NBR 10520 | 2023 | Author–date citation presentation (§6.1), direct-quotation formatting (§7.1), and explanatory notes (§8.2); numeric citations and reference notes are out of scope. |
 | NBR 10719 | 2025 | Technical and scientific reports; no report template is implemented. |
 | NBR 12225 | 2023 | Spine presentation; no dedicated spine feature is implemented. |
 | NBR 14724 | 2024, corrected 2025 | Academic-work presentation (`academic_work`). |
@@ -59,8 +59,14 @@ are described below.
 ## Implementation status and known gaps
 
 - Both templates and the shared component library are present.
-- `editorial_notes`, `footnotes`, and `links` have documented APIs and
-  standalone examples.
+- `editorial_notes`, `footnotes`, `quotes`, and `links` have documented APIs.
+- `footnotes` supports explanatory notes under NBR 10520:2023 §8.2; academic
+  works restart their sequence at first-level headings, while articles keep a
+  continuous sequence. Reference notes and the numeric citation system are
+  outside the project scope.
+- `quotes` applies the presentation rules for direct quotations in NBR
+  10520:2023 §7.1. Inline quotations use Typst's native quote rendering;
+  block quotations use the package's shared formatter.
 - The bibliography module exposes a `configure` entry point and author–date
   citation examples based on NBR 10520:2023 §6.1.
 - Reference-list formatting is provisional. Reference types, optional fields,
@@ -74,9 +80,16 @@ are described below.
   diagnostics. It is not a clause-by-clause ABNT certification.
 
 Other open checks include the numeric-table formatter, article submission and
-approval dates, typography of captions and links, and pagination across digital
-and duplex output. Do not claim complete ABNT conformance for these areas
-without checking the relevant standard and rendered output.
+approval dates, typography of captions and links, pagination across digital
+and duplex output, and the spacing model used throughout the templates. Do not
+claim complete ABNT conformance for these areas without checking the relevant
+standard and rendered output.
+
+The typography-spacing investigation is recorded in
+[`typography-spacing.md`](typography-spacing.md). It is a cross-cutting concern
+for headings, paragraphs, long quotations, and footnotes; avoid changing shared
+spacing constants until the investigation is completed with rendered-PDF
+measurements.
 
 ## Next bibliography phase
 

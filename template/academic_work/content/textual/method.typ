@@ -19,8 +19,9 @@ Para incluir uma referência nessa forma, utilize o comando `cite_prose`.
 
 No livro "O que eu vi, o que nós veremos",
 #cite_prose(
-  <dumont:1918:o_que_eu_vi_o_que_nos_veremos>,
-  supplement: [p. 49],
+  <dumont:1918:o_que_eu_vi_o_que_nós_veremos>,
+  supplement: [p.
+    49],
 ) escreveu
 #quote[
   Perguntar-me-á o leitor porque não o construí mais cedo, ao mesmo tempo que os meus dirigíveis
@@ -39,7 +40,7 @@ Para isso, apenas utilize o símbolo `@` antes do nome da referência.
 ==== Exemplo
 
 #quote(
-  attribution: [@dumont:1918:o_que_eu_vi_o_que_nos_veremos[p.
+  attribution: [@dumont:1918:o_que_eu_vi_o_que_nós_veremos[p.
       49].],
   block: true,
 )[
@@ -58,7 +59,7 @@ De acordo com a seção 5.8 da @nbr:short 14724:2024, uma ilustração se trata 
 ].
 Incluem-se nessa categoria desenhos, esquemas, fluxogramas,
 fotografias, gráficos, mapas, organogramas, plantas, quadros, retratos, figuras e imagens #cite(
-  <ibge:2023:manual_elaboracao_trabalhos>,
+  <ibge:2023:manual_elaboração_trabalhos>,
 ).
 
 Acima de cada ilustração deve constar uma legenda que descreva brevemente seu conteúdo, iniciada em letra maiúscula e sem finalização com ponto final.
@@ -95,7 +96,7 @@ Em seguida está um exemplo de figura.
 O conteúdo de uma ilustração pode ser uma imagem, a qual deve ser inserida com o comando `image()`.
 Ele recebe como parâmetro obrigatório o caminho do arquivo.
 Já como opcionais elencam-se:
-+ `width`: a largura, que pode ser especificada em centímetros ou em porcentagem em relação à pagina (como `50%`); e
++ `width`: a largura, que pode ser especificada em centímetros ou em porcentagem em relação à página (como `50%`); e
 + `height`: a altura, que pode ser especificada da mesma forma.
 
 Abaixo está um exemplo de ilustração composta por uma imagem, com largura de 10cm e altura de 5cm.
@@ -191,7 +192,7 @@ Nesse caso, é recomendado utilizar o comando `cite_prose` para incluir uma refe
 
 #describe_figure(
   source: [
-    #cite_prose(<guimaraes:1960:ismalia>).
+    #cite_prose(<guimarães:1960:ismália>).
   ],
   note: [
     Alphonsus Guimarães foi um poeta brasileiro, conhecido por sua obra lírica e simbolista.
@@ -429,9 +430,9 @@ O @quadro:exemplo_de_quadro ilustra o uso esperado.
 == Tabelas
 
 A formatação de tabelas é definida pelas Normas de apresentação tabular do @ibge #cite(
-  <ibge:1993:normas_apresentacao_tabular>,
+  <ibge:1993:normas_apresentação_tabular>,
 ).
-Para inclui-las no documento, utilizamos os comandos `describe_figure` e `figure`.
+Para incluí-las no documento, utilizamos os comandos `describe_figure` e `figure`.
 
 Dentro desse bloco, abrimos um ambiente de formatação da tabela com o comando `format_table`.
 Dentro dele, utilizamos o ambiente `table`, definido pelo Typst.
@@ -633,11 +634,13 @@ Esses ambientes são exemplificados pelo @esquema:uct_adaptada abaixo, que é co
     adaptado de
     #cite_prose(
       <swiechowski:2022:monte_carlo_tree_search>,
-      supplement: [p. 2505],
+      supplement: [p.
+        2505],
     )
     #cite_prose(
       <silver:2016:mastering_game_go>,
-      supplement: [p. 486],
+      supplement: [p.
+        486],
     ).
   ],
 )[

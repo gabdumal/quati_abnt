@@ -3,7 +3,6 @@
 
 #set page(paper: "a4", margin: 1cm)
 #set text(font: "Liberation Serif", size: 14pt, lang: "pt", region: "BR")
-#set par(first-line-indent: 0.6cm, spacing: 0.8em)
 
 #let (
   editorial_note,

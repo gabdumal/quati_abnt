@@ -31,7 +31,9 @@
 #show: quati-abnt.links.configure(
   color_of_links: quati-abnt.links.style.color_of_links,
 )
-#show: quati-abnt.footnotes.configure()
+#show: quati-abnt.footnotes.configure(
+  restart_numbering_at_first_level_heading: true,
+)
 #show: apply_bibliography
 #show: it => quati-abnt.academic_work.template(
   it,

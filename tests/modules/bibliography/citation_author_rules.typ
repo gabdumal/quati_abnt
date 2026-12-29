@@ -9,13 +9,15 @@
 
 = Abreviação nas citações e autoria completa nas referências
 
-Citação entre parênteses com três autores (todos os nomes): #cite(<nogueira:2023:obra_tres_autores>).
+Citação entre parênteses com três autores (todos os nomes): #cite(<nogueira:2023:obra_três_autores>).
 
-Citação em forma narrativa com três autores (todos os nomes): #cite_prose(<nogueira:2023:obra_tres_autores>).
+Citação em forma narrativa com três autores (todos os nomes): #cite_prose(<nogueira:2023:obra_três_autores>).
 
 Citação entre parênteses com quatro autores (primeiro autor seguido de *et al.*): #cite(<almeida:2023:obra_coletiva>).
 
-Citação em forma narrativa com quatro autores (primeiro autor seguido de *et al.*): #cite_prose(<almeida:2023:obra_coletiva>).
+Citação em forma narrativa com quatro autores (primeiro autor seguido de *et al.*): #cite_prose(
+  <almeida:2023:obra_coletiva>,
+).
 
 = Mesmo sobrenome e mesmo ano de publicação
 
@@ -23,7 +25,8 @@ As duas obras têm quatro autores e apresentam Silva como primeiro autor.
 A forma esperada segundo a ABNT distingue as citações pelas iniciais dos prenomes,
 enquanto a lista de referências deve apresentar os quatro autores.
 O Typst 0.15.1, que incorpora o Hayagriva 0.10.1, tem um defeito conhecido que
-pode abreviar indevidamente a autoria dessas referências. Consulte
+pode abreviar indevidamente a autoria dessas referências.
+Consulte
 `docs/modules/bibliography.md`.
 
 Citação entre parênteses da obra de Alice: #cite(<silva:2023:pesquisa_alice>).

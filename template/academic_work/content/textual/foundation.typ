@@ -243,7 +243,7 @@ Observe exemplos de demais termos registrados no glossário.
 
 #list(
   [@firewall],
-  [@aprendizado_maquina],
+  [@aprendizado_máquina],
   [@fitness],
 )
 
