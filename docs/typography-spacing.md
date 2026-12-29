@@ -46,17 +46,16 @@ smaller entry spacing.
 
 A long quotation is a breakable block. Its type size is reduced relative to the
 surrounding flow, but its simple line leading is calculated from the original
-flow size. With a 12 pt body, both the simple leading inside the quotation and
-the block margins above and below it use 6 pt (half of the 12 pt flow size),
-not half of the reduced quotation font. These block margins take precedence
-over the article profile's ordinary paragraph spacing at paragraph/block
-boundaries. When a quotation follows a larger heading, block-margin collapse
-preserves the heading's larger lower margin
-(for example, 19.5 pt for a 13 pt heading).
+flow size. With a 12 pt body, the simple leading inside the quotation uses 6 pt
+(half of the 12 pt flow size), not half of the reduced quotation font. The
+quote block's `above` and `below` margins are `auto`, so they inherit the
+surrounding paragraph spacing: 18 pt for the article profile's 1.5 em
+paragraph gap. When a quotation follows a larger heading, block-margin
+collapse preserves the heading's larger lower margin (for example, 19.5 pt for
+a 13 pt heading).
 
-The epigraph component calls this same formatter directly on the supplied
-content; a plain epigraph body is not a native `quote` element and therefore
-must not depend on a `show quote` rule to receive formatting.
+The epigraph component calls this same formatter directly on its supplied
+content; it does not need a native `quote` element or a separate spacing rule.
 
 `tests/modules/quotes/article_profile_spacing.typ` is an artifact fixture. Its
 PDF should be reviewed for spacing after a regular paragraph, after a quote
@@ -64,16 +63,19 @@ block, and directly below a larger heading.
 
 ## Footnotes
 
-Footnote entries use Typst's native entry renderer. The package changes the
-entry text size, single line leading, 0.5 em inter-entry gap, 5 cm separator,
-separator clearance, and first-line indentation. It does not wrap each entry in
-a custom `block` and `grid`. This leaves marker/body alignment, continuation
-lines, links, and multi-page note splitting to Typst.
+Footnote entries retain Typst's page-bottom flow, separator, clearance, and
+page splitting. The package renders each entry as a single paragraph with a
+hanging indent measured from the actual superscript marker width plus its small
+inline gap. This keeps continuation lines aligned with the first letter of the
+note text, including when the note number has multiple digits. Consecutive
+entries receive no extra vertical gap. Both call and return markers remain
+black and clickable; ordinary hyperlinks, citations, and references can still
+use the configured link color.
 
 Typst 0.15.1 applies a built-in `0.85em` scale to `footnote.entry`; the module
 compensates for that scale before applying the shared smaller-text size. The
-compensation is compiler-specific and must be revisited when the pinned Typst
-version changes.
+compensation and custom return-link behavior are compiler-specific and must be
+revisited when the pinned Typst version changes.
 
 ## Other components
 

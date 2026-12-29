@@ -2,9 +2,9 @@
 // Este é um documento independente em formato de apresentação, sem perfil ou modelo ABNT.
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-// Invertemos a ordem dos módulos para verificar a composição dos dois transformadores.
+// A ordem inversa e a cor explícita verificam a independência dos transformadores.
 #show: quati-abnt.footnotes.configure()
-#show: quati-abnt.links.configure()
+#show: quati-abnt.links.configure(color_of_links: red)
 
 #set page(paper: "presentation-16-9", margin: 0.8in)
 #set text(font: "Liberation Sans", size: 24pt, lang: "pt", region: "BR")

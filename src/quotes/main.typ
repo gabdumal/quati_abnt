@@ -24,21 +24,19 @@
   } else {
     common_text_size
   }
-  let block_spacing = common_text_size * leading_of_one
-
-  set text(size: quote_font_size)
-  set par(
-    first-line-indent: 0pt,
-    leading: common_text_size * leading_of_one,
-    spacing: 0pt,
-  )
-
   block(
-    above: block_spacing,
-    below: block_spacing,
+    above: auto,
+    below: auto,
     breakable: true,
     width: 100%,
   )[
+    #set text(size: quote_font_size)
+    #set par(
+      first-line-indent: 0pt,
+      leading: common_text_size * leading_of_one,
+      spacing: 0pt,
+    )
+
     #pad(left: if indent { 4cm } else { 0cm })[
       #it
       #if attribution != none [#attribution]

@@ -34,3 +34,17 @@ Uma citação direta com mais de três linhas é apresentada em bloco:
 
 O parágrafo após a citação em bloco deve recuperar o tamanho de fonte, o recuo
 de primeira linha e as definições de entrelinha e espaçamento do documento.
+
+#quote(
+  block: true,
+)[
+  #lorem(50)
+]
+
+= Título em fonte maior
+
+#quote(
+  block: true,
+)[
+  #lorem(50)
+]

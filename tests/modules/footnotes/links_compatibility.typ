@@ -2,7 +2,7 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 // A ordem de configuração é a mesma usada nos dois perfis de documento.
-#show: quati-abnt.links.configure()
+#show: quati-abnt.links.configure(color_of_links: red)
 #show: quati-abnt.footnotes.configure()
 
 #set page(paper: "a4", margin: 1cm)
@@ -11,7 +11,7 @@
 
 = Links e notas de rodapé <links-and-footnotes>
 
-Hiperlink comum: #link("https://typst.app/")[Typst].
+Hiperlink comum, colorido pelo módulo de links: #link("https://typst.app/")[Typst].
 
 Uma citação: #cite(<typst:2026:documentation>).
 

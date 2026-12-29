@@ -47,12 +47,11 @@ The formatter uses a 4 cm left indent, as recommended by §7.1.1, a smaller
 font than the surrounding text, and single line spacing. The font size is
 reduced relative to the text flow, but the simple line-leading value is
 calculated from the original flow size (for example, 12 pt), not from the
-smaller quotation font. The margins above and below the block use the same
-simple-leading value derived from that common text size (6 pt for a 12 pt
-flow). These block margins take precedence over the article profile's ordinary
-paragraph spacing at paragraph/block boundaries. At a heading boundary,
-Typst's block-spacing collapse preserves the larger heading margin (for
-example, the margin based on a 13 pt heading: 19.5 pt).
+smaller quotation font. The block uses automatic upper and lower margins, so
+it inherits the surrounding paragraph spacing: 18 pt for a 12 pt article body
+with 1.5 em paragraph spacing. At a heading boundary, Typst's block-spacing
+collapse preserves the larger heading margin (for example, the margin based
+on a 13 pt heading: 19.5 pt).
 
 The attribution remains part of the block; include the appropriate source
 citation in it or in the surrounding sentence.

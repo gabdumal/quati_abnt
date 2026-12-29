@@ -25,13 +25,13 @@
 #set page(paper: "a4")
 
 Um parágrafo em texto comum, com fonte de 12 pt e entrelinha de 1,5.
-O
-próximo parágrafo comum permite conferir o espaço de 1,5 em entre parágrafos.
+
+O próximo parágrafo comum permite conferir o espaço de 1,5 em entre parágrafos.
 
 Este segundo parágrafo deve manter o tamanho de 12 pt e a entrelinha definida
 pelo perfil.
-A citação seguinte deve ficar separada dele por uma entrelinha
-simples calculada a partir do tamanho do texto comum (12 pt).
+A citação seguinte deve ficar separada dele pelo espaçamento de parágrafo
+configurado no perfil de artigo (1,5 em, com base no corpo de 12 pt).
 
 #quote(block: true)[
   Esta citação direta extensa demonstra a composição de um bloco com fonte
@@ -39,39 +39,31 @@ simples calculada a partir do tamanho do texto comum (12 pt).
   A entrelinha simples continua calculada a partir
   do tamanho de 12 pt do fluxo externo, e não do tamanho reduzido aplicado à
   citação.
-  O espaço depois do bloco também corresponde a uma entrelinha simples
-  calculada a partir dos 12 pt do texto comum.
+  O espaço depois do bloco deve recuperar o espaçamento de parágrafo de
+  1,5 em definido pelo perfil de artigo.
 ]
 
 O parágrafo após a citação deve recuperar o estilo do texto comum e manter o
-espaçamento determinado pela entrelinha simples do corpo (12 pt).
+espaçamento de 1,5 em entre parágrafos definido pelo perfil.
 
 = Primeiro título com destaque por tamanho maior
 
 #quote(block: true)[
-  Esta segunda citação aparece imediatamente após o texto introdutório da
+  Esta citação aparece imediatamente após o título da
   seção.
   O espaço entre o título e o bloco deve ser governado pela margem inferior
-  do título, calculada com o tamanho tipográfico maior (13 pt), e não pela
-  margem simples do bloco de citação.
+  do título, calculada com o tamanho tipográfico maior (13 pt), que prevalece
+  sobre o espaçamento de parágrafo herdado pelo bloco de citação.
 ]
 
 O texto seguinte deve retornar ao tamanho de 12 pt e à entrelinha do corpo.
 
 #quote(block: true)[
-  Esta segunda citação aparece imediatamente após o texto introdutório da
-  seção.
-  O espaço entre o título e o bloco deve ser governado pela margem inferior
-  do título, calculada com o tamanho tipográfico maior (13 pt), e não pela
-  margem simples do bloco de citação.
+  #lorem(50)
 ]
 
 = Segundo título com destaque por tamanho maior
 
 #quote(block: true)[
-  Esta segunda citação aparece imediatamente após o texto introdutório da
-  seção.
-  O espaço entre o título e o bloco deve ser governado pela margem inferior
-  do título, calculada com o tamanho tipográfico maior (13 pt), e não pela
-  margem simples do bloco de citação.
+  #lorem(50)
 ]
