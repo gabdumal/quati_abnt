@@ -9,6 +9,7 @@
 #require_string("en-US", "language_tag")
 #require_label(<citation-key>, "key")
 #require_content([A validated content block.], "body")
+#require_content("", "empty_body") // Empty content is still a correctly typed value.
 #require_dictionary_fields((name: "Typst"), "entry", ("name",))
 #require_one_of("m", "gender", ("m", "f"))
 

@@ -2,8 +2,7 @@
 
 #import "../../common/components/text.typ": capitalize_first_letter_of_content
 #import "../../common/components/validation.typ": (
-  require_array, require_boolean, require_content, require_dictionary_fields, require_one_of, require_optional_content,
-  require_optional_one_of,
+  require_array, require_boolean, require_content, require_dictionary_fields, require_one_of, require_optional_one_of,
 )
 #import "../components/people.typ": name_fields_of_person, print_person_for_academic_work
 
@@ -28,11 +27,6 @@
   )
   require_one_of(advisor_record.gender, validation_path + ".gender", ("m", "f"))
   require_content(advisor_record.prefix, validation_path + ".prefix")
-  require_content(advisor_record.first_name, validation_path + ".first_name")
-  require_content(advisor_record.last_name, validation_path + ".last_name")
-  if "middle_name" in advisor_record {
-    require_optional_content(advisor_record.middle_name, validation_path + ".middle_name")
-  }
   if "organization" in advisor_record and advisor_record.organization != none {
     require_dictionary_fields(
       advisor_record.organization,

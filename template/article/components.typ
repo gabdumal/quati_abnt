@@ -20,7 +20,7 @@
 // ## Editorial notes. Notas editoriais.
 #let (
   closed_discussion_note,
-  create_note_for_status,
+  create_status_note,
   done_note,
   editorial_note,
   open_discussion_note,
@@ -36,7 +36,7 @@
   it,
 ) => {
   let color = oklch(82.01%, 0.159, 323.15deg)
-  create_note_for_status(
+  create_status_note(
     fill: color,
     prefixes: prefixes,
     label: "REVISAR",

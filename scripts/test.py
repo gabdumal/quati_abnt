@@ -11,8 +11,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Sequence
+from typing import Optional, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "tooling" / "toolchain.json"
@@ -20,6 +21,212 @@ MANIFEST_PATH = ROOT / "tooling" / "toolchain.json"
 
 class TestFailure(RuntimeError):
     pass
+
+
+@dataclass(frozen=True)
+class ExpectedDiagnostic:
+    """Stable, user-facing expectations for an intentional compiler failure."""
+
+    fragments: tuple[str, ...]
+    kind: str = "validation"
+    validation_path: Optional[str] = None
+
+    def __post_init__(self) -> None:
+        if self.kind not in {"validation", "compiler"}:
+            raise ValueError(f"unsupported diagnostic kind: {self.kind}")
+        if not self.fragments or any(not fragment for fragment in self.fragments):
+            raise ValueError("expected diagnostics must contain non-empty message fragments")
+        if self.kind == "compiler" and self.validation_path is not None:
+            raise ValueError("native compiler diagnostics cannot have a Quati validation path")
+        if self.kind == "validation" and not self.validation_path:
+            raise ValueError("Quati validation diagnostics must declare their public argument path")
+
+
+def validation_diagnostic(path: str, *fragments: str) -> ExpectedDiagnostic:
+    return ExpectedDiagnostic(tuple(fragments), validation_path=path)
+
+
+def compiler_diagnostic(*fragments: str) -> ExpectedDiagnostic:
+    return ExpectedDiagnostic(tuple(fragments), kind="compiler")
+
+
+# These expectations intentionally describe the public diagnostic contract, not
+# the internal validation helper that happens to produce the error. Keep the
+# argument path explicit, while matching stable corrective wording separately.
+METADATA_FAILURES = (
+    (
+        "missing_main_language",
+        validation_diagnostic("metadata", "missing required field `main_language`."),
+    ),
+    ("duplicate_main_language", validation_diagnostic(
+        "metadata.foreign_languages[0].language",
+        "duplicates a language already used by the main language",
+    )),
+    ("missing_abstract_language", validation_diagnostic(
+        "metadata.main_language", "missing required field `language`."
+    )),
+    ("invalid_language_tag", validation_diagnostic(
+        "language_tag", "invalid script subtag in `pt-BR-x`"
+    )),
+    ("numeric_region_language_tag", validation_diagnostic(
+        "language_tag", "invalid script or region subtag in `en-419`"
+    )),
+    ("duplicate_foreign_language", validation_diagnostic(
+        "metadata.foreign_languages[1].language", "duplicates a language already used"
+    )),
+    ("missing_main_language_abstract", validation_diagnostic(
+        "metadata.main_language", "missing required field `abstract`."
+    )),
+    ("academic_work_missing_foreign_abstract", validation_diagnostic(
+        "metadata.foreign_languages", "requires at least one foreign-language title and abstract"
+    )),
+)
+
+API_FAILURES = (
+    ("missing_document_metadata", validation_diagnostic(
+        "metadata", "this argument is required; provide a dictionary."
+    )),
+    ("missing_authors", validation_diagnostic(
+        "authors", "this argument is required; provide an array."
+    )),
+    ("foreign_text_invalid_language", validation_diagnostic(
+        "language_tag", "invalid script or region subtag"
+    )),
+    ("invalid_title_weight", validation_diagnostic(
+        "bold", "expected true or false, but received str."
+    )),
+    ("unknown_metadata_field", validation_diagnostic(
+        "metadata", "unknown field `foreign_languags`"
+    )),
+    ("invalid_equation_placement", validation_diagnostic(
+        "placement", "expected one of none, auto, top"
+    )),
+    ("invalid_equation_width_ratio", validation_diagnostic(
+        "width", "width ratio must be greater than zero."
+    )),
+    ("invalid_equation_width_length", validation_diagnostic(
+        "width", "width must be greater than zero."
+    )),
+    ("missing_terms_entries", validation_diagnostic(
+        "entries", "this argument is required; provide an array."
+    )),
+    ("invalid_editorial_note_stroke_field", validation_diagnostic(
+        "stroke", "unknown field `unknown`"
+    )),
+    ("invalid_editorial_note_stroke_cap", validation_diagnostic(
+        "stroke.cap", "expected one of"
+    )),
+    ("missing_citation_key", validation_diagnostic(
+        "key", "this argument is required; provide a Typst label"
+    )),
+    ("invalid_bibliography_element_title", validation_diagnostic(
+        "title", "expected content or a string, but received int."
+    )),
+    ("invalid_citation_key_string", validation_diagnostic(
+        "key", "expected a Typst label", "received str"
+    )),
+    ("invalid_citation_key_array", validation_diagnostic(
+        "key", "expected a Typst label", "received array"
+    )),
+    ("invalid_links_color", validation_diagnostic(
+        "color", "expected a Typst color, but received str."
+    )),
+    ("unknown_article_person_field", validation_diagnostic(
+        "person", "unknown field `curriculm`"
+    )),
+    ("invalid_glossary_entry_field", validation_diagnostic(
+        "entries[0]", "unknown field `shrot`"
+    )),
+    ("invalid_glossary_entry_group", validation_diagnostic(
+        "entries[0].group", "expected a string, but received content"
+    )),
+    ("invalid_academic_person_gender", validation_diagnostic(
+        "person.gender", "expected one of \"m\", \"f\""
+    )),
+    ("invalid_editorial_note_fill_type", validation_diagnostic(
+        "fill", "expected a color, gradient, or tiling"
+    )),
+    ("invalid_editorial_note_stroke_thickness", validation_diagnostic(
+        "stroke.thickness", "expected auto or a length"
+    )),
+    ("invalid_editorial_notes_unknown_parameter", compiler_diagnostic("unexpected argument")),
+    ("invalid_editorial_notes_font_family", validation_diagnostic(
+        "font_family", "expected a font-family string or an array of font-family strings"
+    )),
+    ("invalid_editorial_notes_display", validation_diagnostic(
+        "visible", "expected true or false, but received str."
+    )),
+    ("invalid_approval_date_field", validation_diagnostic(
+        "approval_date", "unknown field `yeer`"
+    )),
+    ("missing_abbreviation_key", validation_diagnostic(
+        "entries[0]", "missing required field `key`"
+    )),
+)
+
+EXPECTED_FAILURE_GROUPS = (
+    ("metadata", METADATA_FAILURES),
+    ("api", API_FAILURES),
+)
+
+VALIDATION_DIAGNOSTIC_PATTERN = re.compile(
+    r"error:\s+panicked with:\s+Invalid argument `(?P<path>[^`]+)`: (?P<reason>[^\r\n]+)"
+)
+VALIDATION_PATH_PATTERN = re.compile(
+    r"[A-Za-z_][A-Za-z0-9_-]*(?:\[\d+\])?(?:\.[A-Za-z_][A-Za-z0-9_-]*(?:\[\d+\])?)*"
+)
+COMPILER_ERROR_PATTERN = re.compile(r"^error:\s*(?P<message>.+)$", re.MULTILINE)
+
+
+def inspect_expected_diagnostic(
+    diagnostic: str, expectation: ExpectedDiagnostic
+) -> tuple[Optional[dict[str, str]], Optional[str]]:
+    """Check diagnostic structure, argument path, and stable corrective wording."""
+    if expectation.kind == "validation":
+        match = VALIDATION_DIAGNOSTIC_PATTERN.search(diagnostic)
+        if match is None:
+            return None, (
+                "expected a Quati validation diagnostic shaped as "
+                "`Invalid argument <path>: <reason>`"
+            )
+        validation_path = match.group("path")
+        message = match.group("reason").strip()
+        observed = {
+            "kind": expectation.kind,
+            "validation_path": validation_path,
+            "message": message,
+        }
+        if VALIDATION_PATH_PATTERN.fullmatch(validation_path) is None:
+            return observed, f"diagnostic contains an invalid argument path: {validation_path!r}"
+        if (
+            expectation.validation_path is not None
+            and validation_path != expectation.validation_path
+        ):
+            return observed, (
+                f"expected argument path {expectation.validation_path!r}, "
+                f"received {validation_path!r}"
+            )
+    else:
+        match = COMPILER_ERROR_PATTERN.search(diagnostic)
+        if match is None:
+            return None, "expected a native Typst compiler error diagnostic"
+        validation_path = ""
+        message = match.group("message").strip()
+
+    missing_fragments = [
+        fragment for fragment in expectation.fragments if fragment not in message
+    ]
+    if missing_fragments:
+        return (
+            {"kind": expectation.kind, "validation_path": validation_path, "message": message},
+            "diagnostic message is missing expected fragment(s): "
+            + "; ".join(repr(fragment) for fragment in missing_fragments),
+        )
+
+    return (
+        {"kind": expectation.kind, "validation_path": validation_path, "message": message},
+        None,
+    )
 
 
 def run(
@@ -184,20 +391,40 @@ def compile_expected_failure(
     source: Path,
     diagnostic_path: Path,
     creation_timestamp: int,
-    expected_message: str,
-) -> dict[str, str]:
-    """Build an intentional failure and inspect its compiler diagnostic artifact."""
-    if not source.is_file():
-        try:
-            display_source = source.relative_to(ROOT)
-        except ValueError:
-            display_source = source
-        raise TestFailure(f"registered invalid-input fixture does not exist: {display_source}")
+    expectation: ExpectedDiagnostic,
+) -> dict[str, object]:
+    """Compile one invalid-input fixture and record, rather than raise, mismatches."""
+    try:
+        display_source = source.relative_to(ROOT).as_posix()
+    except ValueError:
+        display_source = str(source)
 
     diagnostic_path.parent.mkdir(parents=True, exist_ok=True)
     output_pdf = diagnostic_path.with_suffix(".pdf")
     diagnostic_path.unlink(missing_ok=True)
     output_pdf.unlink(missing_ok=True)
+
+    if not source.is_file():
+        failure = f"registered invalid-input fixture does not exist: {display_source}"
+        diagnostic_path.write_text(failure + "\n", encoding="utf-8")
+        return {
+            "name": source.stem,
+            "source": display_source,
+            "diagnostic": (
+                diagnostic_path.relative_to(ROOT).as_posix()
+                if diagnostic_path.is_relative_to(ROOT)
+                else str(diagnostic_path)
+            ),
+            "expected": {
+                "kind": expectation.kind,
+                "validation_path": expectation.validation_path,
+                "fragments": list(expectation.fragments),
+            },
+            "actual": None,
+            "passed": False,
+            "failure": failure,
+        }
+
     command = build_typst_compile_command(
         typst, package_path, source, output_pdf, creation_timestamp
     )
@@ -206,30 +433,40 @@ def compile_expected_failure(
     result = run(command, capture=True, check=False)
     diagnostic = result.stdout or ""
     diagnostic_path.write_text(diagnostic, encoding="utf-8")
+    if result.returncode != 0:
+        output_pdf.unlink(missing_ok=True)
+
+    observed: Optional[dict[str, str]] = None
+    failure: Optional[str] = None
     if result.returncode == 0:
         output_pdf.unlink(missing_ok=True)
-        raise TestFailure(
-            f"invalid-input fixture unexpectedly compiled: {source.relative_to(ROOT)}; "
-            f"compiler output was saved to {diagnostic_path.relative_to(ROOT)}"
-        )
-    if expected_message not in diagnostic:
-        raise TestFailure(
-            f"{source.relative_to(ROOT)} produced an unexpected compiler diagnostic. "
-            f"Expected fragment: {expected_message!r}. Actual output was saved to "
-            f"{diagnostic_path.relative_to(ROOT)}:\n{diagnostic}"
-        )
-    try:
-        display_path = diagnostic_path.relative_to(ROOT)
-    except ValueError:
-        display_path = diagnostic_path
-    print(f"Inspected {display_path}.")
+        failure = f"invalid-input fixture unexpectedly compiled: {display_source}"
+    else:
+        observed, failure = inspect_expected_diagnostic(diagnostic, expectation)
+
+    display_diagnostic = (
+        diagnostic_path.relative_to(ROOT).as_posix()
+        if diagnostic_path.is_relative_to(ROOT)
+        else str(diagnostic_path)
+    )
+    if failure is None:
+        print(f"Inspected {display_diagnostic}.")
+    else:
+        print(f"DIAGNOSTIC MISMATCH: {display_source}: {failure}", flush=True)
+        print(f"Compiler output saved to {display_diagnostic}.", flush=True)
+
     return {
         "name": source.stem,
-        "source": source.relative_to(ROOT).as_posix(),
-        "diagnostic": diagnostic_path.relative_to(ROOT).as_posix()
-        if diagnostic_path.is_relative_to(ROOT)
-        else str(diagnostic_path),
-        "expected_diagnostic": expected_message,
+        "source": display_source,
+        "diagnostic": display_diagnostic,
+        "expected": {
+            "kind": expectation.kind,
+            "validation_path": expectation.validation_path,
+            "fragments": list(expectation.fragments),
+        },
+        "actual": observed,
+        "passed": failure is None,
+        "failure": failure,
     }
 
 
@@ -363,67 +600,23 @@ def main() -> int:
 
             artifacts = inspect_pdf_artifacts(outputs)
 
-            metadata_failures = (
-                ("missing_main_language", "Invalid argument `document_metadata`: missing required field `main_language`."),
-                ("empty_main_document_title", "Invalid argument `document_metadata.main_language.document_title.text`: provide non-empty content;"),
-                ("duplicate_main_language", "duplicates a language already used by the main language"),
-                ("empty_abstract_element_title", "Invalid argument `document_metadata.main_language.abstract.element_title`: provide non-empty content;"),
-                ("empty_keyword", "Invalid argument `document_metadata.main_language.abstract.keywords[0]`: provide non-empty content;"),
-                ("missing_abstract_language", "Invalid argument `document_metadata.main_language`: missing required field `language`."),
-                ("invalid_language_tag", "invalid script subtag in `pt-BR-x`"),
-                ("numeric_region_language_tag", "invalid script or region subtag in `en-419`"),
-                ("duplicate_foreign_language", "duplicates a language already used"),
-                ("missing_main_language_abstract", "Invalid argument `document_metadata.main_language`: missing required field `abstract`."),
-                ("empty_abstract_body", "Invalid argument `document_metadata.main_language.abstract.body`: provide non-empty content;"),
-                ("academic_work_missing_foreign_abstract", "requires at least one foreign-language title and abstract"),
-            )
-            api_failures = (
-                ("missing_document_metadata", "Invalid argument `document_metadata`: this argument is required; provide a dictionary."),
-                ("missing_authors", "Invalid argument `authors`: this argument is required; provide an array."),
-                ("foreign_text_invalid_language", "invalid script or region subtag"),
-                ("invalid_title_weight", "Invalid argument `with_weight`: expected type bool"),
-                ("unknown_metadata_field", "unknown field `foreign_languags`"),
-                ("invalid_equation_placement", "expected one of none, auto, top, bottom"),
-                ("invalid_equation_width_ratio", "width ratio must be greater than zero"),
-                ("invalid_equation_width_length", "width must be greater than zero"),
-                ("missing_terms_entries", "Invalid argument `terms_entries`: this argument is required; provide an array."),
-                ("invalid_editorial_note_stroke_field", "unknown field `unknown`"),
-                ("invalid_editorial_note_stroke_cap", "expected one of"),
-                ("missing_citation_key", "Invalid argument `key`: this argument is required; provide a Typst label (for example, <citation-key>)."),
-                ("invalid_bibliography_element_title", "Invalid argument `element_title`: expected content or a string, but received int."),
-                ("invalid_citation_key_string", "Invalid argument `key`: expected type label, but received str."),
-                ("invalid_citation_key_array", "Invalid argument `key`: expected type label, but received array."),
-                ("invalid_links_color", "expected type color"),
-                ("unknown_article_person_field", "unknown field `curriculm`"),
-                ("invalid_glossary_entry_field", "unknown field `shrot`"),
-                ("invalid_glossary_entry_group", "Invalid argument `entries[0].group`: expected type str"),
-                ("invalid_academic_person_gender", "expected one of \"m\", \"f\""),
-                ("invalid_editorial_note_fill_type", "expected a color, gradient, or tiling"),
-                ("invalid_editorial_note_stroke_thickness", "expected `auto` or a length"),
-                ("invalid_editorial_notes_unknown_parameter", "unexpected argument"),
-                ("invalid_editorial_notes_font_family", "expected a font-family string or an array of font-family strings"),
-                ("invalid_editorial_notes_display", "expected type bool, but received str"),
-                ("invalid_approval_date_field", "unknown field `yeer`"),
-                ("missing_abbreviation_key", "missing required field `key`"),
-            )
-
-            rejected: list[dict[str, str]] = []
-            for name, expected_message in metadata_failures:
-                source = ROOT / "tests" / "fixtures" / "invalid_metadata" / f"{name}.typ"
-                diagnostic = output_dir / "expected-failures" / "metadata" / f"{name}.txt"
-                rejected.append(
-                    compile_expected_failure(
-                        "typst", package_path, source, diagnostic, creation_timestamp, expected_message
+            rejected: list[dict[str, object]] = []
+            for group_name, expectations in EXPECTED_FAILURE_GROUPS:
+                for name, expectation in expectations:
+                    source = ROOT / "tests" / "fixtures" / f"invalid_{group_name}" / f"{name}.typ"
+                    diagnostic = (
+                        output_dir / "expected-failures" / group_name / f"{name}.txt"
                     )
-                )
-            for name, expected_message in api_failures:
-                source = ROOT / "tests" / "fixtures" / "invalid_api" / f"{name}.typ"
-                diagnostic = output_dir / "expected-failures" / "api" / f"{name}.txt"
-                rejected.append(
-                    compile_expected_failure(
-                        "typst", package_path, source, diagnostic, creation_timestamp, expected_message
+                    rejected.append(
+                        compile_expected_failure(
+                            "typst",
+                            package_path,
+                            source,
+                            diagnostic,
+                            creation_timestamp,
+                            expectation,
+                        )
                     )
-                )
 
         verification = {
             "toolchain": {
@@ -442,7 +635,23 @@ def main() -> int:
             json.dumps(verification, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
-        print(f"\nAll PDF artifacts and expected compiler diagnostics passed. Report: {manifest_output}")
+        failed_diagnostics = [item for item in rejected if not item["passed"]]
+        if failed_diagnostics:
+            print(
+                f"\n{len(failed_diagnostics)} of {len(rejected)} expected-failure fixtures "
+                "did not match their diagnostic contract:",
+                file=sys.stderr,
+            )
+            for item in failed_diagnostics:
+                print(
+                    f"- {item['source']}: {item['failure']}\n"
+                    f"  diagnostic: {item['diagnostic']}",
+                    file=sys.stderr,
+                )
+            print(f"Diagnostic report: {manifest_output}", file=sys.stderr)
+            return 1
+
+        print(f"\nAll PDF artifacts and {len(rejected)} expected compiler diagnostics passed. Report: {manifest_output}")
         print("Module examples under tests/modules are intentionally excluded; compile and review them manually.")
         return 0
     except (TestFailure, KeyError, ValueError) as error:

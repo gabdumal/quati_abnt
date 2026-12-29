@@ -16,8 +16,6 @@
     ("first_name", "last_name", "prefix", "organization"),
     allowed_fields: ("first_name", "middle_name", "last_name", "prefix", "organization", "gender"),
   )
-  require_content(examiner.first_name, "examiner.first_name")
-  require_content(examiner.last_name, "examiner.last_name")
   require_content(examiner.prefix, "examiner.prefix")
   require_dictionary_fields(
     examiner.organization,

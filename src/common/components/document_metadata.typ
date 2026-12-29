@@ -2,7 +2,7 @@
 // Shared metadata contract for the article and academic-work profiles.
 
 #import "validation.typ": (
-  fail_validation, require_content, require_dictionary, require_dictionary_fields, require_one_of, require_string,
+  fail_validation, require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of, require_string,
 )
 
 #let subtag_matches_pattern(subtag, pattern) = {
@@ -128,9 +128,7 @@
   require_content(metadata_of_abstract.element_title, validation_path_of_abstract + ".element_title")
   require_content(metadata_of_abstract.body, validation_path_of_abstract + ".body")
   require_content(metadata_of_abstract.keywords_title, validation_path_of_abstract + ".keywords_title")
-  if type(metadata_of_abstract.keywords) != array or metadata_of_abstract.keywords.len() == 0 {
-    fail_validation(validation_path_of_abstract + ".keywords", "expected a non-empty ordered array.")
-  }
+  require_array(metadata_of_abstract.keywords, validation_path_of_abstract + ".keywords", allow_empty: false)
   for keyword_index in range(metadata_of_abstract.keywords.len()) {
     require_content(
       metadata_of_abstract.keywords.at(keyword_index),

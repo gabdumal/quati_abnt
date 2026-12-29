@@ -1,8 +1,8 @@
 // # Editorial Notes. Notas editoriais.
 
 #import "../common/components/validation.typ": (
-  require_array, require_boolean, require_content, require_dictionary_fields, require_font_family,
-  require_optional_paint, require_optional_stroke,
+  require_any_type, require_array, require_boolean, require_content, require_dictionary_fields, require_font_family,
+  require_one_of, require_type,
 )
 
 
@@ -11,8 +11,14 @@
 #let border_color_of_default_editorial_note = oklch(80.78%, 0, 0deg)
 #let border_thickness_of_default_editorial_note = 0.125em
 
+#let stroke_from_definition(stroke_definition) = if type(stroke_definition) == dictionary {
+  std.stroke(..stroke_definition)
+} else {
+  stroke(stroke_definition)
+}
+
 #let resolve_stroke_properties = stroke_definition => {
-  let stroke_properties = stroke(stroke_definition)
+  let stroke_properties = stroke_from_definition(stroke_definition)
   let paint_of_stroke = stroke_properties.paint
   let thickness_of_stroke = stroke_properties.thickness
 
@@ -39,6 +45,54 @@
 
 
 // ## Validation. Validação.
+#let validate_note_stroke(stroke_definition, validation_path) = {
+  require_any_type(
+    stroke_definition,
+    validation_path,
+    (stroke, color, length, gradient, tiling, dictionary),
+    "a stroke, color, length, gradient, tiling, or stroke dictionary",
+  )
+  if type(stroke_definition) == dictionary {
+    require_dictionary_fields(
+      stroke_definition,
+      validation_path,
+      (),
+      allowed_fields: ("paint", "thickness", "cap", "join", "dash", "miter-limit"),
+    )
+
+    let paint = stroke_definition.at("paint", default: auto)
+    if paint != auto {
+      require_any_type(paint, validation_path + ".paint", (color, gradient, tiling), "a color, gradient, or tiling")
+    }
+
+    let thickness = stroke_definition.at("thickness", default: auto)
+    if thickness != auto {
+      require_type(thickness, validation_path + ".thickness", length, expectation: "auto or a length")
+    }
+
+    let cap = stroke_definition.at("cap", default: auto)
+    if cap != auto { require_one_of(cap, validation_path + ".cap", ("butt", "round", "square")) }
+
+    let join = stroke_definition.at("join", default: auto)
+    if join != auto { require_one_of(join, validation_path + ".join", ("miter", "round", "bevel")) }
+
+    let dash = stroke_definition.at("dash", default: auto)
+    if dash != auto and dash != none {
+      require_any_type(dash, validation_path + ".dash", (str, array, dictionary), "a dash string, array, or dictionary")
+    }
+
+    let miter_limit = stroke_definition.at("miter-limit", default: auto)
+    if miter_limit != auto {
+      require_any_type(miter_limit, validation_path + ".miter-limit", (int, float), "a number")
+    }
+
+    // Construct the stroke to delegate detailed validation to Typst, but do not emit it.
+    let _validated_stroke = stroke_from_definition(stroke_definition)
+  }
+  none
+}
+
+
 #let validate_note_prefixes(prefixes) = {
   if prefixes == none { return none }
   require_array(prefixes, "prefixes")
@@ -52,89 +106,52 @@
       allowed_fields: ("body", "fill", "stroke"),
     )
     require_content(note_prefix.body, validation_path_of_prefix + ".body")
-    if "fill" in note_prefix {
-      require_optional_paint(note_prefix.fill, validation_path_of_prefix + ".fill")
+    let prefix_fill = note_prefix.at("fill", default: none)
+    if prefix_fill != none {
+      require_any_type(
+        prefix_fill,
+        validation_path_of_prefix + ".fill",
+        (color, gradient, tiling),
+        "a color, gradient, or tiling",
+      )
     }
-    if "stroke" in note_prefix {
-      require_optional_stroke(note_prefix.stroke, validation_path_of_prefix + ".stroke")
+    let prefix_stroke = note_prefix.at("stroke", default: none)
+    if prefix_stroke != none {
+      validate_note_stroke(prefix_stroke, validation_path_of_prefix + ".stroke")
     }
   }
   none
 }
 
-#let validate_note_appearance(fill, stroke) = {
-  require_optional_paint(fill, "fill")
-  require_optional_stroke(stroke, "stroke")
+#let validate_note_appearance(fill, stroke_definition) = {
+  if fill != none {
+    require_any_type(fill, "fill", (color, gradient, tiling), "a color, gradient, or tiling")
+  }
+  if stroke_definition != none {
+    validate_note_stroke(stroke_definition, "stroke")
+  }
+  none
 }
 
 // ## Layout. Leiaute.
-#let merge_stroke_properties = (
-  incoming_stroke: none,
-  previous_stroke: border_of_default_editorial_note,
-) => {
-  let cap_of_stroke = if incoming_stroke.cap == none {
-    previous_stroke.cap
-  } else {
-    incoming_stroke.cap
-  }
-
-  let dash_pattern_of_stroke = if incoming_stroke.dash == none {
-    previous_stroke.dash
-  } else {
-    incoming_stroke.dash
-  }
-
-  let join_of_stroke = if incoming_stroke.join == none {
-    previous_stroke.join
-  } else {
-    incoming_stroke.join
-  }
-
-  let miter_limit_of_stroke = if incoming_stroke.miter-limit == none {
-    previous_stroke.miter-limit
-  } else {
+#let merge_stroke_properties(incoming_stroke, previous_stroke) = stroke(
+  cap: if incoming_stroke.cap == auto { previous_stroke.cap } else { incoming_stroke.cap },
+  dash: if incoming_stroke.dash == auto { previous_stroke.dash } else { incoming_stroke.dash },
+  join: if incoming_stroke.join == auto { previous_stroke.join } else { incoming_stroke.join },
+  miter-limit: if incoming_stroke.miter-limit == auto { previous_stroke.miter-limit } else {
     incoming_stroke.miter-limit
-  }
+  },
+  paint: if incoming_stroke.paint == auto { previous_stroke.paint } else { incoming_stroke.paint },
+  thickness: if incoming_stroke.thickness == auto { previous_stroke.thickness } else { incoming_stroke.thickness },
+)
 
-  let paint_of_stroke = if incoming_stroke.paint == none {
-    previous_stroke.paint
-  } else {
-    incoming_stroke.paint
-  }
-
-  let thickness_of_stroke = if incoming_stroke.thickness == none {
-    previous_stroke.thickness
-  } else {
-    incoming_stroke.thickness
-  }
-
-  stroke(
-    cap: cap_of_stroke,
-    dash: dash_pattern_of_stroke,
-    join: join_of_stroke,
-    miter-limit: miter_limit_of_stroke,
-    paint: paint_of_stroke,
-    thickness: thickness_of_stroke,
-  )
-}
-
-#let format_note_prefix_box = (
+#let format_note_prefix_box(
   fill: none,
-  note_prefix: (
-    body: none,
-    fill: none,
-    stroke: none,
-  ),
-) => {
+  note_prefix: none,
+) = {
   set text(weight: "bold")
 
-  let fill_of_prefix = if (
-    note_prefix.keys().contains("fill")
-  ) {
-    note_prefix.fill
-  } else {
-    none
-  }
+  let fill_of_prefix = note_prefix.at("fill", default: none)
   if (fill_of_prefix == none) {
     fill_of_prefix = if fill == none {
       color.luma(95%)
@@ -150,21 +167,20 @@
   )
 }
 
-
-#let resolve_stroke_for_note_prefix = (
+#let resolve_stroke_for_note_prefix(
   note_prefix: none,
   note_stroke: none,
-) => {
-  let stroke_definition_of_prefix = note_prefix.at("stroke", default: none)
-  if stroke_definition_of_prefix != none {
-    resolve_stroke_properties(stroke_definition_of_prefix)
-  } else if note_stroke == none {
-    none
+) = {
+  let prefix_stroke = note_prefix.at("stroke", default: none)
+  if prefix_stroke == none {
+    note_stroke
   } else {
-    resolve_stroke_properties(merge_stroke_properties(
-      previous_stroke: note_stroke,
-      incoming_stroke: stroke(paint: note_stroke.paint),
-    ))
+    let incoming_stroke = stroke_from_definition(prefix_stroke)
+    if note_stroke == none {
+      resolve_stroke_properties(incoming_stroke)
+    } else {
+      merge_stroke_properties(incoming_stroke, note_stroke)
+    }
   }
 }
 
@@ -246,7 +262,12 @@
     validate_note_prefixes(prefixes)
     require_content(it, "it")
 
-    let stroke_for_editorial_note = if stroke == none { none } else { resolve_stroke_properties(stroke) }
+    let stroke_for_editorial_note = if stroke == none {
+      none
+    } else {
+      resolve_stroke_properties(stroke)
+    }
+
     format_editorial_note_block(
       visible: visible,
       fill: fill,
@@ -257,17 +278,14 @@
     )
   }
 
-  let create_note_for_status = (
+  let create_status_note = (
     fill: fill_of_default_editorial_note,
     prefixes: none,
     label: "NOTA",
     stroke: border_of_default_editorial_note,
     it,
   ) => {
-    validate_note_appearance(fill, stroke)
-    validate_note_prefixes(prefixes)
     require_content(label, "label")
-    require_content(it, "it")
 
     let prefix_for_note_status = (body: label)
     let prefixes_to_include = if prefixes == none { () } else { prefixes }
@@ -282,79 +300,56 @@
     )
   }
 
-  let todo_note = (
+  let make_status_note = (
+    label: none,
+    fill: none,
+    stroke: none,
+  ) => (
     prefixes: none,
     it,
-  ) => {
-    let color_for_note_status = oklch(91.95%, 0.117, 93.14deg)
-    create_note_for_status(
-      fill: color_for_note_status,
-      prefixes: prefixes,
-      label: "AFAZER",
-      stroke: color_for_note_status.saturate(75%),
-      it,
-    )
-  }
+  ) => create_status_note(
+    fill: fill,
+    prefixes: prefixes,
+    label: label,
+    stroke: stroke,
+    it,
+  )
 
-  let progress_note = (
-    prefixes: none,
-    it,
-  ) => {
-    let color_for_note_status = oklch(90.73%, 0.142, 115.79deg)
-    create_note_for_status(
-      fill: color_for_note_status,
-      prefixes: prefixes,
-      label: "PROGRESSO",
-      stroke: color_for_note_status.saturate(90%).darken(5%),
-      it,
-    )
-  }
+  let color_of_todo_note = oklch(91.95%, 0.117, 93.14deg)
+  let color_of_progress_note = oklch(90.73%, 0.142, 115.79deg)
+  let color_of_done_note = oklch(85.66%, 0.082, 235.93deg)
+  let color_of_open_discussion_note = oklch(78.14%, 0.117, 248.13deg)
+  let color_of_closed_discussion_note = oklch(78.14%, 0.05, 248.13deg)
 
-  let done_note = (
-    prefixes: none,
-    it,
-  ) => {
-    let color_for_note_status = oklch(85.66%, 0.082, 235.93deg)
-    create_note_for_status(
-      fill: color_for_note_status,
-      prefixes: prefixes,
-      label: "FEITO",
-      stroke: color_for_note_status.saturate(75%),
-      it,
-    )
-  }
-
-  let open_discussion_note = (
-    prefixes: none,
-    it,
-  ) => {
-    let color_for_note_status = oklch(78.14%, 0.117, 248.13deg)
-    create_note_for_status(
-      fill: color_for_note_status,
-      prefixes: prefixes,
-      label: "ABERTO",
-      stroke: color_for_note_status.saturate(75%),
-      it,
-    )
-  }
-
-  let closed_discussion_note = (
-    prefixes: none,
-    it,
-  ) => {
-    let color_for_note_status = oklch(78.14%, 0.05, 248.13deg)
-    create_note_for_status(
-      fill: color_for_note_status,
-      prefixes: prefixes,
-      label: "FECHADO",
-      stroke: color_for_note_status.saturate(25%),
-      it,
-    )
-  }
+  let todo_note = make_status_note(
+    label: "AFAZER",
+    fill: color_of_todo_note,
+    stroke: color_of_todo_note.saturate(75%),
+  )
+  let progress_note = make_status_note(
+    label: "PROGRESSO",
+    fill: color_of_progress_note,
+    stroke: color_of_progress_note.saturate(90%).darken(5%),
+  )
+  let done_note = make_status_note(
+    label: "FEITO",
+    fill: color_of_done_note,
+    stroke: color_of_done_note.saturate(75%),
+  )
+  let open_discussion_note = make_status_note(
+    label: "ABERTO",
+    fill: color_of_open_discussion_note,
+    stroke: color_of_open_discussion_note.saturate(75%),
+  )
+  let closed_discussion_note = make_status_note(
+    label: "FECHADO",
+    fill: color_of_closed_discussion_note,
+    stroke: color_of_closed_discussion_note.saturate(25%),
+  )
 
   (
     closed_discussion_note: closed_discussion_note,
-    create_note_for_status: create_note_for_status,
+    create_status_note: create_status_note,
     done_note: done_note,
     editorial_note: editorial_note,
     open_discussion_note: open_discussion_note,

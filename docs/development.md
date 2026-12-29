@@ -70,6 +70,20 @@ manually after changes to layout, pagination, tables, figures, headings,
 footnotes, or typography. The suite checks selected artifacts, not every
 standard clause or every possible user document.
 
+## Typst API validation
+
+Typst does not currently provide parameter type annotations for user-defined
+functions. Public functions therefore use small runtime guards from
+`src/common/components/validation.typ`: required-value checks, type checks,
+collection checks, and dictionary-field checks. These helpers return `none`
+on success and report the argument path when a value is invalid.
+
+Keep generic guards focused on required values and accepted types. Do not
+inspect content trees or reject empty content merely because it renders
+nothing: a string or content block is a valid content value. Prefer Typst's
+own constructors to reimplementing built-in value grammars; editorial notes
+use `std.stroke(..dictionary)` to validate and normalize stroke dictionaries.
+
 ## Citation-style maintenance
 
 `src/bibliography/bibliography_style.csl` is the canonical CSL. Regenerate its

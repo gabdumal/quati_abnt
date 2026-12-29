@@ -74,13 +74,6 @@
   sticky: false,
   it,
 ) = {
-  require_boolean(include_information, "include_information")
-  require_boolean(sticky, "sticky")
-  if note != none and type(note) == array {
-    require_array(note, "note", allow_empty: false)
-    for note_index in range(note.len()) { require_content(note.at(note_index), "note[" + str(note_index) + "]") }
-  }
-  if source != none and source != false { require_content(source, "source") }
   require_content(it.body, "figure.body")
 
   layout(

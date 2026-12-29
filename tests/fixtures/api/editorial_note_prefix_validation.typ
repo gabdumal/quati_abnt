@@ -19,3 +19,9 @@
 #todo_note(
   prefixes: ((body: [DOCUMENTAÇÃO]),),
 )[A status note with a caller-supplied prefix.]
+
+// A prefix stroke inherits every omitted property from the outer stroke.
+#editorial_note(
+  stroke: (paint: navy, thickness: 2pt, cap: "round"),
+  prefixes: ((body: [PARECER], stroke: (paint: teal)),),
+)[A prefix may override only the outer stroke color.]

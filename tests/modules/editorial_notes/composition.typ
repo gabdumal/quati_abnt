@@ -6,7 +6,7 @@
 
 #let (
   editorial_note,
-  create_note_for_status,
+  create_status_note,
   todo_note,
   progress_note,
   done_note,
@@ -19,7 +19,7 @@
   it,
 ) => {
   let color = oklch(82.01%, 0.159, 323.15deg)
-  create_note_for_status(
+  create_status_note(
     fill: color,
     prefixes: prefixes,
     label: "REVISAR",
@@ -49,6 +49,11 @@
     (body: [REVISÃO], fill: color.luma(90%)),
   ),
 )[Uma nota com vários prefixos.]
+
+#editorial_note(
+  stroke: (paint: navy, thickness: 2pt, cap: "round"),
+  prefixes: ((body: [PARECER], stroke: (paint: teal)),),
+)[O prefixo herda a espessura e o acabamento da borda externa, substituindo apenas a cor.]
 
 #todo_note(prefixes: ((body: [DOCUMENTAÇÃO]),))[Uma tarefa pendente.]
 #progress_note[Uma tarefa em andamento.]

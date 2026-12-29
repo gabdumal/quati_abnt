@@ -52,7 +52,7 @@ separate from explanatory footnotes and can be hidden in a final document.
 `none` to inherit the surrounding font. The module does not set font size or
 paragraph spacing. `visible: false` suppresses configured notes. Every call
 to `configure` returns an independent set of constructors, including
-`create_note_for_status`, `todo_note`, `progress_note`, `done_note`,
+`create_status_note`, `todo_note`, `progress_note`, `done_note`,
 `open_discussion_note`, and `closed_discussion_note`.
 
 ## Footnotes

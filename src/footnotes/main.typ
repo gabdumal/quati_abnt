@@ -7,7 +7,7 @@
 
 // Typst 0.15.1 applies an additional 0.85em text-size scale to each footnote entry, so we need to compensate for that.
 #let font_scale_of_typst_footnote_entry = 0.85
-#let font_size_of_footnote_entry_before_typst_scaling = (
+#let compensated_font_size_of_footnote_entry = (
   font_size_of_smaller_text / font_scale_of_typst_footnote_entry
 )
 
@@ -32,15 +32,15 @@
   show footnote.entry: it => context {
     let location_of_footnote_call = it.note.location()
     let content_of_footnote_number = numbering(it.note.numbering, ..counter(footnote).at(location_of_footnote_call))
-    let marker_of_footnote_in_superscript = super(
+    let footnote_marker = super(
       typographic: false,
       size: 0.8em,
       baseline: -0.3em,
       content_of_footnote_number,
     )
 
-    set text(size: font_size_of_footnote_entry_before_typst_scaling)
-    let width_of_footnote_marker = measure(marker_of_footnote_in_superscript).width
+    set text(size: compensated_font_size_of_footnote_entry)
+    let width_of_footnote_marker = measure(footnote_marker).width
     let gap_of_footnote_marker = 0.2em
 
     // Each entry must be its own paragraph; otherwise consecutive notes can merge into a single paragraph and overlap in the footnote area.
@@ -50,7 +50,7 @@
       leading: line_leading_of_smaller_text,
       spacing: 0pt,
     )[
-      #link(location_of_footnote_call)[#marker_of_footnote_in_superscript]
+      #link(location_of_footnote_call)[#footnote_marker]
       #h(gap_of_footnote_marker, weak: true)
       #it.note.body
     ]

@@ -25,5 +25,5 @@
   publication_address: [Cidade],
   publication_year: [2026],
   custom_nature: [Natureza do trabalho.],
-  approval_date: (day: [01], month: [janeiro], publication_year: [2026], yeer: [typo]),
+  approval_date: (day: [01], month: [janeiro], year: [2026], yeer: [typo]),
 )
