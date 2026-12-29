@@ -21,29 +21,26 @@ citations and numeric reference ordering are outside the project scope.
 
 Use requirements in this order:
 
-1. The applicable ABNT standard, including its current corrections and errata.
-2. The UFJF *Manual de normalização para apresentação de trabalhos acadêmicos*
-   (2023), for `academic_work` where it does not conflict with ABNT.
-3. A documented project convention where the standards leave room for a choice.
+1. The latest applicable ABNT standard, including its current corrections and errata.
+2. The UFJF Centro de Difusão do Conhecimento (CDC) manual only when an ABNT rule is ambiguous; it must not override or add to an explicit ABNT requirement.
+3. A documented project convention where ABNT leaves room for a choice.
 
-The UFJF manual is an institutional guide, not a substitute for current ABNT
-standards, and it does not apply wholesale to the `article` template. Treat
-recommendations as advisory unless the project explicitly adopts them as a
-convention.
+The CDC manual is a secondary institutional guide, not a substitute for ABNT
+standards, and it does not apply wholesale to the `article` template.
 
 ## Standards referenced by the project
 
 The editions below identify the standards referenced by the current templates
-and design. They are not a live catalogue of every ABNT revision; check the
-[ABNT published-standards catalogue](https://abnt.org.br/normalizacao/normas-publicadas/)
-before relying on an edition. In particular, the UFJF manual cites older
-editions of NBR 14724 and NBR 6023.
+and design. The repository intentionally does not link to or redistribute
+ABNT standards. Reconfirm current editions, corrections, and amendments before
+work that depends on a particular clause. In particular, the UFJF manual cites
+older editions of some standards.
 
-| Standard | Edition referenced | Project relevance |
+| Standard | Current edition / status | Project relevance |
 | --- | ---: | --- |
-| NBR 6022 | 2018 | Scientific-article structure (`article`). |
+| NBR 6022 | 2026 update announced | Scientific-article structure (`article`); confirm the normative document and clause mapping before further changes. |
 | NBR 6023 | 2025 | Reference construction; implementation work remains. |
-| NBR 6024 | 2012 | Progressive section numbering. |
+| NBR 6024 | 2026 update announced | Progressive section numbering; confirm whether the update is a new edition or an amendment before citing clauses. |
 | NBR 6027 | 2012 | Table of contents. |
 | NBR 6028 | 2021 | Abstracts, reviews, and recensions. |
 | NBR 6029 | 2023 | Books and booklets; referenced by the academic-work example. |

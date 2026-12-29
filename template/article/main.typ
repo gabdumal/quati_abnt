@@ -1,5 +1,4 @@
 // # Article. Artigo.
-// NBR 6022:2018
 
 #import "components.typ": *
 #import "data/data.typ": document_metadata

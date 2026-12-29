@@ -134,9 +134,7 @@ templates obtain this from their document metadata.
 | `src/bibliography/bibliography_style_prose.csl` | Generated prose-citation variant; its bibliography element is copied from the canonical style. |
 | `scripts/gen_prose_csl.py` | Generates the prose variant, validates the canonical citation structure, and writes the result atomically. |
 | `tests/test_gen_prose_csl.py` | Unit tests for the transformation, author-count rules, disambiguation settings, bibliography preservation, and generator CLI. |
-| `scripts/haya_inspect.sh` | Prints the parsed YAML for one BibLaTeX entry using Hayagriva's CLI. |
-| `scripts/haya_audit.sh` | Runs lightweight source heuristics and checks Hayagriva's parsed dates and entry-type mappings. |
-| `scripts/haya_render.sh` | Renders citations or bibliography entries through Hayagriva's CLI using either CSL file. |
+| `scripts/haya.py` | One CLI for inspecting parsed YAML, auditing source-field mapping watchpoints, and rendering citations or references. |
 
 The two CSL files remain separate because Typst/Hayagriva uses one citation
 layout per style. The canonical `bibliography_style.csl` defines parenthetical
@@ -149,7 +147,6 @@ Generate the prose style after editing the canonical CSL:
 ```bash
 python3 scripts/gen_prose_csl.py
 python3 scripts/gen_prose_csl.py --check
-python3 scripts/gen_prose_csl.py --watch
 ```
 
 Do not edit `bibliography_style_prose.csl` manually. The `--check` command is
@@ -157,10 +154,10 @@ also part of `scripts/test.py`; it fails when the generated file is missing or
 stale. The generator validates its expected CSL structure before editing and
 writes the output atomically.
 
-The `haya_*.sh` scripts use Hayagriva's own CLI to inspect parsed BibLaTeX data
-and rendered output. Preserve mapping observations from those investigations
-as implementation notes; they are diagnostic evidence, not proof of standards
-compliance.
+Use `scripts/haya.py inspect`, `scripts/haya.py audit`, and
+`scripts/haya.py render` to inspect parsed BibLaTeX data and rendered output.
+Preserve mapping observations from those investigations as implementation
+notes; they are diagnostic evidence, not proof of standards compliance.
 
 `cite_prose` uses the generated prose CSL style. The document's text language
 must match the intended localized citation terms; for Portuguese ABNT output,
@@ -251,10 +248,11 @@ manual fixture is the working checklist for that first citation milestone.
    Keep the intended CSL rules and document/flag affected outputs; do not claim
    those cases are compliant.
 3. **Hayagriva CLI tools are the investigation workflow.** Use
-   `haya_inspect.sh`, `haya_audit.sh`, and `haya_render.sh` to inspect parsed
-   BibLaTeX data, mapping behavior, citations, and references through the
-   pinned default processor. They are diagnostic tools, not a compliance
-   validator or substitute for final Typst integration checks.
+   `scripts/haya.py inspect`, `scripts/haya.py audit`, and
+   `scripts/haya.py render` to inspect parsed BibLaTeX data, mapping behavior,
+   citations, and references through the pinned default processor. They are
+   diagnostic tools, not a compliance validator or substitute for final Typst
+   integration checks.
 4. **Prose conjunction depends on document language.** The CSL locale defines
    the Portuguese conjunction `e`. Hayagriva selects localized terms using the
    document's active text language. Standalone Portuguese examples must set

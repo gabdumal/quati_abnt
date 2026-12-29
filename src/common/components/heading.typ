@@ -3,15 +3,13 @@
 #import "../../common/components/font_family.typ": font_family_for_highlighted_text_state
 #import "../style.typ": (
   font_size_for_common_text, font_size_for_larger_text, leading_for_common_text, leading_for_larger_text,
-  spacing_for_common_text,
-  spacing_for_larger_text,
+  spacing_for_common_text, spacing_for_larger_text,
 )
 
 #let get_styling_for_heading(
   should_use_larger_text_instead_of_uppercase_to_highlight: false,
   body,
 ) = {
-  // NBR 6024:2012 4.1.
   // The format of headings should represent their hierarchical level.
 
   let font_size = font_size_for_common_text
@@ -143,7 +141,7 @@
 
   space_around
   if body.numbering == none {
-    // NBR 6024:2012 4.1.
+    // Heading formatting follows the current section-numbering requirements.
     // Headings without numbering should be aligned to the center.
     align(center)[
       #block(
@@ -155,7 +153,7 @@
     block(
       above: spacing,
       below: spacing,
-      // NBR 6024:2012 4.1.
+      // Heading formatting follows the current section-numbering requirements.
       // For headings with multiple lines, each subsequent line should be aligned with the first one.
       grid(
         columns: 2,

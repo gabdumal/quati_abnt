@@ -12,7 +12,6 @@
 #let margin_end = 2.0cm
 
 // ## Ident. Recuo.
-// NBR 6024:2012.
 #let indentation_for_paragraphs = 1.25cm
 #let indentation_for_subparagraphs = indentation_for_paragraphs
 
@@ -24,7 +23,6 @@
 #let font_family_math_text = "New Computer Modern"
 
 // ## Font size. Tamanho da fonte.
-// NBR 14724:2024 5.1, NBR 6022:2018 6.1.
 #let base_font_size = 12pt
 //
 #let font_size_for_larger_text = 1.083333em
@@ -33,7 +31,6 @@
 #let font_size_for_smaller_text = 0.916667em
 
 // ## Spacing. Espaçamento.
-// NBR 14724:2024 5.2, NBR 6022:2018 6.1.
 //
 // ### Multipliers. Multiplicadores.
 #let spacing_of_one = 1.0 / 2

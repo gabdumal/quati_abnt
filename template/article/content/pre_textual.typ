@@ -1,5 +1,4 @@
 // # Pre-textual elements. Elementos pré-textuais.
-// NBR 6022:2018 5.1
 
 #import "../data/data.typ": authors, document_metadata
 #import "../components.typ": *

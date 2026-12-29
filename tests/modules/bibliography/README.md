@@ -23,8 +23,8 @@ Missing bibliographic metadata is not invented when the standard provides
 only a citation call. Synthetic Reeside and Brasil titles are identified in
 the `.bib` comments and make `a`/`b` suffix ordering deterministic.
 
-Use `scripts/haya_inspect.sh`, `scripts/haya_audit.sh`, and
-`scripts/haya_render.sh` to inspect Hayagriva without compiling a PDF; see
+Use `scripts/haya.py inspect`, `scripts/haya.py audit`, and
+`scripts/haya.py render` to inspect Hayagriva without compiling a PDF; see
 [`scripts/README.md`](../../../scripts/README.md).
 
 ## Compile the citation matrix manually

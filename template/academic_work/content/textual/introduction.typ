@@ -11,7 +11,7 @@ As normas a seguir são contempladas.
 
 #terms(
   terms.item[
-    #nbr 6022:2018
+    #nbr 6022
   ][
     Informação e documentação — Artigo em publicação periódica técnica e/ou científica — Apresentação
   ],
@@ -21,7 +21,7 @@ As normas a seguir são contempladas.
     Informação e documentação — Referências — Elaboração
   ],
   terms.item[
-    #nbr 6024:2012
+    #nbr 6024
   ][
     Informação e documentação — Numeração progressiva das seções de um documento — Apresentação
   ],
@@ -99,7 +99,7 @@ Em seguida,
 
 É comum encerrar a introdução fazendo uma descrição da estrutura do projeto.
 Para isso, você pode definir e chamar os rótulos (ou #foreign_text[labels]) das seções e subseções.
-Esses indicativos são determinados pela @abnt @nbr 6024:2012 @abnt:2012:nbr_6024_2012.
+Esses indicativos são definidos pela norma vigente da @abnt para numeração progressiva das seções.
 
 Um rótulo é aberto com o símbolo `<` e fechado com o símbolo `>`.
 Após definir o título de uma seção ou subseção, utilize os símbolos `<>` e escreve o nome do rótulo entre eles.

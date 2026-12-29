@@ -66,16 +66,17 @@ The artifact suite checks rendered output; it does not enforce source-code
 style or certify complete ABNT compliance. Manually inspect PDFs after changes
 to layout, pagination, tables, figures, headings, footnotes, or typography.
 
-For CSL generator/XML tests only:
+For Python tooling tests and generated-CSL checks without Typst:
 
 ```bash
-python3 scripts/test.py --csl-only
+python3 scripts/test.py --python-only
 ```
 
-For Hayagriva's parsed data and renderer, use the investigation scripts in
-[`scripts/README.md`](../scripts/README.md). The standalone citation-rule
-examples in `tests/modules/bibliography/` are intentionally reviewed manually
-while the bibliography behavior is being developed.
+For Hayagriva's parsed data and renderer, use `scripts/haya.py`; command
+reference and examples are in [`scripts/README.md`](../scripts/README.md). The
+standalone citation-rule examples in `tests/modules/bibliography/` are
+intentionally reviewed manually while the bibliography behavior is being
+developed.
 
 To choose another artifact directory:
 

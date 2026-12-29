@@ -1,5 +1,4 @@
 // # Post-textual elements. Elementos pós-textuais.
-// NBR 6022:2018 5.3
 
 #import "../components.typ": *
 #import "../data/glossary.typ": glossaries_entries
@@ -11,7 +10,6 @@
 
 // ====================
 // ## Glossary. Glossário.
-// NBR 6022:2018 5.3.2
 
 #include_glossary(
   disable_back_references: true,
@@ -50,7 +48,6 @@
 
 // ====================
 // ## Acknowledgments. Agradecimentos.
-// NBR 6022:2018 5.3.5
 
 #include_acknowledgements[
   Agradecemos ao Grupo de Educação Tutorial em Sistemas de Informação (GetSi) da Universidade Federal de Juiz de Fora (UFJF) por prover bolsas de apoio na graduação que possibilitaram a realização deste trabalho.

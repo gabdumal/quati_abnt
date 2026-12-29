@@ -1,13 +1,8 @@
 # quati-abnt
 
-Compose documents according to ABNT standards.
-
-The [0.3.0 design specification and M0–M7 roadmap](docs/design_0_3_0.md) are
-preserved as the historical baseline. The redesign's current module contracts
-are being documented under [`docs/modules/`](docs/modules/).
-
-For local development and validation (without hosted CI or containers), see the
-[development and testing guide](docs/development.md).
+Compose academic works and scientific articles with Typst. This page explains
+how to initialize the templates, customize their content, and use the reusable
+features included in the package.
 
 ## Initialization
 
@@ -68,12 +63,9 @@ either document profile:
 ```
 
 The templates compose these features with profile-specific formatting; they
-are not prerequisites for using the modules independently. The current module
-contracts are documented in [`docs/modules/`](docs/modules/):
-[editorial notes](docs/modules/editorial_notes.md),
-[footnotes](docs/modules/footnotes.md), [links](docs/modules/links.md), and
-[bibliography](docs/modules/bibliography.md). Each reusable module exposes its
-configuration through a `configure` function.
+are not prerequisites for using the modules independently. The reusable
+features include editorial notes, footnotes, links, and bibliography. Each
+module exposes its configuration through a `configure` function.
 
 The bibliography configuration returns both the document transformer and the
 prose-citation helper. Prose citations use the same key type and positional
@@ -250,10 +242,11 @@ variants, and private-use subtags are not currently supported. The package
 applies each bundle's language to both its title and abstract, and uses the
 main language for the document's base language and native title metadata.
 
-For the article profile, NBR 6022:2018 requires the abstract in the document
-language; foreign-language title-and-abstract bundles are optional. For the
-academic-work profile, the UFJF manual requires the main-language abstract and
-at least one foreign-language title-and-abstract bundle.
+For the article profile, the abstract is required in the document language;
+foreign-language title-and-abstract bundles are optional. For the
+academic-work profile, the template requires the main-language abstract and
+at least one foreign-language title-and-abstract bundle. Check the target
+journal or institution for additional submission requirements.
 
 Then, include references in `/data/bibliography.bib`. Abbreviations, glossary
 entries, and symbols can be defined in `/data/glossary.typ`; commonly used
@@ -376,7 +369,8 @@ Validation diagnostics use the form `Invalid argument <argument_path>: <reason>`
 argument path and a concrete reason, such as a missing field, unsupported value,
 or expected type. Valid examples are evaluated through their rendered PDFs;
 intentional invalid-input examples are evaluated through their compiler
-diagnostic artifacts. See `docs/development.md` for the artifact-validation workflow.
+diagnostic artifacts. The package's complete artifact-validation workflow is
+maintained separately from this template usage guide.
 
 For translated titles and abstracts, add one complete object to
 `document_metadata.foreign_languages`; do not maintain separate title and

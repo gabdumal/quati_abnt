@@ -22,14 +22,16 @@ class TestFailure(RuntimeError):
     pass
 
 
-def run(command: Sequence[object], *, capture: bool = False) -> subprocess.CompletedProcess[str]:
+def run(
+    command: Sequence[object], *, capture: bool = False, check: bool = True
+) -> subprocess.CompletedProcess[str]:
     printable = " ".join(str(part) for part in command)
     print(f"\n$ {printable}", flush=True)
     try:
         return subprocess.run(
             [str(part) for part in command],
             cwd=ROOT,
-            check=True,
+            check=check,
             text=True,
             stdout=subprocess.PIPE if capture else None,
             stderr=subprocess.STDOUT if capture else None,
@@ -59,9 +61,14 @@ def verify_python(manifest: dict) -> None:
         )
 
 
-def verify_csl_generator() -> None:
-    """Run XML-generator unit tests and ensure the committed prose CSL is current."""
-    run((sys.executable, "-m", "unittest", "discover", "-s", "tests", "-p", "test_gen_prose_csl.py", "-v"))
+def verify_python_tools() -> None:
+    """Run standard-library tests for project scripts and verify generated CSL."""
+    run(
+        (
+            sys.executable, "-m", "unittest", "discover",
+            "-s", "tests", "-p", "test_*.py", "-v",
+        )
+    )
     run((sys.executable, "scripts/gen_prose_csl.py", "--check"))
 
 
@@ -196,18 +203,7 @@ def compile_expected_failure(
     )
     printable = " ".join(str(part) for part in command)
     print(f"\n$ {printable} [expected failure]", flush=True)
-    try:
-        result = subprocess.run(
-            [str(part) for part in command],
-            cwd=ROOT,
-            check=False,
-            text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-        )
-    except FileNotFoundError as error:
-        raise TestFailure(f"required command not found: {command[0]}") from error
-
+    result = run(command, capture=True, check=False)
     diagnostic = result.stdout or ""
     diagnostic_path.write_text(diagnostic, encoding="utf-8")
     if result.returncode == 0:
@@ -299,18 +295,20 @@ def main() -> int:
         help="directory for generated PDFs, diagnostics, and verification manifest (default: .build/phase-2)",
     )
     parser.add_argument(
+        "--python-only",
         "--csl-only",
+        dest="python_only",
         action="store_true",
-        help="run CSL XML unit tests and generated-file checks without requiring Typst or compiling PDFs",
+        help="run Python tool tests and generated-CSL checks without requiring Typst or compiling PDFs",
     )
     args = parser.parse_args()
 
     try:
         manifest = load_manifest()
         verify_python(manifest)
-        verify_csl_generator()
-        if args.csl_only:
-            print("CSL XML tests passed; skipped Typst and PDF artifact compilation.")
+        verify_python_tools()
+        if args.python_only:
+            print("Python tool tests passed; skipped Typst and PDF artifact compilation.")
             return 0
         typst_version = verify_typst(manifest)
         font_families = verify_fonts(manifest)

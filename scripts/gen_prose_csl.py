@@ -7,7 +7,6 @@ import argparse
 import copy
 import sys
 import tempfile
-import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -238,34 +237,14 @@ def write(source_path: Path = DEFAULT_SOURCE, output_path: Path = DEFAULT_OUTPUT
     temporary_path.replace(output_path)
 
 
-def watch(source_path: Path, output_path: Path, interval: float) -> None:
-    previous: tuple[int, int] | None = None
-    while True:
-        stat = source_path.stat()
-        current = (stat.st_mtime_ns, stat.st_size)
-        if current != previous:
-            try:
-                write(source_path, output_path)
-                print(f"Generated {output_path}")
-            except (OSError, CslStyleError) as error:
-                print(f"Generation failed: {error}", file=sys.stderr)
-            previous = current
-        time.sleep(interval)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--check", action="store_true", help="fail if the generated file is stale")
-    parser.add_argument("--watch", action="store_true", help="regenerate when the source file changes")
-    parser.add_argument("--interval", type=float, default=0.5, help="watch polling interval in seconds")
     args = parser.parse_args()
 
     try:
-        if args.watch:
-            watch(args.source, args.output, args.interval)
-            return 0
         if args.check:
             if not check(args.source, args.output):
                 print(f"Generated CSL is stale: {args.output}", file=sys.stderr)

@@ -2,9 +2,8 @@
 
 #import "components/figure.typ": figure_with_spacing_around
 #import "components/font_family.typ": (
-  font_family_for_common_text_state, font_family_for_highlighted_text_state,
-  font_family_for_math_text_state, font_family_for_monospaced_text_state, font_family_math, font_family_mono,
-  font_family_sans, font_family_serif,
+  font_family_for_common_text_state, font_family_for_highlighted_text_state, font_family_for_math_text_state,
+  font_family_for_monospaced_text_state, font_family_math, font_family_mono, font_family_sans, font_family_serif,
 )
 #import "components/heading.typ": format_heading
 #import "components/document_metadata.typ": parse_language_tag
@@ -109,7 +108,6 @@
   )
 
   // ## Headings. Seções e subseções.
-  // NBR 6024:2012: these semantics are shared by both document profiles.
   set heading(
     numbering: "1.1",
   )

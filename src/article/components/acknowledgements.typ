@@ -1,5 +1,4 @@
 // # Acknowledgments. Agradecimentos.
-// NBR 6022:2018 5.3.5
 
 #import "../../common/components/validation.typ": require_content
 
