@@ -92,10 +92,6 @@ id = "file:template/article/main.typ"
 priority = 256
 
 [[route]]
-id = "file:template/academic_work/main.typ"
-priority = 256
-
-[[route]]
 id = "file:tests/modules/bibliography/citation_author_rules.typ"
 priority = 256
 
@@ -121,4 +117,8 @@ priority = 256
 
 [[route]]
 id = "file:tests/modules/quotes/defaults.typ"
+priority = 256
+
+[[route]]
+id = "file:template/academic_work/main.typ"
 priority = 256

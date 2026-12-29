@@ -12,6 +12,8 @@
   indentation: true,
   smaller_font: true,
 ) = context {
+  // NBR 10520:2023 7.1.1: quotations longer than three lines use a distinct block, smaller type, and simple spacing.
+  // The 4 cm left indent is recommended by 7.1.1; the 0.916667 size factor is the project convention.
   require_content(it, "it")
   require_boolean(indentation, "indentation")
   require_boolean(smaller_font, "smaller_font")

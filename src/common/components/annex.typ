@@ -3,7 +3,7 @@
 
 #import "supplementary_material.typ": include_supplementary_material_in_document
 
-#let include_annex_for_document(
+#let include_annex(
   title: none,
   label: none,
   it,

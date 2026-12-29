@@ -38,9 +38,9 @@ older editions of some standards.
 
 | Standard | Current edition / status | Project relevance |
 | --- | ---: | --- |
-| NBR 6022 | 2026 update announced | Scientific-article structure (`article`); confirm the normative document and clause mapping before further changes. |
+| NBR 6022 | 2018 | Scientific-article structure (`article`); outside the scope of this module audit. |
 | NBR 6023 | 2025 | Reference construction; implementation work remains. |
-| NBR 6024 | 2026 update announced | Progressive section numbering; confirm whether the update is a new edition or an amendment before citing clauses. |
+| NBR 6024 | 2012 | Progressive section numbering and typographic hierarchy. |
 | NBR 6027 | 2012 | Table of contents. |
 | NBR 6028 | 2021 | Abstracts, reviews, and recensions. |
 | NBR 6029 | 2023 | Books and booklets; referenced by the academic-work example. |
@@ -60,10 +60,12 @@ are described below.
 
 - Both templates and the shared component library are present.
 - `editorial_notes`, `footnotes`, `quotes`, and `links` have documented APIs.
-- `footnotes` supports explanatory notes under NBR 10520:2023 §8.2 with
-  continuous numbering through headings and pages. Restarting note numbers at
-  headings is explicitly unsupported. Reference notes and the numeric citation
-  system are outside the project scope.
+- `footnotes` supports explanatory notes under NBR 10520:2023 §8.2. Package
+  behavior is one continuous sequence through headings and pages; restarting
+  at headings is explicitly unsupported. NBR 10520:2023 §8.2 recommends
+  restarting explanatory-note numbering by chapter or part, so this is a known
+  difference from that recommendation, not an implemented option. Reference
+  notes and the numeric citation system are outside the project scope.
 - `quotes` applies the presentation rules for direct quotations in NBR
   10520:2023 §7.1. Inline quotations use Typst's native quote rendering;
   block quotations use the package's shared formatter.
@@ -79,11 +81,13 @@ are described below.
 - The artifact suite checks selected builds, PDF output, and compiler
   diagnostics. It is not a clause-by-clause ABNT certification.
 
-Other open checks include the numeric-table formatter, article submission and
-approval dates, typography of captions and links, pagination across digital
-and duplex output, and the spacing model used throughout the templates. Do not
-claim complete ABNT conformance for these areas without checking the relevant
-standard and rendered output.
+The shared table formatter applies the IBGE frame rules, but does not generate
+or validate table titles, sources, units, general notes, specific notes, or
+data-dependent alignment. Those elements remain the author's responsibility
+and must be checked against NBR 14724:2024 5.9 and IBGE 1993 4.2, 4.4–4.12.
+Duplex pagination and the presentation of profile-specific front matter remain
+separate checks. Do not claim complete ABNT conformance without checking the
+relevant standard and rendered output.
 
 ## Typography and vertical rhythm
 
@@ -96,8 +100,9 @@ The shared values live in `src/common/style.typ`.
 Heading margins are based on each heading's font size. Long quotations use
 simple leading and paragraph spacing based on the surrounding text size, not
 the reduced quotation font; their external margins inherit the active
-paragraph spacing. Footnotes, references, figure information, and table cells
-may use compact paragraph settings. Fractional `v(...)` spacers are reserved
+paragraph spacing. Footnotes, references, and figure/table sources and legends may use compact
+paragraph settings. Table body cells retain the active text size and spacing;
+only their source and legend are reduced under NBR 14724:2024 5.1–5.2. Fractional `v(...)` spacers are reserved
 for page composition, not paragraph or block spacing.
 
 Review the rendered fixtures in `tests/modules/quotes/` and

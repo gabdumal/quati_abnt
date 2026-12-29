@@ -3,17 +3,17 @@
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/gender.typ": ending_for_gender
-#import "../../../common/components/title.typ": print_title_for_document
+#import "../../../common/components/title.typ": print_title
 #import "../../../common/style.typ": (
-  line_leading_of_larger_text, line_leading_of_smaller_text, paragraph_spacing_of_larger_text,
-  font_size_of_larger_text, font_size_of_smaller_text,
+  font_size_of_larger_text, font_size_of_smaller_text, line_leading_of_larger_text, line_leading_of_smaller_text,
+  paragraph_spacing_of_larger_text,
 )
 #import "../../../common/template.typ": state_for_highlight_heading_with_larger_text
 #import "../../components/advisors.typ": role_of_advisor
 #import "../../components/examiner.typ": print_examiner_for_academic_work
 #import "../../components/heading.typ": allow_content_to_continue_on_page
 #import "../../components/nature.typ": print_nature_for_academic_work
-#import "../../components/page.typ": suppress_page_number_for_page, state_for_odd_page_filtering
+#import "../../components/page.typ": state_for_odd_page_filtering, suppress_page_number_for_page
 #import "../../components/people.typ": print_people_for_academic_work
 #import "../../../common/components/document_metadata.typ": validate_metadata_for_document
 #import "../../../common/components/validation.typ": (
@@ -111,7 +111,7 @@
         #v(0.25fr)
 
         // Title
-        #print_title_for_document(
+        #print_title(
           metadata_of_title: metadata.main_language,
           metadata_of_main_language: metadata.main_language,
         )

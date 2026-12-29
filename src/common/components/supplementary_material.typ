@@ -1,5 +1,6 @@
 // # Supplementary material. Material suplementar.
 
+#import "heading.typ": register_pdf_bookmark_for_document
 #import "validation.typ": require_content, require_label_or_none, require_string
 
 #let state_for_supplement_start_on_new_page = state(
@@ -32,19 +33,13 @@
       if state_for_supplement_start_on_new_page.get() {
         pagebreak(weak: true)
       }
-    }#block(sticky: true)[#heading(
+    }#block(
+      sticky: true,
+    )[#heading(
         supplement: heading_of_supplement,
         bookmarked: false,
-      )[#title]#label#hide[#context {
-        heading(
-          level: 1,
-          numbering: none,
-          outlined: false,
-          bookmarked: true,
-        )[#upper(
-            heading_of_supplement,
-          ) #counter(
-            heading,
-          ).display("A") #sym.dash.em #title]
-      }]]#body]
+        title,
+      )#label#register_pdf_bookmark_for_document(
+        context [#upper(heading_of_supplement) #sym.space #counter(heading).display("A") #sym.dash.em #title],
+      )]#body]
 }

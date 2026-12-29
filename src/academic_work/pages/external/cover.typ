@@ -2,10 +2,13 @@
 // NBR 14724:2024 4.1.1
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../../../common/components/title.typ": content_for_title, print_title_for_document
+#import "../../../common/components/title.typ": content_for_title, print_title
+#import "../../../common/components/heading.typ": register_pdf_bookmark_for_document
 #import "../../components/heading.typ": allow_content_to_continue_on_page
 #import "../../components/institutional_information.typ": print_institutional_information_for_academic_work
-#import "../../components/page.typ": exclude_page_from_document_page_count, suppress_page_number_for_page, state_for_odd_page_filtering
+#import "../../components/page.typ": (
+  exclude_page_from_document_page_count, state_for_odd_page_filtering, suppress_page_number_for_page,
+)
 #import "../../components/people.typ": print_people_for_academic_work
 #import "../../../common/components/document_metadata.typ": validate_metadata_for_document
 #import "../../../common/components/validation.typ": (
@@ -75,8 +78,10 @@
           #v(0.5fr)
 
           // Cover titles belong in PDF navigation, not the printed table of contents.
-          #hide[#heading(numbering: none, outlined: false, bookmarked: true)[#content_for_title(metadata_of_title: metadata.main_language)]]
-          #print_title_for_document(
+          #register_pdf_bookmark_for_document(
+            content_for_title(metadata_of_title: metadata.main_language),
+          )
+          #print_title(
             metadata_of_title: metadata.main_language,
             metadata_of_main_language: metadata.main_language,
           )

@@ -64,37 +64,53 @@ bottom of the page:
 #show: quati-abnt.footnotes.configure()
 ```
 
-Numbering is continuous through headings and pages. Restarting numbering at
-headings is unsupported. The module does not provide reference notes, margin
-notes, or endnotes. Article-author annotations use a separate prefatory
-sequence.
+Package behavior is one continuous numbering sequence through headings and
+pages; restarting at headings is explicitly unsupported and is not an option.
+NBR 10520:2023 §8.2 recommends restarting explanatory-note numbering by
+chapter or part, so this package behavior differs from that recommendation.
+The module does not provide reference notes, margin notes, or endnotes.
+Article-author annotations use a separate prefatory sequence.
 
 Footnote entry sizing is proportional to the active text flow. Establish the
 flow's base text size before page content; the module does not assume the
 ABNT 12 pt default. Typst 0.15.1 applies an intrinsic 0.85em scale to footnote
 entries, which the module compensates for before applying the shared smaller
-text size.
+text size. Typst's `footnote.entry.gap` separates consecutive entries, so the
+package sets it to `paragraph_spacing_of_smaller_text`.
 
 ## Links
 
 The links module colors hyperlinks, citations, cross-references, and footnote
-markers. It can be configured independently:
+markers. It is optional in standalone documents, but the starter projects
+activate it by default. Its default color is
+`quati-abnt.links.style.color_of_hyperlinks` (`oklch(15%, 0.17, 264.05deg)`).
+The starter projects activate this default with:
 
 ```typst
-#show: quati-abnt.links.configure()
-#show: quati-abnt.links.configure(color: blue)
+#show: quati-abnt.links.configure(
+  color: quati-abnt.links.style.color_of_hyperlinks,
+)
 ```
 
-The default color is `quati-abnt.links.style.color_of_hyperlinks`. Configure
-`links` before `footnotes` so the footnote call marker receives the selected
-color:
+This dark blue-violet color is an intentional project style, not a claim of
+strict conformity with NBR 14724:2024 §5.1's black-text recommendation. Omit
+the module in a standalone document to leave links untouched, or pass
+`color: none` to let links inherit the surrounding text color. To choose a
+different color, pass it explicitly:
 
 ```typst
-#show: quati-abnt.links.configure(color: blue)
-#show: quati-abnt.footnotes.configure()
+#show: quati-abnt.links.configure(
+  color: blue,
+)
 ```
 
-This declaration order is a current integration constraint.
+## Equations
+
+The shared template uses Typst's `"(1.1)"` equation-numbering pattern by
+default. This is a project default; NBR 14724:2024 §5.7 says equations are
+numbered when necessary but does not prescribe this numbering pattern. A
+document that needs unnumbered equations can override it with
+`#set math.equation(numbering: none)`.
 
 ## Quotes
 
@@ -113,10 +129,58 @@ The author selects the block form; the module does not infer quotation length
 from the rendered line count. Attribution and source information remain the
 author's responsibility.
 
+## Tables
+
+The shared table formatter applies the tabular frame conventions from IBGE
+1993 §§4.3.1–4.3.3. It leaves cell font size and column alignment to the active
+text flow and the table's actual data. Bold header cells are a project
+convention, not an IBGE requirement.
+
+```typst
+#quati-abnt.common.components.format_table_for_document(
+  internal_vertical_rules: true,
+  body: [
+    #table(
+      columns: 2,
+      table.header([Ano], [Quantidade]),
+      [2024], [12],
+      [2025], [18],
+    )
+  ],
+)
+
+Fonte: elaboração própria.
+```
+
+`internal_vertical_rules` defaults to `false`; enable it only when vertical
+separators help distinguish header/data groups (IBGE 1993 §4.3.2). The table
+formatter does not generate titles, sources, units, general notes, specific
+notes, or numeric alignment. NBR 14724:2024 §5.9 and IBGE 1993 §§4.2, 4.4–4.12
+require those items when applicable. A source line is required; the example
+uses `elaboração própria` for an author-produced table (NBR 14724:2024 §5.9
+and IBGE 1993 §4.10).
+
 ## Shared components
 
-The `common` namespace also exposes reusable components for figures, tables,
-equations, titles, language-aware text, glossary entries, appendices, and
-annexes. These helpers do not apply the complete article or academic-work
-profile. Consult their exported names in `src/common/components/lib.typ` and
-validate the resulting document against the target standard and institution.
+The `common` namespace also exposes reusable components for figures, equations,
+titles, language-aware text, glossary entries, appendices, and annexes. These
+helpers do not apply the complete article or academic-work profile.
+
+Equation numbering is off by default because NBR 14724:2024 §5.7 recommends
+numbering when necessary. Authors can enable it when equations need to be
+referenced, for example with `#set math.equation(numbering: "(1)")`.
+
+Glossarium 0.5.10 sorts glossary entries by their technical `key` and does not
+expose a separate sort key. Since NBR 14724:2024 §4.2.3.2 requires alphabetical
+order, use the visible glossary term as `key` when the identifier would
+otherwise produce a different order.
+
+The foreign-language helper also applies emphasis as a project convention;
+NBR 14724:2024 does not prescribe automatic italics solely because content is
+in another language.
+
+Editorial notes are collaboration annotations, not an ABNT document element.
+Hide them in a final document with `visible: false`.
+
+Consult the exported names in `src/common/components/lib.typ` and validate the
+resulting document against the target standard and institution.

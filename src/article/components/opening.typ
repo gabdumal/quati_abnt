@@ -1,11 +1,11 @@
 // # Opening. Abertura.
 
 #import "../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../../common/components/title.typ": content_for_title, print_title_for_document
+#import "../../common/components/title.typ": content_for_title, print_title
+#import "../../common/components/heading.typ": register_pdf_bookmark_for_document
 #import "../../common/style.typ": (
-  line_leading_of_article_text, factor_of_one_and_a_half_line_spacing,
-  paragraph_spacing_of_article_text, font_scale_of_larger_text,
-  factor_of_single_line_spacing,
+  factor_of_one_and_a_half_line_spacing, factor_of_single_line_spacing, font_scale_of_larger_text,
+  line_leading_of_article_text, paragraph_spacing_of_article_text,
 )
 #import "../../common/template.typ": state_for_highlight_heading_with_larger_text
 #import "people.typ": print_people_for_article
@@ -47,17 +47,17 @@
         spacing: font_size_of_article_title * factor_of_single_line_spacing,
       )
 
-      #hide[#heading(numbering: none, outlined: false, bookmarked: true)[#content_for_title(
-        metadata_of_title: metadata.main_language,
-      )]]
-      #print_title_for_document(
+      #register_pdf_bookmark_for_document(
+        content_for_title(metadata_of_title: metadata.main_language),
+      )
+      #print_title(
         metadata_of_title: metadata.main_language,
         metadata_of_main_language: metadata.main_language,
       )
       #parbreak()
 
       #for foreign_language in metadata.foreign_languages [
-        #print_title_for_document(
+        #print_title(
           metadata_of_title: foreign_language,
           metadata_of_main_language: metadata.main_language,
         )

@@ -1,5 +1,5 @@
 // # Glossary. Glossário.
-// NBR 14724:2024 4.2.1.11, 4.2.1.12, 4.2.3.2
+// NBR 14724:2024 4.2.3.2
 
 #import "../packages.typ": glossarium
 #import "validation.typ": (
@@ -11,6 +11,8 @@
 // The validation path identifies the source collection in diagnostics because this adapter
 // is shared by the glossary, abbreviation, and symbol collections.
 // `custom` remains opaque because Glossarium accepts any value there.
+// Glossarium 0.5.10 sorts entries by `key` and has no separate sort-key field;
+// use the displayed term as `key` when that is necessary for the required alphabetical order.
 #let prepare_entries_for_glossary(
   entries: none,
   validation_path: "entries",
@@ -29,7 +31,9 @@
       )
       require_string(glossary_entry.key, validation_path_of_entry + ".key")
       for field_name in ("short", "long", "plural", "longplural", "description") {
-        if field_name in glossary_entry { require_optional_content(glossary_entry.at(field_name), validation_path_of_entry + "." + field_name) }
+        if field_name in glossary_entry {
+          require_optional_content(glossary_entry.at(field_name), validation_path_of_entry + "." + field_name)
+        }
       }
       if "group" in glossary_entry and glossary_entry.group != none {
         require_string(glossary_entry.group, validation_path_of_entry + ".group")
@@ -40,7 +44,7 @@
     })
 }
 
-#let include_glossary_for_document(
+#let include_glossary(
   disable_back_references: true,
   invisible: false,
   printer_for_entries: none,

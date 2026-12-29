@@ -34,6 +34,7 @@
           ) = style_heading_for_document(
             highlight_heading_with_larger_text: state_for_highlight_heading_with_larger_text.get(),
             font_size_of_active_text: text.size,
+            line_leading_of_active_flow: par.leading,
             it,
           )
 

@@ -504,13 +504,72 @@ def inspect_pdf_artifacts(outputs: list[dict[str, object]]) -> dict[str, dict[st
                 if text_characters == 0:
                     raise TestFailure(f"generated PDF contains no extractable text: {name}")
 
+                bookmarks = document.get_toc()
+                if name == "supplementary_material_bookmarks":
+                    bookmark_titles = [entry[1] for entry in bookmarks]
+                    required_bookmark_titles = (
+                        "APÊNDICE A — Instrumento de coleta",
+                        "ANEXO B — Documento de referência",
+                    )
+                    missing_bookmark_titles = [
+                        title for title in required_bookmark_titles if title not in bookmark_titles
+                    ]
+                    if missing_bookmark_titles:
+                        raise TestFailure(
+                            "supplementary-material PDF bookmarks are missing: "
+                            + "; ".join(missing_bookmark_titles)
+                        )
+
+                    def locate_unique_text(text: str):
+                        matches = [
+                            (page_number, rectangle)
+                            for page_number, page in enumerate(document)
+                            for rectangle in page.search_for(text)
+                        ]
+                        if len(matches) != 1:
+                            raise TestFailure(
+                                f"expected exactly one visible occurrence of {text!r}, "
+                                f"found {len(matches)}"
+                            )
+                        return matches[0]
+
+                    page_of_control_heading, control_heading = locate_unique_text("Título de controle")
+                    page_of_control_body, control_body = locate_unique_text("Conteúdo de controle.")
+                    page_of_appendix_heading, appendix_heading = locate_unique_text("Instrumento de coleta")
+                    page_of_appendix_body, appendix_body = locate_unique_text("Conteúdo do apêndice.")
+                    page_of_annex_heading, annex_heading = locate_unique_text("Documento de referência")
+                    page_of_annex_body, annex_body = locate_unique_text("Conteúdo do anexo.")
+
+                    if page_of_control_heading != page_of_control_body:
+                        raise TestFailure("control heading and paragraph must fit on the same page")
+                    if page_of_appendix_heading != page_of_appendix_body:
+                        raise TestFailure("appendix heading and paragraph must fit on the same page")
+                    if page_of_annex_heading != page_of_annex_body:
+                        raise TestFailure("annex heading and paragraph must fit on the same page")
+
+                    control_gap = control_body.y0 - control_heading.y1
+                    appendix_gap = appendix_body.y0 - appendix_heading.y1
+                    annex_gap = annex_body.y0 - annex_heading.y1
+                    if abs(appendix_gap - control_gap) > 2.0 or abs(annex_gap - control_gap) > 2.0:
+                        raise TestFailure(
+                            "supplementary-material heading adds vertical space: "
+                            f"control={control_gap:.2f}pt, appendix={appendix_gap:.2f}pt, "
+                            f"annex={annex_gap:.2f}pt"
+                        )
+                    visible_text = "\n".join(page.get_text("text") for page in document)
+                    for title in ("Instrumento de coleta", "Documento de referência"):
+                        if visible_text.count(title) != 1:
+                            raise TestFailure(
+                                f"supplementary heading {title!r} must render exactly once"
+                            )
+
                 inspected[name] = {
                     "path": str(path),
                     "page_count": document.page_count,
                     "text_characters": text_characters,
                     "page_sizes_pt": page_sizes,
                     "link_annotations": link_annotations,
-                    "bookmarks": len(document.get_toc()),
+                    "bookmarks": len(bookmarks),
                 }
         except Exception as error:
             if isinstance(error, TestFailure):
@@ -585,6 +644,7 @@ def main() -> int:
                 ("footnotes_links_compatibility", ROOT / "tests" / "modules" / "footnotes" / "links_compatibility.typ"),
                 ("metadata_single_abstract", ROOT / "tests" / "fixtures" / "metadata" / "single_abstract.typ"),
                 ("metadata_multiple_languages", ROOT / "tests" / "fixtures" / "metadata" / "multiple_languages.typ"),
+                ("supplementary_material_bookmarks", ROOT / "tests" / "modules" / "supplementary_material" / "prefixes.typ"),
                 ("article", ROOT / "template" / "article" / "main.typ"),
                 ("academic_work", ROOT / "template" / "academic_work" / "main.typ"),
             )

@@ -4,8 +4,8 @@
 #import "../components.typ": *
 #import "../data/glossary.typ": glossary_entries
 #import "../packages.typ": (
-  quati-abnt.academic_work.pages.include_page_for_glossary, quati-abnt.common.components.include_annex_for_document,
-  quati-abnt.common.components.include_appendix_for_document,
+  quati-abnt.academic_work.pages.include_page_for_glossary, quati-abnt.common.components.include_annex,
+  quati-abnt.common.components.include_appendix,
 )
 
 
@@ -27,7 +27,7 @@
 
 #counter(heading).update(0)
 
-#include_appendix_for_document(
+#include_appendix(
   title: [lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magnam aliquam quaerat],
   label: <apêndice:lorem>,
 )[
@@ -42,7 +42,7 @@
 
 #counter(heading).update(0)
 
-#include_annex_for_document(
+#include_annex(
   title: [Quod idem licet transferre in voluptatem, ut],
   label: <anexo:quod>,
 )[

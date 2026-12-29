@@ -4,7 +4,7 @@
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/text.typ": capitalize_first_letter_of_content
 #import "../../../common/components/document_metadata.typ": abstract_for_language, validate_metadata_for_document
-#import "../../../common/components/title.typ": print_title_for_document
+#import "../../../common/components/title.typ": print_title
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_optional_one_of,
 )
@@ -12,9 +12,12 @@
 #import "../../components/advisors.typ": role_of_advisor, validate_advisor_for_document
 #import "../../components/heading.typ": allow_content_to_continue_on_page
 #import "../../components/page.typ": (
-  exclude_page_from_document_page_count, suppress_page_number_for_page, page_counter_of_document, state_for_odd_page_filtering,
+  exclude_page_from_document_page_count, page_counter_of_document, state_for_odd_page_filtering,
+  suppress_page_number_for_page,
 )
-#import "../../components/people.typ": name_fields_of_person, print_people_for_academic_work, print_person_for_academic_work
+#import "../../components/people.typ": (
+  name_fields_of_person, print_people_for_academic_work, print_person_for_academic_work,
+)
 
 #let define_page_layout(
   authors: none,
@@ -50,7 +53,7 @@
     #print_person_for_academic_work(person: authors.first(), surname_first: true).
     #parbreak()
 
-    #print_title_for_document(
+    #print_title(
       metadata_of_title: metadata.main_language,
       metadata_of_main_language: metadata.main_language,
       bold: false,
@@ -109,7 +112,10 @@
     #let cataloging_note_number = 1
     #for advisor_record in advisors {
       numbering("I. ", cataloging_note_number)
-      [#print_person_for_academic_work(person: name_fields_of_person(person: advisor_record, validation_path: "advisor"), surname_first: true),
+      [#print_person_for_academic_work(
+          person: name_fields_of_person(person: advisor_record, validation_path: "advisor"),
+          surname_first: true,
+        ),
         #if cataloging_note_number > 1 { "co" }orient.
       ]
       cataloging_note_number += 1

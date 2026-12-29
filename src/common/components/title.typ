@@ -1,6 +1,6 @@
 // # Title. Título do trabalho.
 
-#import "document_metadata.typ": metadata_for_language_tag, apply_language_to_content
+#import "document_metadata.typ": apply_language_to_content, metadata_for_language_tag
 #import "foreign_text.typ": format_text_for_foreign_language
 #import "validation.typ": require_boolean, require_content, require_dictionary_fields
 
@@ -25,6 +25,7 @@
     )
   }
 
+  // NBR 14724:2024 4.1.1(c)–(d): a supplied subtitle follows the title after a colon.
   [#metadata_of_title.document_title.text#if (
       metadata_of_title.document_title.subtitle != none
     ) [: #metadata_of_title.document_title.subtitle]]
@@ -38,7 +39,7 @@
   )
 }
 
-#let print_title_for_document(
+#let print_title(
   metadata_of_title: none,
   metadata_of_main_language: none,
   bold: true,
@@ -55,6 +56,7 @@
   let metadata_of_title_language_tag = metadata_for_language_tag(language_tag: metadata_of_title.language)
   let metadata_of_main_language_tag = metadata_for_language_tag(language_tag: metadata_of_main_language.language)
 
+  // Project convention: visible document titles are bold by default; ABNT 14724 4.1.1 defines title content/order, not mandatory bold weight.
   set text(weight: if bold { "bold" } else { "regular" })
 
   if metadata_of_title_language_tag.canonical == metadata_of_main_language_tag.canonical {

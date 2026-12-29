@@ -1,9 +1,10 @@
 // # Figures. Figuras.
-// NBR 14724:2024 5.8, NBR 14724:2024 5.9
+// NBR 14724:2024 5.8.
 
 #import "../style.typ": (
-  font_size_of_common_text, font_size_of_smaller_text, line_leading_of_smaller_text,
-  block_margin_around_figure, block_margin_of_common_text,
+  block_margin_around_figure, block_margin_of_common_text, font_size_of_common_text, font_size_of_smaller_text,
+  line_leading_of_common_text, line_leading_of_smaller_text, paragraph_spacing_of_common_text,
+  paragraph_spacing_of_smaller_text,
 )
 #import "figure_footer.typ": format_footer_of_figure
 #import "validation.typ": (
@@ -11,15 +12,14 @@
 )
 
 #let format_caption_of_figure(it) = context {
-  // NBR 14724:2024 5.8
-  // The caption follows the active profile line spacing.
-  let line_leading_of_active_flow = par.leading
+  // NBR 14724:2024 5.1–5.2 and 5.8: illustration titles use simple spacing, but common font size.
+  // The 12 pt body size is recommended by 5.1; the active base size remains configurable.
   set text(
     size: font_size_of_common_text,
   )
   set par(
-    leading: line_leading_of_active_flow,
-    spacing: line_leading_of_active_flow,
+    leading: line_leading_of_common_text,
+    spacing: paragraph_spacing_of_common_text,
   )
   it
 }
@@ -28,12 +28,11 @@
   note: none,
   source: none,
 ) = context {
-  // NBR 14724:2024 5.8
-  // Source and notes should be in a smaller font size
+  // NBR 14724:2024 5.1–5.2 and 5.8: sources and legends use smaller, uniform text and simple spacing.
   set par(
     first-line-indent: 0cm,
     leading: line_leading_of_smaller_text,
-    spacing: line_leading_of_smaller_text,
+    spacing: paragraph_spacing_of_smaller_text,
   )
   set text(
     size: font_size_of_smaller_text,
@@ -144,7 +143,10 @@
       require_content(note, "note")
     }
   }
-  if source != none and source != false { require_content(source, "source") }
+  // `false` remains a deliberate package opt-out; omitting a source is not ABNT-conforming.
+  if source != none and source != false {
+    require_content(source, "source")
+  }
   require_content(it, "it")
 
   set block(breakable: true)

@@ -1,16 +1,34 @@
 // # Headings. Títulos.
 
 #import "../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../style.typ": (
-  line_leading_of_academic_work_text, factor_of_one_and_a_half_line_spacing, font_scale_of_larger_text,
-)
+#import "../style.typ": factor_of_one_and_a_half_line_spacing, font_scale_of_larger_text
+#import "validation.typ": require_text_size, require_type
+
+// Register a PDF bookmark without adding a visible heading or reserving layout space.
+#let register_pdf_bookmark_for_document(it) = {
+  show heading.where(outlined: false, bookmarked: true): none
+  heading(
+    level: 1,
+    numbering: none,
+    outlined: false,
+    bookmarked: true,
+  )[#it]
+}
 
 #let style_heading_for_document(
   highlight_heading_with_larger_text: false,
   font_size_of_active_text: none,
-  line_leading_of_active_flow: line_leading_of_academic_work_text,
+  line_leading_of_active_flow: none,
   it,
 ) = {
+  require_text_size(font_size_of_active_text, "font_size_of_active_text")
+  require_type(
+    line_leading_of_active_flow,
+    "line_leading_of_active_flow",
+    length,
+    expectation: "a length",
+  )
+
   // Resolve heading dimensions from the active text flow so custom base sizes remain proportional.
   let font_size_of_heading = font_size_of_active_text
   let font_weight_of_heading = "regular"
@@ -69,7 +87,8 @@
   highlight_heading_with_larger_text: false,
   it,
 ) = context {
-  // NBR 14724:2024 5.2.2.
+  // NBR 14724:2024 5.2.2: heading spacing and continuation-line alignment.
+  // NBR 6024:2012 4.1(j) requires hierarchical typographic distinction; the exact level-to-style mapping below is the project convention.
 
   set text(
     font: font_family_of_highlighted_text_state.get(),
@@ -92,7 +111,8 @@
 
   let supplement_prefix_of_heading = none
   let supplement_separator_of_heading = none
-  let column_gap_of_heading_numbering = measure(sym.dash).width
+  // NBR 6024:2012 4.1(c) and NBR 14724:2024 5.2.2: one character space after the section indicator.
+  let column_gap_of_heading_numbering = measure(sym.space).width
 
   set par(
     leading: line_leading_of_heading,
@@ -106,27 +126,31 @@
   )
 
   if it.supplement == [Apêndice] {
-    // NBR 14724:2024 4.2.3.3.
-    // Appendixes must have the supplement "APÊNDICE" before its numbering and an em-dash after it.
-    supplement_prefix_of_heading = "Apêndice"
+    // NBR 14724:2024 4.2.3.3: APÊNDICE + consecutive uppercase letter + dash + title.
+    supplement_prefix_of_heading = "APÊNDICE"
     supplement_separator_of_heading = sym.dash.em
     column_gap_of_heading_numbering = measure(sym.space).width
   } else if it.supplement == [Anexo] {
-    // NBR 14724:2024 4.2.3.4.
-    // Annexes must have the supplement "ANEXO" before its numbering and an em-dash after it.
-    supplement_prefix_of_heading = "Anexo"
+    // NBR 14724:2024 4.2.3.4: ANEXO + consecutive uppercase letter + dash + title.
+    supplement_prefix_of_heading = "ANEXO"
     supplement_separator_of_heading = sym.dash.em
     column_gap_of_heading_numbering = measure(sym.space).width
   }
 
-  let format_numbering_prefix_of_heading = numbering => format_content_of_heading(
-    should_capitalize_heading: should_capitalize_heading,
-    should_underline_heading: should_underline_heading,
-  )[
-    #supplement_prefix_of_heading
-    #counter(heading).display(numbering)
-    #supplement_separator_of_heading
-  ]
+  let format_numbering_prefix_of_heading = numbering => {
+    let prefix = if supplement_prefix_of_heading == none {
+      [#counter(heading).display(numbering)]
+    } else {
+      [#supplement_prefix_of_heading#sym.space#counter(heading).display(
+          numbering,
+        )#sym.space#supplement_separator_of_heading]
+    }
+    format_content_of_heading(
+      should_capitalize_heading: should_capitalize_heading,
+      should_underline_heading: should_underline_heading,
+      prefix,
+    )
+  }
 
   let content_of_heading = format_content_of_heading(
     should_capitalize_heading: should_capitalize_heading,
@@ -142,10 +166,10 @@
     width: 100%,
   )[
     #if it.numbering == none {
-      // Headings without numbering should be aligned to the center.
+      // NBR 14724:2024 5.2.3: unnumbered section titles are centered.
       align(center)[#content_of_heading]
     } else {
-      // For headings with multiple lines, align subsequent lines with the first one.
+      // NBR 14724:2024 5.2.2: continuation lines align below the first title character.
       grid(
         columns: 2,
         rows: 1,

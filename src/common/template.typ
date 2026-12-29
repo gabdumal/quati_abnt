@@ -14,7 +14,7 @@
 )
 #import "../quotes/main.typ": configure as configure_quotes
 #import "style.typ": (
-  font_size_of_document_by_default, first_line_indent_of_body_paragraphs, indentation_of_nested_list_items,
+  first_line_indent_of_body_paragraphs, font_size_of_document_by_default, indentation_of_nested_list_items,
   line_leading_of_academic_work_text, paper_format_of_page, paragraph_spacing_of_academic_work_text,
 )
 
@@ -70,7 +70,7 @@
   let settings_of_main_language = metadata_for_language_tag(language_tag: metadata.main_language.language)
 
   // Typst's native document title is the single semantic source of truth.
-  // All visible title copies use print_title_for_document, which selects language treatment from metadata.
+  // All visible title copies use print_title, which selects language treatment from metadata.
   set document(title: content_for_title(metadata_of_title: metadata.main_language))
 
   set text(
@@ -139,7 +139,8 @@
   }
 
   // ## Equations. Equações.
-  // NBR 14724:2024 5.7
+  // Project default: use Typst's `(1.1)` equation-numbering pattern.
+  // NBR 14724:2024 5.7 recommends numbering when necessary but does not prescribe this pattern.
   set math.equation(
     numbering: "(1.1)",
     supplement: "Equação",

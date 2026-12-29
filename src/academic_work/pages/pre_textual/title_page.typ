@@ -2,10 +2,8 @@
 // NBR 14724:2024 4.2.1.1.1
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../../../common/components/title.typ": print_title_for_document
-#import "../../../common/style.typ": (
-  font_size_of_smaller_text, line_leading_of_smaller_text
-)
+#import "../../../common/components/title.typ": print_title
+#import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
 #import "../../components/advisors.typ": print_advisors_for_academic_work
 #import "../../components/heading.typ": allow_content_to_continue_on_page
 #import "../../components/nature.typ": print_nature_for_academic_work
@@ -95,13 +93,13 @@
         #v(1fr)
 
         // Render the main and translated titles through the same language-aware API.
-        #print_title_for_document(
+        #print_title(
           metadata_of_title: metadata.main_language,
           metadata_of_main_language: metadata.main_language,
         )
         #for foreign_language in metadata.foreign_languages [
           #parbreak()
-          #print_title_for_document(
+          #print_title(
             metadata_of_title: foreign_language,
             metadata_of_main_language: metadata.main_language,
           )

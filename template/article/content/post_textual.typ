@@ -3,15 +3,15 @@
 #import "../components.typ": *
 #import "../data/glossary.typ": all_glossary_entries
 #import "../packages.typ": (
-  quati-abnt.article.components.include_acknowledgements_for_article, quati-abnt.common.components.include_annex_for_document,
-  quati-abnt.common.components.include_appendix_for_document, quati-abnt.common.components.include_glossary_for_document,
+  quati-abnt.article.components.include_acknowledgements_for_article, quati-abnt.common.components.include_annex,
+  quati-abnt.common.components.include_appendix, quati-abnt.common.components.include_glossary,
 )
 
 
 // ====================
 // ## Glossary. Glossário.
 
-#include_glossary_for_document(
+#include_glossary(
   disable_back_references: true,
   entries: all_glossary_entries,
 )
@@ -23,7 +23,7 @@
 
 #counter(heading).update(0)
 
-#include_appendix_for_document(
+#include_appendix(
   title: [Quod idem licet transferre in voluptatem, ut],
   label: <apêndice:quod>,
 )[
@@ -37,7 +37,7 @@
 
 #counter(heading).update(0)
 
-#include_annex_for_document(
+#include_annex(
   title: [Quod idem licet transferre in voluptatem, ut],
   label: <anexo:quod>,
 )[

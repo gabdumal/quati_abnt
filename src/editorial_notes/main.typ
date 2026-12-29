@@ -1,4 +1,6 @@
 // # Editorial Notes. Notas editoriais.
+// Collaboration-only annotations: not an ABNT document element or final-document formatting feature.
+// Their colors, border, and typography are project conventions, not normative page styling.
 
 #import "../common/components/validation.typ": (
   require_any_type, require_array, require_boolean, require_content, require_dictionary_fields, require_font_family,
@@ -7,9 +9,9 @@
 
 
 // ## Style. Estilo.
-#let fill_of_default_editorial_note = oklch(100%, 0, 90deg)
-#let border_color_of_default_editorial_note = oklch(80.78%, 0, 0deg)
-#let border_thickness_of_default_editorial_note = 0.125em
+#let fill_of_editorial_note_by_default = oklch(100%, 0, 90deg)
+#let border_color_of_editorial_note_by_default = oklch(80.78%, 0, 0deg)
+#let border_thickness_of_editorial_note_by_default = 0.125em
 
 #let stroke_from_definition(stroke_definition) = if type(stroke_definition) == dictionary {
   std.stroke(..stroke_definition)
@@ -23,10 +25,10 @@
   let thickness_of_stroke = stroke_properties.thickness
 
   if paint_of_stroke == auto {
-    paint_of_stroke = border_color_of_default_editorial_note
+    paint_of_stroke = border_color_of_editorial_note_by_default
   }
   if thickness_of_stroke == auto {
-    thickness_of_stroke = border_thickness_of_default_editorial_note
+    thickness_of_stroke = border_thickness_of_editorial_note_by_default
   }
 
   stroke(
@@ -39,8 +41,8 @@
   )
 }
 
-#let border_of_default_editorial_note = resolve_stroke_properties(
-  border_color_of_default_editorial_note + border_thickness_of_default_editorial_note,
+#let border_of_editorial_note_by_default = resolve_stroke_properties(
+  border_color_of_editorial_note_by_default + border_thickness_of_editorial_note_by_default,
 )
 
 
@@ -225,7 +227,7 @@
 
             grid(
               columns: prefix_boxes.len(),
-              gutter: border_thickness_of_default_editorial_note,
+              gutter: border_thickness_of_editorial_note_by_default,
               ..prefix_boxes,
             )
           },
@@ -253,9 +255,9 @@
 
   // ### Components. Componentes.
   let editorial_note = (
-    fill: fill_of_default_editorial_note,
+    fill: fill_of_editorial_note_by_default,
     prefixes: none,
-    stroke: border_of_default_editorial_note,
+    stroke: border_of_editorial_note_by_default,
     it,
   ) => {
     validate_note_appearance(fill, stroke)
@@ -279,10 +281,10 @@
   }
 
   let create_status_note = (
-    fill: fill_of_default_editorial_note,
+    fill: fill_of_editorial_note_by_default,
     prefixes: none,
     label: "NOTA",
-    stroke: border_of_default_editorial_note,
+    stroke: border_of_editorial_note_by_default,
     it,
   ) => {
     require_content(label, "label")
