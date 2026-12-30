@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -19,6 +20,26 @@ SPEC.loader.exec_module(RUNNER)
 
 
 class ExpectedDiagnosticTests(unittest.TestCase):
+    def test_academic_work_supplementary_bookmarks_follow_annex_sequence(self) -> None:
+        runner = RUNNER_PATH.read_text(encoding="utf-8")
+        example = (ROOT / "tests/examples/supplementary_material/academic_work.typ").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("title: [Documento longo de referência]", example)
+        self.assertIn("title: [Documento de referência]", example)
+        match = re.search(
+            r'"supplementary_material_academic_work": \((.*?)\),',
+            runner,
+            re.DOTALL,
+        )
+        self.assertIsNotNone(match)
+        expectations = match.group(1)
+        self.assertIn('"ANEXO A — Documento longo de referência"', expectations)
+        self.assertIn('"ANEXO B — Documento de referência"', expectations)
+        self.assertNotIn('"ANEXO A — Documento de referência"', expectations)
+        self.assertEqual(example.count(".include_annex("), 2)
+
     def test_runner_syntax_is_compatible_with_python_39(self) -> None:
         ast.parse(RUNNER_PATH.read_text(encoding="utf-8"), feature_version=(3, 9))
 

@@ -3,8 +3,8 @@
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/heading.typ": format_content_of_heading, style_heading
-#import "../../../common/template.typ": state_for_highlight_heading_with_larger_text
-#import "../../components/page.typ": state_for_odd_page_filtering, suppress_page_number_for_page
+#import "../../../common/template.typ": highlight_heading_with_larger_text_state
+#import "../../components/page.typ": print_on_both_sides_state, suppress_page_number_for_page
 #import "../../../common/components/validation.typ": require_content
 
 #let include_page_for_outline(
@@ -31,7 +31,7 @@
             text_style_heading,
             should_underline_heading,
           ) = style_heading(
-            highlight_heading_with_larger_text: state_for_highlight_heading_with_larger_text.get(),
+            highlight_heading_with_larger_text: highlight_heading_with_larger_text_state.get(),
             font_size_of_active_text: text.size,
             line_leading_of_active_flow: par.leading,
             paragraph_spacing_of_active_flow: par.spacing,
@@ -85,7 +85,7 @@
         )
       ]
 
-      #if not state_for_odd_page_filtering.get() {
+      #if print_on_both_sides_state.get() {
         pagebreak(weak: true, to: "odd")
       }
     ],

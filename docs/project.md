@@ -86,9 +86,40 @@ The shared table formatter applies the IBGE frame rules, but does not generate
 or validate table titles, sources, units, general notes, specific notes, or
 data-dependent alignment. Those elements remain the author's responsibility
 and must be checked against NBR 14724:2024 5.9 and IBGE 1993 4.2, 4.4–4.12.
-Duplex pagination and the presentation of profile-specific front matter remain
-separate checks. Do not claim complete ABNT conformance without checking the
-relevant standard and rendered output.
+The academic-work profile uses Typst's native `counter(page)` as the logical
+page sequence. It resets that counter on the title page, hides numbers on
+pre-textual pages, and excludes the cataloging-data verso from the logical
+sequence. `here().page()` supplies the physical page index, independently of
+the logical counter, and determines anverso/verso alignment. The
+`first_page_number` option supports a continuous sequence across separately
+compiled volumes.
+
+The generated cataloging record always describes the document extent in
+pages (`p.`). This is independent of whether the document is laid out for
+printing on one or both faces. The package does not calculate physical leaves.
+
+The page-exclusion wrapper restores the native page counter to the title-page
+number after the cataloging content. This excludes the entire content span,
+regardless of how many physical pages it occupies, without subtracting a
+physical-page count from a logical page number. The wrapper is intended for the
+cataloging-data verso, which immediately follows the title page in the
+academic-work profile. Page-number visibility is managed by a Typst `state`,
+because the custom page header needs to suppress its own number through every
+physical page occupied by a pre-textual component.
+
+These rules implement the academic-work pagination requirements in NBR
+14724:2024 §5.3. NBR 15287:2025 §5.3 has a similar count-without-visible-number
+rule for pre-textual pages, but the package does not provide a research-project
+profile. NBR 6029:2023 §5.1 defines a book-specific rule for counting initial
+leaves through the contents without numbering them. NBR 6022:2018 §6.1 only
+requires pagination in a smaller, uniform type and does not define the same
+front-matter counting sequence for articles. The current NBR 10719:2025 text
+was not publicly accessible for clause-level verification during this review;
+the package therefore does not claim to implement its pagination rules.
+
+The artifact suite checks selected builds, PDF output, and compiler diagnostics.
+It is not a clause-by-clause ABNT certification. Do not claim complete ABNT
+conformance without checking the relevant standard and rendered output.
 
 ## Typography and vertical rhythm
 
@@ -113,10 +144,10 @@ Reusable blocks that should follow the surrounding text flow use
 those values from the active paragraph spacing. Explicit numeric block margins
 take precedence and are reserved for deliberate component-specific layout.
 Heading blocks use automatic margins on both sides. In academic work, a weak
-page break sends primary sections to a new page (or an odd page in duplex
-layout); because the break is weak, it is ignored when the page is already
-empty. This removes the need for separate state to suppress a redundant gap
-at the top of a page. See NBR 14724:2024 §5.2.2.
+page break sends primary sections to a new page when the work is presented only
+on the anverso, or to an odd page when it is presented on the anverso and verso.
+Because the break is weak, it is ignored when the page is already empty. See
+NBR 14724:2024 §5.2.2.
 
 Typst uses `footnote.entry.gap` between separate footnote entries, while
 `par.spacing` controls paragraph spacing inside an entry. NBR 14724:2024
@@ -129,10 +160,15 @@ smaller text size. Numbering remains continuous through headings and pages;
 NBR 10520:2023 §8.2 recommends restarting explanatory-note numbering by
 chapter or part, which Quati does not implement.
 
-References use simple `leading` and one blank simple-spaced line between
-entries under NBR 6023:2025 §6.3. The bibliography module provides that single
-gap through `par.spacing`; CSL `entry-spacing` is zero to prevent double
-spacing. The bibliography heading inherits the same simple paragraph spacing.
+References use simple `leading` within each entry and one additional blank
+simple-spaced line between entries (NBR 6023:2025 §6.3; NBR 14724:2024 §5.2).
+Typst 0.15.1 does not map CSL `entry-spacing` into bibliography layout. Its
+built-in renderer uses `par.spacing` as the grid row gap for prefixed entries
+and wraps unprefixed entries in blocks. Because block margins take precedence
+over paragraph spacing, the module sets entry-block margins to `auto` and sets
+`par.spacing` to one nominal simple line height (font size plus simple
+`leading`). CSL `entry-spacing` remains zero. The bibliography title restores
+the ordinary simple paragraph spacing and uses automatic block margins.
 Long quotations use simple `leading` and paragraph spacing based on their
 reduced font size; their external block margins inherit the active paragraph
 spacing. Epigraphs unwrap a native block quote's body and attribution before

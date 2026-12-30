@@ -2,7 +2,7 @@
 // NBR 14724:2024 §4.2.1.7 and §4.2.1.8.
 
 #import "../../../common/components/abstract.typ": include_abstract
-#import "../../components/page.typ": state_for_odd_page_filtering, suppress_page_number_for_page
+#import "../../components/page.typ": print_on_both_sides_state, suppress_page_number_for_page
 
 #let include_page_for_abstract(
   metadata_of_language: none,
@@ -17,7 +17,7 @@
         )
       ]
 
-      #if not state_for_odd_page_filtering.get() {
+      #if print_on_both_sides_state.get() {
         pagebreak(weak: true, to: "odd")
       }
     ],

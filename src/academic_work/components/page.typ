@@ -1,66 +1,60 @@
-// # Page. Página.
+// # Page numbering. Paginação.
 
 #import "../../common/components/font_family.typ": font_family_of_common_text_state
 #import "../../common/style.typ": font_size_of_smaller_text
 
 
-#let state_for_page_number_display = state("quati_abnt_should_number_this_page", true)
-#let state_for_page_counting = state("quati_abnt_should_count_this_page", true)
+#let page_number_display_state = state("quati_abnt_page_number_display", true)
 
-#let state_for_odd_page_filtering = state("quati_abnt_should_consider_only_odd_pages", true)
+#let first_page_number_state = state("quati_abnt_first_page_number", 1)
 
-#let page_counter_of_document = state("quati_abnt_quantity_of_counted_pages", 0)
+#let print_on_both_sides_state = state("quati_abnt_print_on_both_sides", false)
+
 
 #let suppress_page_number_for_page(
   it,
 ) = {
-  state_for_page_number_display.update(false)
+  page_number_display_state.update(false)
   it
-  state_for_page_number_display.update(true)
+  page_number_display_state.update(true)
 }
 
-#let exclude_page_from_document_page_count(
+
+#let exclude_content_from_page_count(
   it,
-) = {
-  state_for_page_counting.update(false)
-  it
-  state_for_page_counting.update(true)
-}
+) = [
+  #it
+  #context {
+    // NBR 14724:2024 §5.3 excludes the cataloging-data verso from the logical page sequence.
+    // Restore the title-page number after the entire content, regardless of how many physical pages it occupies.
+    counter(page).update(first_page_number_state.get())
+  }
+]
 
 #let format_header(
   page_numbering_enabled: true,
 ) = context {
-  // Keep Typst's physical page counter intact. The custom state below is the logical sequence used by academic-work pagination.
   let physical_page_number = here().page()
-  let logical_page_number = page_counter_of_document.get()
 
-  if state_for_page_counting.get() {
-    logical_page_number += 1
-    page_counter_of_document.update(n => n + 1)
-  }
-
-  // NBR 14724:2024 §5.3. Numbering should be on the right for odd pages and on the left for even pages.
-  let page_number_alignment = if state_for_odd_page_filtering.get() {
-    end
-  } else {
+  // NBR 14724:2024 §5.3. The physical page index identifies the printed side; the native page counter supplies the logical number.
+  let page_number_alignment = if print_on_both_sides_state.get() {
     if calc.rem(physical_page_number, 2) == 1 {
       end
     } else {
       start
     }
+  } else {
+    end
   }
 
-  if page_numbering_enabled {
-    // Display the page number in the header.
-    if state_for_page_number_display.get() {
-      align(page_number_alignment)[
-        #text(
-          font: font_family_of_common_text_state.get(),
-          size: font_size_of_smaller_text,
-        )[
-          #logical_page_number
-        ]
+  if page_numbering_enabled and page_number_display_state.get() {
+    align(page_number_alignment)[
+      #text(
+        font: font_family_of_common_text_state.get(),
+        size: font_size_of_smaller_text,
+      )[
+        #counter(page).display("1")
       ]
-    }
+    ]
   }
 }

@@ -6,7 +6,7 @@
 #import "../../common/style.typ": (
   font_scale_of_larger_text, line_leading_of_article_text, paragraph_spacing_of_article_text,
 )
-#import "../../common/template.typ": state_for_highlight_heading_with_larger_text
+#import "../../common/template.typ": highlight_heading_with_larger_text_state
 #import "people.typ": print_people
 #import "../../common/components/document_metadata.typ": validate_metadata
 #import "../../common/components/validation.typ": require_array, require_dictionary
@@ -31,7 +31,7 @@
 
   let font_size_of_article_body = text.size
   let font_size_of_article_title = font_size_of_article_body
-  let should_enlarge_article_title = state_for_highlight_heading_with_larger_text.get()
+  let should_enlarge_article_title = highlight_heading_with_larger_text_state.get()
   if should_enlarge_article_title {
     font_size_of_article_title = font_size_of_article_body * font_scale_of_larger_text
   }

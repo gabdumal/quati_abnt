@@ -2,7 +2,7 @@
 // NBR 14724:2024 §4.2.1.1.2.
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../../components/page.typ": exclude_page_from_document_page_count, suppress_page_number_for_page
+#import "../../components/page.typ": exclude_content_from_page_count, suppress_page_number_for_page
 #import "../../../common/components/validation.typ": require_content
 
 #let include_page_for_custom_cataloging_in_publication(
@@ -18,8 +18,9 @@
 
   suppress_page_number_for_page(
     [
-      // The UFJF manual (2023), section 2.4, excludes cataloging data from the page count.
-      #exclude_page_from_document_page_count(it)
+      #page()[
+        #exclude_content_from_page_count(it)
+      ]
     ],
   )
 }

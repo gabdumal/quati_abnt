@@ -38,26 +38,24 @@
   metadata: metadata_of_document,
 
   // Define the font size for common text.
-  // Defina o tamanho de fonte para o texto comum.
   base_font_size: quati-abnt.common.style.font_size_of_document_by_default,
 
   // Define the font family to be used on each context.
-  // Defina a família tipográfica a ser utilizada em cada contexto.
   font_family_of_common_text: quati-abnt.common.style.font_family_of_serif_text,
   font_family_of_highlighted_text: quati-abnt.common.style.font_family_of_sans_serif_text,
   font_family_of_math_text: quati-abnt.common.style.font_family_of_math_equations,
   font_family_of_monospaced_text: quati-abnt.common.style.font_family_of_monospaced_text,
 
   // Define whether to use larger text as typographic highlight instead of uppercase.
-  // Defina se deve ser utilizada uma fonte maior como destaque tipográfico em vez de caixa-alta.
   highlight_heading_with_larger_text: false,
 
-  // Define whether to format for electronic file only (true), or to print (false).
-  // Defina se deve usar a formatação para apenas arquivos eletrônicos (true), ou para a impressão (false).
-  odd_page_filter_enabled: true,
+  // Define whether the document is laid out for presentation on the anverso and verso.
+  print_on_both_sides: false,
 
-  // Define whether to count pages and place its numbers at the headers.
-  // Defina se deve contar as páginas e exibir seus números nos cabeçalhos.
+  // Set the logical title-page number; use the previous volume's final number plus one for later volumes.
+  first_page_number: 1,
+
+  // Define whether to number pages and print their numbers in the header.
   page_numbering_enabled: true,
 )
 

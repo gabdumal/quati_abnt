@@ -129,8 +129,29 @@ work; when present, the `program` and `degree` fields are ignored.
 
 The main file calls `quati-abnt.academic_work.template`. Its
 shared font and heading settings match the article template. It also accepts
-`odd_page_filter_enabled` to control double-sided pagination and
-`page_numbering_enabled` to print page numbers in the header.
+`print_on_both_sides` to select the pagination mode and
+`page_numbering_enabled` to print page numbers in the header, and
+`first_page_number` to set the logical number assigned to the title page. The
+default is `1`. For a separately compiled later volume, set it to the final
+logical page number of the preceding volume plus one; this preserves the single
+continuous sequence required by NBR 14724:2024 §5.3.
+
+The `print_on_both_sides` option follows NBR 14724:2024 terminology: a
+`folha` has two faces, the *anverso* and the *verso* (§3.17), and the
+pagination rules distinguish work presented only on the anverso from work
+presented on the anverso and verso (§§5.1, 5.2.2 and 5.3). NBR 14724:2024
+§5.1 recommends presenting textual and post-textual elements on both faces
+in printed copies; the package default is nevertheless `false`, which suits
+digital output and printing only on the anverso. Set it to `true` for
+presentation on both faces; this mirrors the margins, alternates page-number
+alignment, and starts primary sections on odd pages.
+
+The generated cataloging record always describes the document extent in
+pages (`p.`). This is independent of `print_on_both_sides`; the package does
+not convert the logical page count into a physical-leaf count. If your
+institution supplies a cataloging record, import it with
+`include_page_for_custom_cataloging_in_publication` instead of using the
+generated record.
 
 The pre-textual files compose optional errata, dedication, acknowledgments,
 and epigraph pages, followed by the title, approval, cataloging, and abstract

@@ -2,7 +2,7 @@
 // NBR 14724:2024 §4.2.3.2.
 
 #import "../../../common/components/glossary.typ": include_glossary
-#import "../../components/page.typ": state_for_odd_page_filtering
+#import "../../components/page.typ": print_on_both_sides_state
 #import "../../../common/components/validation.typ": require_array, require_boolean, require_content, require_function
 
 #let include_page_for_glossary(
@@ -43,7 +43,7 @@
         )
       ]
 
-      #if not state_for_odd_page_filtering.get() {
+      #if print_on_both_sides_state.get() {
         pagebreak(weak: true, to: "odd")
       }
     ]

@@ -6,7 +6,7 @@
 #import "../../../common/components/heading.typ": register_pdf_bookmark
 #import "../../components/institutional_information.typ": print_institutional_information
 #import "../../components/page.typ": (
-  exclude_page_from_document_page_count, state_for_odd_page_filtering, suppress_page_number_for_page,
+  print_on_both_sides_state, suppress_page_number_for_page,
 )
 #import "../../components/people.typ": print_people
 #import "../../../common/components/document_metadata.typ": validate_metadata
@@ -45,8 +45,7 @@
   if volume_number != none { require_content(volume_number, "volume_number") }
 
   suppress_page_number_for_page(
-    exclude_page_from_document_page_count(
-      [
+    [
         #page()[
           #set align(center)
           #set par(spacing: 0pt)
@@ -97,10 +96,9 @@
           #publication_year
         ]
 
-        #if not state_for_odd_page_filtering.get() {
+        #if print_on_both_sides_state.get() {
           pagebreak(weak: true, to: "odd")
         }
-      ],
-    ),
+    ],
   )
 }

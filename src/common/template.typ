@@ -19,8 +19,8 @@
 )
 
 
-#let state_for_highlight_heading_with_larger_text = state(
-  "quati_abnt_should_use_larger_text_instead_of_uppercase_to_highlight",
+#let highlight_heading_with_larger_text_state = state(
+  "quati_abnt_highlight_heading_with_larger_text",
   true,
 )
 
@@ -62,7 +62,7 @@
   font_family_of_math_text_state.update(font_family_of_math_text)
   font_family_of_monospaced_text_state.update(font_family_of_monospaced_text)
 
-  state_for_highlight_heading_with_larger_text.update(
+  highlight_heading_with_larger_text_state.update(
     highlight_heading_with_larger_text,
   )
 

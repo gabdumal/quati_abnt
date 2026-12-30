@@ -2,7 +2,10 @@
 // NBR 6023:2025 §6; NBR 14724:2024 §4.2.3.1.
 
 #import "../common/components/validation.typ": require_content, require_label, require_optional_content
-#import "../common/style.typ": line_leading_of_common_text, paragraph_spacing_of_common_text
+#import "../common/style.typ": font_size_of_common_text, line_leading_of_common_text, paragraph_spacing_of_common_text
+
+// NBR 6023:2025 §6.3 and NBR 14724:2024 §5.2 require one blank simple-spaced line between references. Typst 0.15.1 does not map CSL `entry-spacing` to layout, so use one nominal simple line height (font size plus line leading) as the paragraph gap.
+#let paragraph_spacing_of_reference_entries = font_size_of_common_text + line_leading_of_common_text
 
 #let format_bibliography(
   it,
@@ -10,12 +13,24 @@
   require_content(it, "it")
 
   set par(
-    // NBR 6023:2025 §6.3: use simple leading and one simple paragraph gap between references. The CSL entry gap is zero to avoid adding a second gap.
     leading: line_leading_of_common_text,
-    spacing: paragraph_spacing_of_common_text,
+    spacing: paragraph_spacing_of_reference_entries,
     justify: false,
     first-line-indent: 0pt,
   )
+
+  // Typst renders each bibliography entry as a block; its default block margins take precedence over `par.spacing`. Make entry blocks inherit the paragraph gap.
+  show block: set block(above: auto, below: auto)
+
+  // Keep the bibliography title on the ordinary simple rhythm, including its block margins.
+  show heading: it => {
+    set block(above: auto, below: auto)
+    set par(
+      leading: line_leading_of_common_text,
+      spacing: paragraph_spacing_of_common_text,
+    )
+    it
+  }
 
   it
 }

@@ -6,7 +6,7 @@
 #show: it => quati-abnt.academic_work.template(
   it,
   metadata: metadata_of_document,
-  odd_page_filter_enabled: false,
+  print_on_both_sides: true,
 )
 
 = Conteúdo principal

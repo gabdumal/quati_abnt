@@ -8,11 +8,11 @@
   font_size_of_larger_text, font_size_of_smaller_text, line_leading_of_larger_text, line_leading_of_smaller_text,
   paragraph_spacing_of_larger_text,
 )
-#import "../../../common/template.typ": state_for_highlight_heading_with_larger_text
+#import "../../../common/template.typ": highlight_heading_with_larger_text_state
 #import "../../components/advisors.typ": role_of_advisor
 #import "../../components/examiner.typ": print_examiner
 #import "../../components/nature.typ": print_nature
-#import "../../components/page.typ": state_for_odd_page_filtering, suppress_page_number_for_page
+#import "../../components/page.typ": print_on_both_sides_state, suppress_page_number_for_page
 #import "../../components/people.typ": print_people
 #import "../../../common/components/document_metadata.typ": validate_metadata
 #import "../../../common/components/validation.typ": (
@@ -165,7 +165,7 @@
           #set text(weight: "bold")
           #let examination_committee_heading = [Banca examinadora]
 
-          #let highlight_heading_with_larger_text = state_for_highlight_heading_with_larger_text.get()
+          #let highlight_heading_with_larger_text = highlight_heading_with_larger_text_state.get()
 
           #if highlight_heading_with_larger_text {
             set par(
@@ -198,7 +198,7 @@
         }
       ]
 
-      #if not state_for_odd_page_filtering.get() {
+      #if print_on_both_sides_state.get() {
         pagebreak(weak: true, to: "odd")
       }
     ],

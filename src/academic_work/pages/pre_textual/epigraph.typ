@@ -2,7 +2,7 @@
 // NBR 14724:2024 §4.2.1.6.
 
 #import "../../components/epigraph.typ": include_epigraph
-#import "../../components/page.typ": state_for_odd_page_filtering, suppress_page_number_for_page
+#import "../../components/page.typ": print_on_both_sides_state, suppress_page_number_for_page
 #import "../../../common/components/validation.typ": require_boolean, require_content
 
 // NBR 14724:2024 §4.2.1.6, §5.2.4, and 5.5. Epigraph on pre-textual elements can present a quote without following long quote formatting, as determined by NBR 14724:2024 §4.2.1.6.
@@ -31,7 +31,7 @@
         ),
       )
 
-      #if not state_for_odd_page_filtering.get() {
+      #if print_on_both_sides_state.get() {
         pagebreak(weak: true, to: "odd")
       }
     ],

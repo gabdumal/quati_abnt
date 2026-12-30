@@ -11,10 +11,13 @@
 #import "../common/template.typ": template as common_template
 #import "../common/components/document_metadata.typ": validate_metadata
 #import "../common/components/validation.typ": (
-  require_boolean, require_content, require_dictionary, require_font_family, require_text_size,
+  require_boolean, require_content, require_dictionary, require_font_family, require_positive_integer,
+  require_text_size,
 )
 #import "components/heading.typ": format_heading
-#import "components/page.typ": format_header, state_for_odd_page_filtering
+#import "components/page.typ": (
+  format_header, first_page_number_state, print_on_both_sides_state,
+)
 
 #let template(
   doc,
@@ -34,8 +37,11 @@
   // Whether to use uppercase as typographic highlight.
   highlight_heading_with_larger_text: false,
 
-  // Whether to print content on the back of pages.
-  odd_page_filter_enabled: true,
+  // Define whether the document is laid out for presentation on the anverso and verso.
+  print_on_both_sides: false,
+
+  // The logical page number assigned to the title page; use the previous volume's final number plus one.
+  first_page_number: 1,
 
   // Whether to number pages and print its number on the header.
   page_numbering_enabled: false,
@@ -51,34 +57,39 @@
     highlight_heading_with_larger_text,
     "highlight_heading_with_larger_text",
   )
-  require_boolean(odd_page_filter_enabled, "odd_page_filter_enabled")
+  require_boolean(print_on_both_sides, "print_on_both_sides")
+  require_positive_integer(first_page_number, "first_page_number")
   require_boolean(page_numbering_enabled, "page_numbering_enabled")
   validate_metadata(metadata: metadata, profile: "academic_work")
 
-  state_for_odd_page_filtering.update(odd_page_filter_enabled)
+  print_on_both_sides_state.update(print_on_both_sides)
+  first_page_number_state.update(first_page_number)
   // ## Page. Página.
-  // NBR 14724:2024 §5.1. When the document is printed double-sided, the inner margin should be larger than the outer margin.
-  let margins_of_document = if odd_page_filter_enabled {
-    (
-      top: top_margin_of_page,
-      right: outer_margin_of_page,
-      bottom: bottom_margin_of_page,
-      left: inner_margin_of_page,
-    )
-  } else {
+  // NBR 14724:2024 §5.1. Mirrored inner and outer margins apply to work presented on the anverso and verso.
+  let margins_of_document = if print_on_both_sides {
     (
       top: top_margin_of_page,
       outside: outer_margin_of_page,
       bottom: bottom_margin_of_page,
       inside: inner_margin_of_page,
     )
+  } else {
+    (
+      top: top_margin_of_page,
+      right: outer_margin_of_page,
+      bottom: bottom_margin_of_page,
+      left: inner_margin_of_page,
+    )
   }
   set page(
     paper: paper_format_of_page,
     margin: margins_of_document,
+    numbering: "1",
+    number-align: top + end,
     header: format_header(
       page_numbering_enabled: page_numbering_enabled,
     ),
+    footer: none,
   )
 
   // ### Format. Formatação.

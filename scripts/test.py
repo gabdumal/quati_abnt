@@ -516,9 +516,11 @@ def inspect_pdf_artifacts(outputs: list[dict[str, object]]) -> dict[str, dict[st
                             "APÊNDICE — Presentation handout",
                             "ANEXO — Reference document",
                         ),
+                        # The fixture has two annexes; the long reference is A and the following reference is B.
                         "supplementary_material_academic_work": (
                             "APÊNDICE A — Instrumento de coleta",
-                            "ANEXO A — Documento de referência",
+                            "ANEXO A — Documento longo de referência",
+                            "ANEXO B — Documento de referência",
                         ),
                         "supplementary_material_article": (
                             "APÊNDICE A — Instrumento de coleta",
@@ -832,6 +834,7 @@ def main() -> int:
                 ("foreign_text_default_language", ROOT / "tests" / "fixtures" / "api" / "foreign_text_default_language.typ"),
                 ("validation_helpers_output", ROOT / "tests" / "fixtures" / "api" / "validation_helpers_output.typ"),
                 ("document_metadata_validator_output", ROOT / "tests" / "fixtures" / "api" / "document_metadata_validator_output.typ"),
+                ("page_count_exclusion_spans_multiple_pages", ROOT / "tests" / "fixtures" / "api" / "page_count_exclusion_spans_multiple_pages.typ"),
                 ("prose_citation_label", ROOT / "tests" / "fixtures" / "api" / "prose_citation_label.typ"),
                 ("api_bibliography_configure", ROOT / "tests" / "fixtures" / "api" / "bibliography_configure.typ"),
                 ("quotes_and_explanatory_notes", ROOT / "tests" / "fixtures" / "api" / "quotes_and_explanatory_notes.typ"),

@@ -6,7 +6,7 @@
 #import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
 #import "../../components/advisors.typ": print_advisors
 #import "../../components/nature.typ": print_nature
-#import "../../components/page.typ": suppress_page_number_for_page
+#import "../../components/page.typ": (suppress_page_number_for_page, first_page_number_state)
 #import "../../components/people.typ": print_people
 #import "../../../common/components/document_metadata.typ": validate_metadata
 #import "../../../common/components/validation.typ": (
@@ -78,6 +78,8 @@
   suppress_page_number_for_page(
     [
       #page()[
+        // NBR 14724:2024 §5.3. The page count starts at the title page, regardless of the cover's physical pages.
+        #counter(page).update(first_page_number_state.get())
         #set align(center)
         #set par(spacing: 0pt)
         #set text(

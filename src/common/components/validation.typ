@@ -98,6 +98,14 @@
   expectation: "true or false",
 )
 
+#let require_positive_integer(value, validation_path) = {
+  require_type(value, validation_path, int, expectation: "a positive integer")
+  if value < 1 {
+    fail_validation(validation_path, "value must be greater than or equal to 1.")
+  }
+  none
+}
+
 #let require_function(value, validation_path) = require_type(
   value,
   validation_path,
