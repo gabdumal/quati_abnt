@@ -36,12 +36,11 @@
 #let font_size_of_smaller_text = font_scale_of_smaller_text * 1em
 
 // ## Line and paragraph spacing. Entrelinha e espaçamento entre parágrafos.
-// `leading` measures from the bottom of one line to the top of the next.
-// `spacing` measures from the bottom of a paragraph's last line to the top of
-// the next paragraph's first line. They are independent, not cumulative, and
-// intentionally use equal values for a consistent vertical rhythm.
-#let factor_of_single_line_spacing = 1.0 / 2
-#let factor_of_one_and_a_half_line_spacing = 1.5 / 2
+// The common template normalizes each text line box to 1 em with text edges.
+// Typst `leading` is the gap between line boxes: 0 em gives a 1 em baseline interval (simple spacing), while 0.5 em gives a 1.5 em interval.
+// `par.spacing` is a separate gap between paragraphs; profiles intentionally set it equal to leading so paragraph transitions keep the same line rhythm.
+#let factor_of_single_line_spacing = 0
+#let factor_of_one_and_a_half_line_spacing = 0.5
 
 // NBR 14724:2024 5.2 requires simple spacing for illustration/table titles.
 #let line_leading_of_common_text = font_size_of_common_text * factor_of_single_line_spacing
@@ -60,10 +59,15 @@
 // ### Smaller text. Texto menor.
 #let line_leading_of_smaller_text = font_size_of_smaller_text * factor_of_single_line_spacing
 #let paragraph_spacing_of_smaller_text = line_leading_of_smaller_text
+// Project convention: a positive gap keeps consecutive footnote entries distinct.
+#let gap_between_footnote_entries_by_default = font_size_of_smaller_text * 0.5
 
 // ## Block margins. Margens de blocos.
-// Project layout conventions unless a component comment cites a specific ABNT spacing rule.
-#let block_margin_of_larger_text = font_size_of_larger_text * factor_of_one_and_a_half_line_spacing
-#let block_margin_of_common_text = font_size_of_common_text * factor_of_one_and_a_half_line_spacing
-#let block_margin_of_smaller_text = font_size_of_smaller_text * factor_of_single_line_spacing
+// These are project layout conventions, independent of line-spacing factors.
+#let factor_of_larger_block_margin_by_default = 0.75
+#let factor_of_common_block_margin_by_default = 0.75
+#let factor_of_smaller_block_margin_by_default = 0.5
+#let block_margin_of_larger_text = font_size_of_larger_text * factor_of_larger_block_margin_by_default
+#let block_margin_of_common_text = font_size_of_common_text * factor_of_common_block_margin_by_default
+#let block_margin_of_smaller_text = font_size_of_smaller_text * factor_of_smaller_block_margin_by_default
 #let block_margin_around_figure = block_margin_of_common_text

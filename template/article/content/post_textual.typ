@@ -3,8 +3,8 @@
 #import "../components.typ": *
 #import "../data/glossary.typ": all_glossary_entries
 #import "../packages.typ": (
-  quati-abnt.article.components.include_acknowledgements_for_article, quati-abnt.common.components.include_annex,
-  quati-abnt.common.components.include_appendix, quati-abnt.common.components.include_glossary,
+  quati-abnt.article.components.include_acknowledgements_for_article, quati-abnt.supplementary_material.include_annex,
+  quati-abnt.supplementary_material.include_appendix, quati-abnt.common.components.include_glossary,
 )
 
 
@@ -21,8 +21,6 @@
 // ====================
 // ## Appendixes. Apêndices.
 
-#counter(heading).update(0)
-
 #include_appendix(
   title: [Quod idem licet transferre in voluptatem, ut],
   label: <apêndice:quod>,
@@ -34,8 +32,6 @@
 
 // ====================
 // ## Annexes. Anexos.
-
-#counter(heading).update(0)
 
 #include_annex(
   title: [Quod idem licet transferre in voluptatem, ut],

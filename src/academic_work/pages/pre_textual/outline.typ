@@ -26,7 +26,7 @@
           let (
             font_size_of_heading,
             line_leading_of_heading,
-            block_margin_of_heading,
+            block_spacing_around_heading,
             should_capitalize_heading,
             font_weight_of_heading,
             text_style_heading_for_document,
@@ -35,6 +35,7 @@
             highlight_heading_with_larger_text: state_for_highlight_heading_with_larger_text.get(),
             font_size_of_active_text: text.size,
             line_leading_of_active_flow: par.leading,
+            paragraph_spacing_of_active_flow: par.spacing,
             it,
           )
 
@@ -52,12 +53,6 @@
           )
 
           let outline_entry_prefix = it.prefix()
-          if it.element.supplement == [Apêndice] {
-            outline_entry_prefix = [Apêndice #outline_entry_prefix #sym.dash.em]
-          }
-          if it.element.supplement == [Anexo] {
-            outline_entry_prefix = [Anexo #outline_entry_prefix #sym.dash.em]
-          }
           outline_entry_prefix = format_content_of_heading(
             should_capitalize_heading: should_capitalize_heading,
             should_underline_heading: should_underline_heading,
@@ -70,9 +65,9 @@
             it.inner(),
           )
 
-          // NBR 14724:2024 5.2.2. The outline entry follows the same single-margin spacing model as headings.
+          // Keep outline entries one active paragraph-spacing interval apart.
           block(
-            below: block_margin_of_heading,
+            below: block_spacing_around_heading,
           )[
             #link(
               it.element.location(),

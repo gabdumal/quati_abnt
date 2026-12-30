@@ -79,6 +79,8 @@
     script: settings_of_main_language.script,
     font: font_family_of_common_text,
     size: base_font_size,
+    top-edge: 0.8em,
+    bottom-edge: -0.2em,
     hyphenate: true,
   )
   show raw: set text(

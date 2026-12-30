@@ -31,51 +31,51 @@ root = "file:."
 system-fonts = true
 
 [[document]]
-id = "file:tests/modules/bibliography/citation_author_rules.typ"
+id = "file:tests/examples/bibliography/citation_author_rules.typ"
 inputs = []
-main = "file:tests/modules/bibliography/citation_author_rules.typ"
+main = "file:tests/examples/bibliography/citation_author_rules.typ"
 root = "file:."
 system-fonts = true
 
 [[document]]
-id = "file:tests/modules/bibliography/citation_rules.typ"
+id = "file:tests/examples/bibliography/citation_rules.typ"
 inputs = []
-main = "file:tests/modules/bibliography/citation_rules.typ"
+main = "file:tests/examples/bibliography/citation_rules.typ"
 root = "file:."
 system-fonts = true
 
 [[document]]
-id = "file:tests/modules/footnotes/defaults.typ"
+id = "file:tests/examples/footnotes/defaults.typ"
 inputs = []
-main = "file:tests/modules/footnotes/defaults.typ"
+main = "file:tests/examples/footnotes/defaults.typ"
 root = "file:."
 system-fonts = true
 
 [[document]]
-id = "file:tests/modules/footnotes/links_compatibility.typ"
+id = "file:tests/examples/footnotes/links_compatibility.typ"
 inputs = []
-main = "file:tests/modules/footnotes/links_compatibility.typ"
+main = "file:tests/examples/footnotes/links_compatibility.typ"
 root = "file:."
 system-fonts = true
 
 [[document]]
-id = "file:tests/modules/footnotes/slides_24pt.typ"
+id = "file:tests/examples/footnotes/slides_24pt.typ"
 inputs = []
-main = "file:tests/modules/footnotes/slides_24pt.typ"
+main = "file:tests/examples/footnotes/slides_24pt.typ"
 root = "file:."
 system-fonts = true
 
 [[document]]
-id = "file:tests/modules/quotes/article_profile_spacing.typ"
+id = "file:tests/examples/quotes/article_profile_spacing.typ"
 inputs = []
-main = "file:tests/modules/quotes/article_profile_spacing.typ"
+main = "file:tests/examples/quotes/article_profile_spacing.typ"
 root = "file:."
 system-fonts = true
 
 [[document]]
-id = "file:tests/modules/quotes/defaults.typ"
+id = "file:tests/examples/quotes/defaults.typ"
 inputs = []
-main = "file:tests/modules/quotes/defaults.typ"
+main = "file:tests/examples/quotes/defaults.typ"
 root = "file:."
 system-fonts = true
 
@@ -92,31 +92,31 @@ id = "file:template/article/main.typ"
 priority = 256
 
 [[route]]
-id = "file:tests/modules/bibliography/citation_author_rules.typ"
+id = "file:tests/examples/bibliography/citation_author_rules.typ"
 priority = 256
 
 [[route]]
-id = "file:tests/modules/bibliography/citation_rules.typ"
+id = "file:tests/examples/bibliography/citation_rules.typ"
 priority = 256
 
 [[route]]
-id = "file:tests/modules/quotes/article_profile_spacing.typ"
+id = "file:tests/examples/quotes/article_profile_spacing.typ"
 priority = 256
 
 [[route]]
-id = "file:tests/modules/footnotes/defaults.typ"
+id = "file:tests/examples/footnotes/defaults.typ"
 priority = 256
 
 [[route]]
-id = "file:tests/modules/footnotes/links_compatibility.typ"
+id = "file:tests/examples/footnotes/links_compatibility.typ"
 priority = 256
 
 [[route]]
-id = "file:tests/modules/footnotes/slides_24pt.typ"
+id = "file:tests/examples/footnotes/slides_24pt.typ"
 priority = 256
 
 [[route]]
-id = "file:tests/modules/quotes/defaults.typ"
+id = "file:tests/examples/quotes/defaults.typ"
 priority = 256
 
 [[route]]

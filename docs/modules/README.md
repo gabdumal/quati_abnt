@@ -75,8 +75,9 @@ Footnote entry sizing is proportional to the active text flow. Establish the
 flow's base text size before page content; the module does not assume the
 ABNT 12 pt default. Typst 0.15.1 applies an intrinsic 0.85em scale to footnote
 entries, which the module compensates for before applying the shared smaller
-text size. Typst's `footnote.entry.gap` separates consecutive entries, so the
-package sets it to `paragraph_spacing_of_smaller_text`.
+text size. Typst's `footnote.entry.gap` separates consecutive entries. The package uses
+a dedicated positive `gap_between_footnote_entries_by_default`, independently
+of the zero internal leading and paragraph spacing used for simple-spaced note text.
 
 ## Links
 
@@ -107,9 +108,11 @@ different color, pass it explicitly:
 ## Equations
 
 The shared template uses Typst's `"(1.1)"` equation-numbering pattern by
-default. This is a project default; NBR 14724:2024 §5.7 says equations are
-numbered when necessary but does not prescribe this numbering pattern. A
-document that needs unnumbered equations can override it with
+default. Typst displays a single component (for example, `(1)`) when there is
+no sub-equation level; `(1.1)` appears when sub-equation numbering is active.
+This is a project default; NBR 14724:2024 §5.7 recommends numbering equations
+when necessary but does not prescribe this numbering pattern. A document that
+needs unnumbered equations can override it with
 `#set math.equation(numbering: none)`.
 
 ## Quotes
@@ -160,15 +163,47 @@ require those items when applicable. A source line is required; the example
 uses `elaboração própria` for an author-produced table (NBR 14724:2024 §5.9
 and IBGE 1993 §4.10).
 
+## Supplementary material
+
+The standalone `supplementary_material` namespace defines the semantic labels
+and PDF-outline headings for appendices and annexes. It deliberately does not
+set font family, font size, capitalization, alignment, line leading, paragraph
+spacing, page breaks, or pagination. The active profile's heading rules format
+the semantic level-one heading.
+
+```typst
+#quati-abnt.supplementary_material.include_appendix(
+  title: [Instrumento de coleta],
+  label: <apêndice:instrumento>,
+)[Conteúdo do apêndice.]
+
+#quati-abnt.supplementary_material.include_annex(
+  title: [Documento de referência],
+  label: <anexo:documento>,
+)[Conteúdo do anexo.]
+```
+
+Each category has an independent uppercase-letter sequence (`A` through `Z`,
+then `AA`, `AB`, and so on). `lettered` defaults to `true`, matching NBR
+14724:2024 §§4.2.3.3–4, NBR 15287:2025 §§4.2.3.3–4, and NBR 6022:2018
+§§5.3.3–4. For the single-item form permitted by NBR 6029:2023 §§4.2.3.4–5,
+set `lettered: false`; use this only when the corresponding appendix or annex
+sequence contains one item. NBR 6022:2018 also explicitly requires centering;
+NBR 14724:2024 and NBR 15287:2025 require the same typographic emphasis as a
+primary section and center appendix/annex titles as unnumbered headings. These
+presentation decisions are delegated to the active profile, not duplicated in
+the semantic module.
+
+The current NBR 10719 edition is 2025. Its full supplementary-material clauses
+were not available for this review, so compatibility with that edition is not
+claimed yet. Examples covering standalone defaults, a 24 pt flow, `academic_work`,
+and `article` are in `tests/examples/supplementary_material/`.
+
 ## Shared components
 
 The `common` namespace also exposes reusable components for figures, equations,
-titles, language-aware text, glossary entries, appendices, and annexes. These
-helpers do not apply the complete article or academic-work profile.
-
-Equation numbering is off by default because NBR 14724:2024 §5.7 recommends
-numbering when necessary. Authors can enable it when equations need to be
-referenced, for example with `#set math.equation(numbering: "(1)")`.
+titles, language-aware text, and glossary entries. These helpers do not apply
+the complete article or academic-work profile.
 
 Glossarium 0.5.10 sorts glossary entries by their technical `key` and does not
 expose a separate sort key. Since NBR 14724:2024 §4.2.3.2 requires alphabetical

@@ -11,9 +11,6 @@
 )
 #import "../common/template.typ": template as common_template
 #import "../common/components/document_metadata.typ": validate_metadata_for_document
-#import "../common/components/supplementary_material.typ": (
-  state_for_supplement_odd_page_break, state_for_supplement_start_on_new_page,
-)
 #import "../common/components/validation.typ": (
   require_boolean, require_content, require_dictionary, require_font_family, require_text_size,
 )
@@ -52,8 +49,6 @@
   )
   require_boolean(page_numbering_enabled, "page_numbering_enabled")
   validate_metadata_for_document(metadata: metadata, profile: "article")
-  state_for_supplement_start_on_new_page.update(false)
-  state_for_supplement_odd_page_break.update(false)
 
   // ## Page. Página.
   set page(

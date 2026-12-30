@@ -8,8 +8,8 @@ feature modules.
 | Layer | Contents |
 | --- | --- |
 | Templates | `article` and `academic_work` |
-| Shared components | Typography, headings, figures, tables, equations, glossary, appendices, and annexes |
-| Feature modules | Bibliography and author–date citations, explanatory footnotes, quotation formatting, editorial notes, and links |
+| Shared components | Typography, headings, figures, tables, equations, and glossary |
+| Reusable modules | Supplementary material, bibliography, footnotes, quotes, links, and editorial notes |
 
 Templates compose the shared components and feature modules. Feature modules
 can also be used in other Typst documents, but they do not apply either
@@ -38,18 +38,18 @@ older editions of some standards.
 
 | Standard | Current edition / status | Project relevance |
 | --- | ---: | --- |
-| NBR 6022 | 2018 | Scientific-article structure (`article`); outside the scope of this module audit. |
+| NBR 6022 | 2018 | Scientific-article structure (`article`) and appendix/annex designation in the reusable supplementary-material module. |
 | NBR 6023 | 2025 | Reference construction; implementation work remains. |
 | NBR 6024 | 2012 | Progressive section numbering and typographic hierarchy. |
 | NBR 6027 | 2012 | Table of contents. |
 | NBR 6028 | 2021 | Abstracts, reviews, and recensions. |
-| NBR 6029 | 2023 | Books and booklets; referenced by the academic-work example. |
+| NBR 6029 | 2023 | Books and booklets; its single-appendix/annex form is supported by the reusable supplementary-material module. |
 | NBR 6034 | 2026 | Index presentation; no dedicated index feature is implemented. |
 | NBR 10520 | 2023 | Author–date citation presentation (§6.1), direct-quotation formatting (§7.1), and explanatory notes (§8.2); numeric citations and reference notes are out of scope. |
 | NBR 10719 | 2025 | Technical and scientific reports; no report template is implemented. |
 | NBR 12225 | 2023 | Spine presentation; no dedicated spine feature is implemented. |
-| NBR 14724 | 2024, corrected 2025 | Academic-work presentation (`academic_work`). |
-| NBR 15287 | 2025 | Research-project presentation; no project template is implemented. |
+| NBR 14724 | 2024, corrected 2025 | Academic-work presentation (`academic_work`) and appendix/annex semantics in the reusable supplementary-material module. |
+| NBR 15287 | 2025 | Research-project presentation; appendix/annex semantics are shared with the reusable supplementary-material module, but no project template is implemented. |
 | IBGE, *Normas de apresentação tabular* | 3rd ed., 1993 | Numeric-table presentation, as referenced by NBR 14724. |
 
 The standards list in an example is not a claim that the package implements
@@ -59,6 +59,7 @@ are described below.
 ## Implementation status and known gaps
 
 - Both templates and the shared component library are present.
+- The `supplementary_material` module creates semantic appendix/annex headings; the active profile controls their visual formatting and pagination.
 - `editorial_notes`, `footnotes`, `quotes`, and `links` have documented APIs.
 - `footnotes` supports explanatory notes under NBR 10520:2023 §8.2. Package
   behavior is one continuous sequence through headings and pages; restarting
@@ -91,23 +92,36 @@ relevant standard and rendered output.
 
 ## Typography and vertical rhythm
 
-The profiles set paragraph line leading and paragraph spacing to equal values.
-Typst treats these as separate, non-cumulative properties: `leading` measures
-the gap between lines, while `spacing` measures the gap between paragraphs.
-Academic works use 1.5 spacing for both; articles use simple spacing for both.
-The shared values live in `src/common/style.typ`.
+The common template normalizes each text line box to `1em` with
+`top-edge: 0.8em` and `bottom-edge: -0.2em`. Typst's `par.leading` then
+represents the gap between line boxes: simple spacing uses `0pt`, and 1.5
+spacing uses `0.5em`. At a 12 pt base size, this yields baseline-to-baseline
+intervals of 12 pt and 18 pt. `leading` is therefore not the complete baseline
+interval; it is the extra distance between normalized line boxes. See the
+[Typst paragraph reference](https://typst.app/docs/reference/model/par/) and
+[Typst text reference](https://typst.app/docs/reference/text/text/).
 
-Heading margins are based on each heading's font size. Long quotations use
-simple leading and paragraph spacing based on the surrounding text size, not
-the reduced quotation font; their external margins inherit the active
-paragraph spacing. Footnotes, references, and figure/table sources and legends may use compact
-paragraph settings. Table body cells retain the active text size and spacing;
-only their source and legend are reduced under NBR 14724:2024 5.1–5.2. Fractional `v(...)` spacers are reserved
+`par.spacing` is the separate distance between adjacent paragraphs. Profiles
+intentionally set it equal to `leading` as a project vertical-rhythm
+convention, so a paragraph transition uses the same baseline interval as a
+line transition. Footnote-entry separation is independent: `footnote.entry.gap`
+uses a dedicated positive value so adjacent footnotes do not overlap, even
+though the internal paragraph leading and spacing of simple-spaced notes are
+zero.
+
+Block margins and figure/table separation are separate project layout
+conventions. Long quotations use simple leading and paragraph spacing based on
+the surrounding text size, not the reduced quotation font; their external
+margins inherit the active paragraph spacing. Footnotes, references, and
+figure/table sources and legends may use compact paragraph settings. Table body
+cells retain the active text size and spacing; only their source and legend are
+reduced under NBR 14724:2024 5.1–5.2. Fractional `v(...)` spacers are reserved
 for page composition, not paragraph or block spacing.
 
-Review the rendered fixtures in `tests/modules/quotes/` and
-`tests/modules/footnotes/` after typography changes. A successful build alone
-does not establish correct spacing or prevent visual overlap.
+Review the rendered fixtures in `tests/examples/quotes/`,
+`tests/examples/footnotes/`, and `tests/examples/supplementary_material/` after
+typography or heading changes. A successful build alone does not establish
+correct spacing or prevent visual overlap.
 
 ## Next bibliography phase
 

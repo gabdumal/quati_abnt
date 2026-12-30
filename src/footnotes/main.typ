@@ -4,7 +4,8 @@
 // NBR 10520:2023 8.2 recommends restarting by chapter or part; Quati does not implement that behavior.
 
 #import "../common/style.typ": (
-  font_size_of_smaller_text, line_leading_of_smaller_text, paragraph_spacing_of_smaller_text,
+  font_size_of_smaller_text, gap_between_footnote_entries_by_default,
+  line_leading_of_smaller_text, paragraph_spacing_of_smaller_text,
 )
 #import "../common/components/validation.typ": require_content
 
@@ -21,8 +22,8 @@
   require_content(doc, "doc")
 
   set footnote.entry(
-    // `gap` separates footnote entries; match the smaller-text paragraph rhythm to keep notes distinct.
-    gap: paragraph_spacing_of_smaller_text,
+    // Project convention: `gap` separates entries independently of their internal line spacing.
+    gap: gap_between_footnote_entries_by_default,
     // Project convention: keep 1 em between the separator and the first entry.
     clearance: 1em,
     indent: 0pt,

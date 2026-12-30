@@ -4,8 +4,8 @@
 #import "../components.typ": *
 #import "../data/glossary.typ": glossary_entries
 #import "../packages.typ": (
-  quati-abnt.academic_work.pages.include_page_for_glossary, quati-abnt.common.components.include_annex,
-  quati-abnt.common.components.include_appendix,
+  quati-abnt.academic_work.pages.include_page_for_glossary, quati-abnt.supplementary_material.include_annex,
+  quati-abnt.supplementary_material.include_appendix,
 )
 
 
@@ -25,8 +25,6 @@
 // ## Appendixes. Apêndices.
 // NBR 14724:2024 4.2.3.3
 
-#counter(heading).update(0)
-
 #include_appendix(
   title: [lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magnam aliquam quaerat],
   label: <apêndice:lorem>,
@@ -39,8 +37,6 @@
 // ====================
 // ## Annexes. Anexos.
 // NBR 14724:2024 4.2.3.4
-
-#counter(heading).update(0)
 
 #include_annex(
   title: [Quod idem licet transferre in voluptatem, ut],

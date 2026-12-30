@@ -4,8 +4,6 @@
 #import "document_metadata.typ": (
   abstract_for_language, apply_language_to_content, metadata_for_language_tag, validate_metadata_for_document,
 )
-#import "annex.typ": include_annex
-#import "appendix.typ": include_appendix
 #import "equation.typ": equation
 #import "figure.typ": format_figure_for_document
 #import "foreign_text.typ": format_text_for_foreign_language

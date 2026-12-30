@@ -22,11 +22,9 @@
 ) = context {
   // NBR 14724:2024 5.2.2.
 
-  let heading_is_supplementary_material = it.supplement == [Apêndice] or it.supplement == [Anexo]
-
-  if it.level == 1 and it.outlined and not heading_is_supplementary_material {
+  if it.level == 1 and it.outlined {
     if state_for_page_break_before_heading.get() {
-      // If considering odd/even pages, sections should start on odd pages
+      // If considering odd/even pages, sections should start on odd pages.
       if not state_for_odd_page_filtering.get() {
         pagebreak(weak: true, to: "odd")
       }

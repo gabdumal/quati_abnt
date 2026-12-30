@@ -505,63 +505,266 @@ def inspect_pdf_artifacts(outputs: list[dict[str, object]]) -> dict[str, dict[st
                     raise TestFailure(f"generated PDF contains no extractable text: {name}")
 
                 bookmarks = document.get_toc()
-                if name == "supplementary_material_bookmarks":
+                if name.startswith("supplementary_material_"):
                     bookmark_titles = [entry[1] for entry in bookmarks]
-                    required_bookmark_titles = (
-                        "APÊNDICE A — Instrumento de coleta",
-                        "ANEXO B — Documento de referência",
-                    )
+                    required_bookmark_titles_by_example = {
+                        "supplementary_material_defaults": (
+                            "APÊNDICE A — Instrumento de coleta",
+                            "APÊNDICE B — Questionário complementar",
+                            "ANEXO A — Documento de referência",
+                            "ANEXO B — Norma consultada",
+                        ),
+                        "supplementary_material_slides_24pt": (
+                            "APÊNDICE — Presentation handout",
+                            "ANEXO — Reference document",
+                        ),
+                        "supplementary_material_academic_work": (
+                            "APÊNDICE A — Instrumento de coleta",
+                            "ANEXO A — Documento de referência",
+                        ),
+                        "supplementary_material_article": (
+                            "APÊNDICE A — Instrumento de coleta",
+                            "ANEXO A — Documento de referência",
+                        ),
+                    }
+                    required_bookmark_titles = required_bookmark_titles_by_example[name]
                     missing_bookmark_titles = [
                         title for title in required_bookmark_titles if title not in bookmark_titles
                     ]
                     if missing_bookmark_titles:
                         raise TestFailure(
-                            "supplementary-material PDF bookmarks are missing: "
+                            f"{name} is missing supplementary-material PDF bookmarks: "
                             + "; ".join(missing_bookmark_titles)
                         )
 
-                    def locate_unique_text(text: str):
+                    visible_text = "\n".join(page.get_text("text") for page in document)
+                    normalized_visible_text = " ".join(visible_text.split()).casefold()
+                    for title in required_bookmark_titles:
+                        searchable_title = " ".join(title.split()).casefold()
+                        if searchable_title not in normalized_visible_text:
+                            raise TestFailure(
+                                f"supplementary heading {title!r} is absent from visible PDF text"
+                            )
+                    if name == "supplementary_material_defaults":
+                        def locate_unique_text(text: str):
+                            matches = [
+                                (page_number, rectangle)
+                                for page_number, page in enumerate(document)
+                                for rectangle in page.search_for(text)
+                            ]
+                            if len(matches) != 1:
+                                raise TestFailure(
+                                    f"expected exactly one visible occurrence of {text!r}, "
+                                    f"found {len(matches)}"
+                                )
+                            return matches[0]
+
+                        page_of_control_heading, control_heading = locate_unique_text("Conteúdo principal")
+                        page_of_control_body, control_body = locate_unique_text("Este exemplo demonstra")
+                        page_of_appendix_heading, appendix_heading = locate_unique_text("Instrumento de coleta")
+                        page_of_appendix_body, appendix_body = locate_unique_text("Conteúdo do primeiro apêndice.")
+                        page_of_annex_heading, annex_heading = locate_unique_text("Documento de referência")
+                        page_of_annex_body, annex_body = locate_unique_text("Conteúdo do primeiro anexo.")
+
+                        if page_of_control_heading != page_of_control_body:
+                            raise TestFailure("control heading and paragraph must fit on the same page")
+                        if page_of_appendix_heading != page_of_appendix_body:
+                            raise TestFailure("appendix heading and paragraph must fit on the same page")
+                        if page_of_annex_heading != page_of_annex_body:
+                            raise TestFailure("annex heading and paragraph must fit on the same page")
+
+                        control_gap = control_body.y0 - control_heading.y1
+                        appendix_gap = appendix_body.y0 - appendix_heading.y1
+                        annex_gap = annex_body.y0 - annex_heading.y1
+                        if abs(appendix_gap - control_gap) > 2.0 or abs(annex_gap - control_gap) > 2.0:
+                            raise TestFailure(
+                                "supplementary-material heading changes the active flow spacing: "
+                                f"control={control_gap:.2f}pt, appendix={appendix_gap:.2f}pt, "
+                                f"annex={annex_gap:.2f}pt"
+                            )
+                    extra_metrics = {}
+
+                elif name == "academic_work":
+                    def locate_occurrence(text: str, occurrence: str = "last"):
                         matches = [
                             (page_number, rectangle)
                             for page_number, page in enumerate(document)
                             for rectangle in page.search_for(text)
                         ]
-                        if len(matches) != 1:
+                        if not matches:
+                            raise TestFailure(f"could not find {text!r} in the academic-work PDF")
+                        return matches[0] if occurrence == "first" else matches[-1]
+
+                    def locate_on_page(page_number: int, text: str, occurrence: str = "first"):
+                        matches = document[page_number].search_for(text)
+                        if not matches:
                             raise TestFailure(
-                                f"expected exactly one visible occurrence of {text!r}, "
-                                f"found {len(matches)}"
+                                f"could not find {text!r} on academic-work PDF page {page_number + 1}"
                             )
-                        return matches[0]
+                        matches.sort(key=lambda rectangle: (rectangle.y0, rectangle.x0))
+                        return matches[0] if occurrence == "first" else matches[-1]
 
-                    page_of_control_heading, control_heading = locate_unique_text("Título de controle")
-                    page_of_control_body, control_body = locate_unique_text("Conteúdo de controle.")
-                    page_of_appendix_heading, appendix_heading = locate_unique_text("Instrumento de coleta")
-                    page_of_appendix_body, appendix_body = locate_unique_text("Conteúdo do apêndice.")
-                    page_of_annex_heading, annex_heading = locate_unique_text("Documento de referência")
-                    page_of_annex_body, annex_body = locate_unique_text("Conteúdo do anexo.")
+                    heading_spacing_pt: dict[str, float] = {}
 
-                    if page_of_control_heading != page_of_control_body:
-                        raise TestFailure("control heading and paragraph must fit on the same page")
-                    if page_of_appendix_heading != page_of_appendix_body:
-                        raise TestFailure("appendix heading and paragraph must fit on the same page")
-                    if page_of_annex_heading != page_of_annex_body:
-                        raise TestFailure("annex heading and paragraph must fit on the same page")
-
-                    control_gap = control_body.y0 - control_heading.y1
-                    appendix_gap = appendix_body.y0 - appendix_heading.y1
-                    annex_gap = annex_body.y0 - annex_heading.y1
-                    if abs(appendix_gap - control_gap) > 2.0 or abs(annex_gap - control_gap) > 2.0:
-                        raise TestFailure(
-                            "supplementary-material heading adds vertical space: "
-                            f"control={control_gap:.2f}pt, appendix={appendix_gap:.2f}pt, "
-                            f"annex={annex_gap:.2f}pt"
+                    def assert_one_line_interval(
+                        label: str,
+                        preceding_text: str,
+                        following_text: str,
+                        preceding_occurrence: str = "last",
+                        following_occurrence: str = "last",
+                    ) -> None:
+                        page_before, rectangle_before = locate_occurrence(
+                            preceding_text,
+                            preceding_occurrence,
                         )
-                    visible_text = "\n".join(page.get_text("text") for page in document)
-                    for title in ("Instrumento de coleta", "Documento de referência"):
-                        if visible_text.count(title) != 1:
+                        page_after, rectangle_after = locate_occurrence(
+                            following_text,
+                            following_occurrence,
+                        )
+                        if page_before != page_after:
                             raise TestFailure(
-                                f"supplementary heading {title!r} must render exactly once"
+                                f"{label}: expected adjacent content on one page, found pages "
+                                f"{page_before + 1} and {page_after + 1}"
                             )
+                        gap = rectangle_after.y0 - rectangle_before.y1
+                        heading_spacing_pt[label] = round(gap, 2)
+                        if not 3.0 <= gap <= 8.0:
+                            raise TestFailure(
+                                f"{label}: expected one 1.5-line interval (3–8 pt visible glyph gap), "
+                                f"found {gap:.2f} pt"
+                            )
+
+                    def assert_heading_followed_by(
+                        label: str,
+                        heading_text: str,
+                        following_text: str,
+                        heading_occurrence: str = "last",
+                        heading_last_line_text: str = None,
+                        following_occurrence: str = "first",
+                    ) -> None:
+                        page_number, heading_rectangle = locate_occurrence(
+                            heading_text,
+                            heading_occurrence,
+                        )
+                        if heading_last_line_text is not None:
+                            heading_rectangle = locate_on_page(
+                                page_number,
+                                heading_last_line_text,
+                                occurrence="first",
+                            )
+                        following_rectangle = locate_on_page(
+                            page_number,
+                            following_text,
+                            occurrence=following_occurrence,
+                        )
+                        gap = following_rectangle.y0 - heading_rectangle.y1
+                        heading_spacing_pt[label] = round(gap, 2)
+                        if not 3.0 <= gap <= 8.0:
+                            raise TestFailure(
+                                f"{label}: expected one 1.5-line interval (3–8 pt visible glyph gap), "
+                                f"found {gap:.2f} pt"
+                            )
+
+                    # NBR 14724:2024 5.2.2: primary headings have one 1.5-line interval after them;
+                    # subsection headings have one interval before and after. Check unnumbered titles
+                    # against the same active-flow rhythm as a consistent project convention.
+                    for label, heading_text, following_text, occurrence in (
+                        ("errata", "ERRATA", "Lorem ipsum dolor sit amet", "first"),
+                        ("acknowledgements", "AGRADECIMENTOS", "Agradecemos ao Grupo de Educação Tutorial", "first"),
+                        ("abstract_pt", "RESUMO", "Este exemplo apresenta o uso do quati-abnt", "first"),
+                        ("abstract_en", "ABSTRACT", "This example presents the use of the quati-abnt", "first"),
+                        ("illustration_list", "LISTA DE ILUSTRAÇÕES", "Texto 1", "first"),
+                        ("table_list", "LISTA DE TABELAS", "Tabela 1", "first"),
+                        ("abbreviation_list", "LISTA DE ABREVIATURAS E SIGLAS", "COMPUTAÇÃO", "first"),
+                        ("symbol_list", "LISTA DE SÍMBOLOS", "∅", "first"),
+                        ("contents", "SUMÁRIO", "1 INTRODUÇÃO", "first"),
+                        ("references", "REFERÊNCIAS", "NORMAS DE APRESENTAÇÃO TABULAR", "last"),
+                        ("glossary", "GLOSSÁRIO", "COMPUTAÇÃO", "last"),
+                        ("main_section", "1.1 REQUISITOS", "É necessário instalar as seguintes fontes", "last"),
+                        ("section_3_1", "3.1 CITAÇÕES", "Para incluir uma citação direta", "last"),
+                        ("tertiary_heading", "3.1.1 Citação curta", "A ABNT determina que uma citação curta", "last"),
+                        ("quaternary_heading", "3.1.1.1 Exemplo", "No livro “O que eu vi, o que nós veremos”", "last"),
+                        ("subsection", "4.1 ALÍNEAS", "Alíneas são uma forma de dividir", "last"),
+                        ("subsection_after_subsection", "4 RESULTADOS", "4.1 ALÍNEAS", "last"),
+                        ("footnote_section", "4.2 NOTAS DE RODAPÉ", "Para incluir uma nota de rodapé", "last"),
+                        ("monospaced_section", "4.3 TEXTO MONO-ESPAÇADO", "Para inserir texto mono-espaçado", "last"),
+                        ("figure_heading", "3.2.4.1 Figura", "Uma figura deve ser inserida", "last"),
+                        ("board_heading", "3.2.4.2 Quadro", "Um quadro se trata de uma tabela", "last"),
+                        ("final_section", "5 CONSIDERAÇÕES FINAIS", "5.1 APÊNDICES E ANEXOS", "last"),
+                        ("supplementary_section", "5.1 APÊNDICES E ANEXOS", "Para elaborar um apêndice ou um anexo", "last"),
+                        ("annex", "ANEXO A", "Lorem ipsum dolor sit amet", "last"),
+                    ):
+                        assert_heading_followed_by(
+                            label,
+                            heading_text,
+                            following_text,
+                            heading_occurrence=occurrence,
+                        )
+
+                    # Appendix titles can wrap; compare the final title line with the first body line.
+                    assert_heading_followed_by(
+                        "appendix",
+                        "APÊNDICE A",
+                        "Lorem ipsum dolor sit amet",
+                        heading_occurrence="last",
+                        heading_last_line_text="DOLORE MAGNAM ALIQUAM QUAERAT",
+                        following_occurrence="last",
+                    )
+
+                    # NBR 14724:2024 5.2.3 centers appendix and annex titles.
+                    content_area_center = (85.04 + (page_sizes[0]["width"] - 56.69)) / 2
+                    for label, title, body_text in (
+                        ("appendix", "APÊNDICE A", "Lorem ipsum dolor sit amet"),
+                        ("annex", "ANEXO A", "Lorem ipsum dolor sit amet"),
+                    ):
+                        page_number, title_anchor = locate_occurrence(title, "last")
+                        body_rectangle = locate_on_page(
+                            page_number,
+                            body_text,
+                            occurrence="last" if label == "appendix" else "first",
+                        )
+                        heading_lines = []
+                        for block_data in document[page_number].get_text("dict")["blocks"]:
+                            for line_data in block_data.get("lines", []):
+                                line_rectangle = pymupdf.Rect(line_data["bbox"])
+                                if (
+                                    line_rectangle.y0 >= title_anchor.y0 - 1
+                                    and line_rectangle.y1 <= body_rectangle.y0
+                                ):
+                                    line_text = "".join(
+                                        span["text"] for span in line_data.get("spans", [])
+                                    ).strip()
+                                    if line_text:
+                                        heading_lines.append(line_rectangle)
+                        if not heading_lines:
+                            raise TestFailure(f"could not inspect {label} title lines")
+                        for line_rectangle in heading_lines:
+                            line_center = (line_rectangle.x0 + line_rectangle.x1) / 2
+                            if abs(line_center - content_area_center) > 2.0:
+                                raise TestFailure(
+                                    f"{label} title line is not centered: center={line_center:.2f}pt, "
+                                    f"expected={content_area_center:.2f}pt"
+                                )
+
+                    # Check the space before subsections as well as the space after them.
+                    assert_one_line_interval(
+                        "before_subsection",
+                        "NBR 15287:2025",
+                        "1.1 REQUISITOS",
+                        preceding_occurrence="last",
+                        following_occurrence="last",
+                    )
+                    assert_one_line_interval(
+                        "before_footnote_section",
+                        "b) alínea 2.",
+                        "4.2 NOTAS DE RODAPÉ",
+                        preceding_occurrence="last",
+                        following_occurrence="last",
+                    )
+                    extra_metrics = {"heading_spacing_pt": heading_spacing_pt}
+
+                else:
+                    extra_metrics = {}
 
                 inspected[name] = {
                     "path": str(path),
@@ -570,6 +773,7 @@ def inspect_pdf_artifacts(outputs: list[dict[str, object]]) -> dict[str, dict[st
                     "page_sizes_pt": page_sizes,
                     "link_annotations": link_annotations,
                     "bookmarks": len(bookmarks),
+                    **extra_metrics,
                 }
         except Exception as error:
             if isinstance(error, TestFailure):
@@ -623,7 +827,7 @@ def main() -> int:
             package_path = Path(temporary) / "package-path"
             stage_local_package(package_path, package_version)
 
-            # Most documents under tests/modules are manual examples; selected layout regressions
+            # Most documents under tests/examples are manual examples; selected layout regressions
             # reported by maintainers are compiled here as part of the artifact suite.
             fixtures = (
                 ("api_validated_arguments", ROOT / "tests" / "fixtures" / "api" / "validated_arguments.typ"),
@@ -636,15 +840,18 @@ def main() -> int:
                 ("prose_citation_label", ROOT / "tests" / "fixtures" / "api" / "prose_citation_label.typ"),
                 ("api_bibliography_configure", ROOT / "tests" / "fixtures" / "api" / "bibliography_configure.typ"),
                 ("quotes_and_explanatory_notes", ROOT / "tests" / "fixtures" / "api" / "quotes_and_explanatory_notes.typ"),
-                ("quotes_article_profile_spacing", ROOT / "tests" / "modules" / "quotes" / "article_profile_spacing.typ"),
-                ("quotes_epigraph_style", ROOT / "tests" / "modules" / "quotes" / "epigraph_style.typ"),
-                ("footnotes_defaults", ROOT / "tests" / "modules" / "footnotes" / "defaults.typ"),
-                ("footnotes_continuous_numbering", ROOT / "tests" / "modules" / "footnotes" / "continuous_at_first_level_heading.typ"),
-                ("footnotes_slides_24pt", ROOT / "tests" / "modules" / "footnotes" / "slides_24pt.typ"),
-                ("footnotes_links_compatibility", ROOT / "tests" / "modules" / "footnotes" / "links_compatibility.typ"),
+                ("quotes_article_profile_spacing", ROOT / "tests" / "examples" / "quotes" / "article_profile_spacing.typ"),
+                ("quotes_epigraph_style", ROOT / "tests" / "examples" / "quotes" / "epigraph_style.typ"),
+                ("footnotes_defaults", ROOT / "tests" / "examples" / "footnotes" / "defaults.typ"),
+                ("footnotes_continuous_numbering", ROOT / "tests" / "examples" / "footnotes" / "continuous_at_first_level_heading.typ"),
+                ("footnotes_slides_24pt", ROOT / "tests" / "examples" / "footnotes" / "slides_24pt.typ"),
+                ("footnotes_links_compatibility", ROOT / "tests" / "examples" / "footnotes" / "links_compatibility.typ"),
                 ("metadata_single_abstract", ROOT / "tests" / "fixtures" / "metadata" / "single_abstract.typ"),
                 ("metadata_multiple_languages", ROOT / "tests" / "fixtures" / "metadata" / "multiple_languages.typ"),
-                ("supplementary_material_bookmarks", ROOT / "tests" / "modules" / "supplementary_material" / "prefixes.typ"),
+                ("supplementary_material_defaults", ROOT / "tests" / "examples" / "supplementary_material" / "defaults.typ"),
+                ("supplementary_material_slides_24pt", ROOT / "tests" / "examples" / "supplementary_material" / "slides_24pt.typ"),
+                ("supplementary_material_academic_work", ROOT / "tests" / "examples" / "supplementary_material" / "academic_work.typ"),
+                ("supplementary_material_article", ROOT / "tests" / "examples" / "supplementary_material" / "article.typ"),
                 ("article", ROOT / "template" / "article" / "main.typ"),
                 ("academic_work", ROOT / "template" / "academic_work" / "main.typ"),
             )
@@ -712,7 +919,7 @@ def main() -> int:
             return 1
 
         print(f"\nAll PDF artifacts and {len(rejected)} expected compiler diagnostics passed. Report: {manifest_output}")
-        print("Module examples under tests/modules are intentionally excluded; compile and review them manually.")
+        print("Module examples under tests/examples are intentionally excluded; compile and review them manually.")
         return 0
     except (TestFailure, KeyError, ValueError) as error:
         print(f"\nVALIDATION FAILED: {error}", file=sys.stderr)

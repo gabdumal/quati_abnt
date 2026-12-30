@@ -15,9 +15,6 @@
 )
 #import "components/heading.typ": format_heading_for_academic_work
 #import "components/page.typ": format_header_for_document, state_for_odd_page_filtering
-#import "../common/components/supplementary_material.typ": (
-  state_for_supplement_odd_page_break, state_for_supplement_start_on_new_page,
-)
 
 #let template(
   doc,
@@ -59,9 +56,6 @@
   validate_metadata_for_document(metadata: metadata, profile: "academic_work")
 
   state_for_odd_page_filtering.update(odd_page_filter_enabled)
-  state_for_supplement_start_on_new_page.update(true)
-  state_for_supplement_odd_page_break.update(not odd_page_filter_enabled)
-
   // ## Page. Página.
   // NBR 14724:2024 5.1
   // When the document is printed double-sided, the inner margin should be larger than the outer margin
