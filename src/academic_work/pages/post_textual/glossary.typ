@@ -35,17 +35,20 @@
       entries: entries,
     )
   } else {
-    [
-      #page()[
-        #include_glossary(
-          ..options_for_glossary_page,
-          entries: entries,
-        )
-      ]
+    let glossary_page_content = include_glossary(
+      ..options_for_glossary_page,
+      entries: entries,
+    )
 
-      #if print_on_both_sides_state.get() {
-        pagebreak(weak: true, to: "odd")
-      }
-    ]
+    // Outlined level-one headings already start a page; only unoutlined lists need an explicit page container.
+    if outline {
+      glossary_page_content
+    } else {
+      page()[#glossary_page_content]
+    }
+
+    if print_on_both_sides_state.get() {
+      pagebreak(weak: true, to: "odd")
+    }
   }
 }

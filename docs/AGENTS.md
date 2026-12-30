@@ -22,7 +22,7 @@ Before creating a patch:
 4. Confirm that manual baseline changes have not been reverted.
 5. Generate the patch against the exact baseline supplied for the task.
 6. Apply the patch to a clean copy of that baseline with `git apply --check` and, when possible, `git apply`.
-7. Report Python checks, dependency checks, Typst compilation, and visual PDF inspection separately. Never claim a stage passed when the runner stopped before reaching it.
+7. Report generated-CSL checks, dependency checks, Typst compilation, and visual PDF inspection separately. Never claim a stage passed when the runner stopped before reaching it.
 
 ## Required LLM delivery format
 

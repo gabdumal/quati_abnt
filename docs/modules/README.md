@@ -9,15 +9,23 @@ Each `configure` function returns a document transformer or a set of constructor
 The bibliography module provides author–date citations and a reference list.
 Numeric citations and numeric reference ordering are not supported.
 
-References use simple line spacing within each entry and one additional blank
-simple-spaced line between entries (NBR 6023:2025 §6.3; NBR 14724:2024 §5.2).
-Typst 0.15.1 does not map CSL `entry-spacing` into its bibliography layout, so
-the module supplies the additional line through `par.spacing`, using one
-nominal simple line height (font size plus simple `leading`). Since the built-in
-renderer wraps entries in blocks whose explicit margins override paragraph
-spacing, the module makes entry-block margins automatic so they inherit it.
-The CSL `entry-spacing` remains zero, and the bibliography title retains the
-ordinary simple paragraph spacing and automatic block margins.
+The module configures the ABNT CSL styles for citations and reference entries
+and can provide a custom bibliography title. It does not set paragraph leading
+or spacing. When used with the `academic_work` or `article` template and a
+configured content title, the shared profile template emits that title as a
+separate profile heading and suppresses the native level-one heading within the
+bibliography's own scope. It preserves the original bibliography element, so
+source paths remain relative to the file that calls `bibliography`. The profile
+also applies simple line spacing plus one blank simple-spaced line between
+consecutive references (NBR 6023:2025 §6.3; NBR 14724:2024 §5.2). The
+bibliography's internal paragraph spacing controls the native grid gutter
+between entries. The grid is wrapped in a block whose automatic outer margins
+inherit the active profile's paragraph spacing, keeping the first and last
+reference aligned with the surrounding heading and paragraph rhythm. A native
+`title: auto` heading retains the profile's heading spacing, while
+`title: none` omits it.
+When used independently, such as in a slide deck, the bibliography inherits
+the surrounding document's Typst layout settings.
 
 ```typst
 #let (apply_bibliography_to_document, cite_in_prose) =

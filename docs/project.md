@@ -79,8 +79,9 @@ are described below.
   can truncate author lists in references when different works share the
   first author's surname and publication year. The bibliography module notes
   document the limitation; affected output must not be treated as compliant.
-- The artifact suite checks selected builds, PDF output, and compiler
-  diagnostics. It is not a clause-by-clause ABNT certification.
+- The smoke suite compiles the two templates and representative standalone
+  bibliography examples. It does not validate visual layout, API diagnostics,
+  or complete ABNT conformance; inspect rendered PDFs manually after changes.
 
 The shared table formatter applies the IBGE frame rules, but does not generate
 or validate table titles, sources, units, general notes, specific notes, or
@@ -117,9 +118,10 @@ front-matter counting sequence for articles. The current NBR 10719:2025 text
 was not publicly accessible for clause-level verification during this review;
 the package therefore does not claim to implement its pagination rules.
 
-The artifact suite checks selected builds, PDF output, and compiler diagnostics.
-It is not a clause-by-clause ABNT certification. Do not claim complete ABNT
-conformance without checking the relevant standard and rendered output.
+The smoke suite only confirms that representative documents compile. It does
+not validate PDF layout or compiler diagnostics beyond build failures. Inspect
+rendered output manually and do not claim complete ABNT conformance without
+checking the relevant standard and rendered document.
 
 ## Typography and vertical rhythm
 
@@ -148,6 +150,10 @@ page break sends primary sections to a new page when the work is presented only
 on the anverso, or to an odd page when it is presented on the anverso and verso.
 Because the break is weak, it is ignored when the page is already empty. See
 NBR 14724:2024 §5.2.2.
+Outlined level-one headings own their page start; page containers are reserved
+for standalone content whose heading is not outlined. Wrapping an outlined
+heading in an additional `page()` element can create a blank page before
+its own weak page break.
 
 Typst uses `footnote.entry.gap` between separate footnote entries, while
 `par.spacing` controls paragraph spacing inside an entry. NBR 14724:2024
@@ -161,14 +167,16 @@ NBR 10520:2023 §8.2 recommends restarting explanatory-note numbering by
 chapter or part, which Quati does not implement.
 
 References use simple `leading` within each entry and one additional blank
-simple-spaced line between entries (NBR 6023:2025 §6.3; NBR 14724:2024 §5.2).
-Typst 0.15.1 does not map CSL `entry-spacing` into bibliography layout. Its
-built-in renderer uses `par.spacing` as the grid row gap for prefixed entries
-and wraps unprefixed entries in blocks. Because block margins take precedence
-over paragraph spacing, the module sets entry-block margins to `auto` and sets
-`par.spacing` to one nominal simple line height (font size plus simple
-`leading`). CSL `entry-spacing` remains zero. The bibliography title restores
-the ordinary simple paragraph spacing and uses automatic block margins.
+simple-spaced line between consecutive entries (NBR 6023:2025 §6.3;
+NBR 14724:2024 §5.2). The bibliography's `par.spacing` controls the native grid
+gutter only inside the reference list. An outer block inherits the active
+profile's automatic paragraph spacing at the list boundaries, so the first
+entry follows the heading rhythm and the following content follows the normal
+paragraph rhythm. These settings are declared in `common/style.typ` and applied
+by `common/template.typ` only when a document uses the `academic_work` or
+`article` profile. The bibliography module itself only configures CSL
+citations, the reference list, and its optional title; an independent use of
+the module inherits the surrounding document's Typst layout.
 Long quotations use simple `leading` and paragraph spacing based on their
 reduced font size; their external block margins inherit the active paragraph
 spacing. Epigraphs unwrap a native block quote's body and attribution before
@@ -180,9 +188,9 @@ body text size and spacing.
 
 PDF-only bookmarks are registered as semantic headings with no visible
 rendering or reserved layout space. Keep the show rule scoped to the bookmark
-helper so it cannot suppress ordinary headings. The artifact suite verifies
-bookmark titles and the vertical gap after visible supplementary-material
-headings.
+helper so it cannot suppress ordinary headings. Review bookmark titles and
+the vertical gap after visible supplementary-material headings in rendered
+PDFs; the smoke suite does not measure these layout details.
 
 Review the rendered fixtures in `tests/examples/quotes/`,
 `tests/examples/footnotes/`, and `tests/examples/supplementary_material/` after

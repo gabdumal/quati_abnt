@@ -101,4 +101,8 @@ Exemplo de uso de termo útil: #term_for_key("software").
 
 = Resultados <seção:resultados>
 
+#lorem(50)
+
 = Considerações finais <seção:considerações>
+
+#lorem(50)

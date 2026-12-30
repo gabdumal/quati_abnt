@@ -1,6 +1,6 @@
 # Development and validation
 
-The repository uses a local build and artifact-validation workflow. It does not
+The repository uses local smoke builds and manual PDF inspection. It does not
 require hosted CI, Docker, Compose, or a development container.
 
 ## Toolchain
@@ -11,7 +11,6 @@ Pinned versions are recorded in [`tooling/toolchain.json`](../tooling/toolchain.
 | --- | --- |
 | Typst CLI | `0.15.1` |
 | Python | `3.9+` |
-| PyMuPDF | Required for PDF artifact inspection |
 | `glossarium` | `0.5.10` |
 | `subpar` | `0.2.2` |
 | `equate` | `0.3.3` |
@@ -32,43 +31,41 @@ TYPST_FONT_PATHS="$HOME/.local/share/fonts" python3 scripts/test.py
 
 Use the same font files and versions when comparing rendered PDFs.
 
-## Run the tests
+## Run the smoke checks
 
-Install Typst `0.15.1`, Python `3.9+`, the Liberation fonts, and PyMuPDF. Run
-from the repository root:
+Install Typst `0.15.1`, Python `3.9+`, and the Liberation fonts. Run from the
+repository root:
 
 ```bash
 python3 scripts/test.py
 ```
 
-The suite runs Python tests and generated-CSL checks, stages the local package,
-compiles registered API and metadata fixtures plus both templates, inspects
-PDF structure and typography, and verifies expected compiler failures. It
-writes reports and artifacts under `.build/phase-2/`.
+The compact smoke suite checks the generated prose-citation CSL, verifies the
+pinned compiler and required fonts, and compiles four representative documents:
+the standalone citation-rules example, the custom bibliography-title example,
+and both document templates. It checks only that compilation succeeds and
+non-empty PDFs are produced. It does not assert spacing, pagination, PDF
+structure, or individual API diagnostics.
 
-For Python checks without Typst:
-
-```bash
-python3 scripts/test.py --python-only
-```
-
-To select another artifact directory:
+The remaining examples under `tests/examples/` are reference documents for
+manual compilation and visual inspection. Use them when reviewing a module or
+layout change; do not expand the smoke suite for every example. To choose
+another output directory:
 
 ```bash
 python3 scripts/test.py --output-dir /path/to/output
 ```
 
-The optional dependency audit is separate; it checks exact package pins and
-font metadata but does not compile Typst:
+The dependency audit is separate; it checks exact package pins and font
+metadata but does not compile Typst:
 
 ```bash
 python3 scripts/check_dependencies.py
 ```
 
-A successful build does not establish complete ABNT compliance. Inspect PDFs
-manually after changes to layout, pagination, tables, figures, headings,
-footnotes, or typography. The suite checks selected artifacts, not every
-standard clause or every possible user document.
+A successful smoke build does not establish complete ABNT compliance. Inspect
+PDFs manually after changes to layout, pagination, tables, figures, headings,
+footnotes, or typography. The smoke suite is only a compilation check.
 
 ## Typst source conventions
 
@@ -186,9 +183,10 @@ managed translated titles or abstracts in `emph`, `text(lang: ...)`, or
 Every new reusable module in `src/` needs a matching
 `tests/examples/<module>/` directory with a short `README.md` and one or more
 standalone `.typ` examples. Demonstrate default behavior and meaningful public
-configuration options. Register examples in the artifact suite when they need
-automated compilation; otherwise identify them as manual-compilation and
-visual-inspection examples in their README.
+configuration options. Add an example to the smoke suite only when it covers
+a central workflow. Keep the smoke suite limited to central workflows;
+identify the remaining examples as manual-compilation and visual-inspection
+examples in their README.
 
 ## Citation-style maintenance
 
@@ -200,9 +198,9 @@ python3 scripts/gen_prose_csl.py
 python3 scripts/gen_prose_csl.py --check
 ```
 
-The generator validates the expected CSL structure and writes the generated
-file atomically. Do not edit `bibliography_style_prose.csl` by hand; the unit
-tests and stale-output check are included in `scripts/test.py`.
+The generator validates the CSL transformation and writes the generated file
+atomically. Do not edit `bibliography_style_prose.csl` by hand; the smoke suite
+runs the generator in check mode to detect an outdated generated file.
 
 ## Hayagriva investigation
 
@@ -244,8 +242,8 @@ from Typst's embedded version.
 
 1. Update `tooling/toolchain.json` and matching package imports together.
 2. Run the dependency audit when versions or font declarations change.
-3. Run the full artifact suite with the proposed toolchain.
-4. Inspect PDFs and compiler diagnostics; record intentional visual changes
+3. Run the smoke compilation with the proposed toolchain.
+4. Inspect PDFs and compiler diagnostics manually; record intentional visual changes
    and unresolved limitations.
 5. Update the relevant user or module guide.
 

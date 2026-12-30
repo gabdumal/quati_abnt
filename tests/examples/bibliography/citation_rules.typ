@@ -164,4 +164,10 @@ alfabeticamente:
 Outro conjunto com anos de publicação diferentes:
 #cite(<cross:1984:obra>) #cite(<knox:1986:obra>) #cite(<mezirow:1991:obra>).
 
+#lorem(100)
+
 #bibliography("../../fixtures/bibliography/citation_rules.bib")
+
+#lorem(100)
+
+#lorem(100)

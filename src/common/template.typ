@@ -15,7 +15,8 @@
 #import "../quotes/main.typ": configure as configure_quotes
 #import "style.typ": (
   first_line_indent_of_body_paragraphs, font_size_of_document_by_default, indentation_of_nested_list_items,
-  line_leading_of_academic_work_text, paper_format_of_page, paragraph_spacing_of_academic_work_text,
+  line_leading_of_academic_work_text, line_leading_of_bibliography_entries, paper_format_of_page,
+  paragraph_spacing_of_academic_work_text, vertical_spacing_between_bibliography_entries,
 )
 
 
@@ -23,7 +24,6 @@
   "quati_abnt_highlight_heading_with_larger_text",
   true,
 )
-
 
 #let template(
   doc,
@@ -112,6 +112,46 @@
     spacing: paragraph_spacing_of_body,
     justify: true,
   )
+
+  // ## Bibliography. Referências.
+  show bibliography: it => context {
+    let bibliography_title = bibliography.title
+
+    // Keep profile spacing at the list boundaries while using the inner paragraph spacing as the bibliography grid gutter.
+    let format_bibliography_entries = (entries, spacing_above: auto) => block(
+      above: spacing_above,
+      below: auto,
+      width: 100%,
+      {
+        set par(
+          first-line-indent: 0pt,
+          leading: line_leading_of_bibliography_entries,
+          spacing: vertical_spacing_between_bibliography_entries,
+          justify: false,
+        )
+        entries
+      },
+    )
+
+    if bibliography_title == auto {
+      {
+        show heading.where(level: 1): set par(
+          leading: line_leading_of_body,
+          spacing: paragraph_spacing_of_body,
+        )
+        // The native heading supplies the outer spacing before the wrapped list.
+        format_bibliography_entries(it, spacing_above: 0pt)
+      }
+    } else if bibliography_title == none {
+      format_bibliography_entries(it)
+    } else {
+      heading(level: 1, numbering: none)[#bibliography_title]
+      {
+        show heading.where(level: 1): none
+        format_bibliography_entries(it)
+      }
+    }
+  }
 
   // ## Headings. Seções e subseções.
   set heading(

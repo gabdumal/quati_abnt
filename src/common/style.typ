@@ -52,6 +52,10 @@
 #let line_leading_of_article_text = font_size_of_common_text * factor_of_single_line_spacing
 #let paragraph_spacing_of_article_text = font_size_of_common_text * factor_of_single_line_spacing
 
+// NBR 6023:2025 §6.3: references use simple line spacing and one blank simple-spaced line between entries.
+#let line_leading_of_bibliography_entries = font_size_of_common_text * factor_of_single_line_spacing
+#let vertical_spacing_between_bibliography_entries = font_size_of_common_text
+
 // ### Smaller text. Texto menor.
 #let line_leading_of_smaller_text = font_size_of_smaller_text * factor_of_single_line_spacing
 #let paragraph_spacing_of_smaller_text = font_size_of_smaller_text * factor_of_single_line_spacing
