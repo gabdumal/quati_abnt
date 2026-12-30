@@ -1,6 +1,5 @@
 // # Editorial Notes. Notas editoriais.
-// Collaboration-only annotations: not an ABNT document element or final-document formatting feature.
-// Their colors, border, and typography are project conventions, not normative page styling.
+// Collaboration-only annotations: not an ABNT document element or final-document formatting feature. Their colors, border, and typography are project conventions, not normative page styling.
 
 #import "../common/components/validation.typ": (
   require_any_type, require_array, require_boolean, require_content, require_dictionary_fields, require_font_family,

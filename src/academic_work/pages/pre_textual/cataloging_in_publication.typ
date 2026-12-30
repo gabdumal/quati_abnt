@@ -1,23 +1,20 @@
 // # Cataloging-in-publication. Ficha catalográfica.
-// NBR 14724:2024 4.2.1.1.2.
+// NBR 14724:2024 §4.2.1.1.2.
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/text.typ": capitalize_first_letter_of_content
-#import "../../../common/components/document_metadata.typ": abstract_for_language, validate_metadata_for_document
+#import "../../../common/components/document_metadata.typ": abstract_for_language, validate_metadata
 #import "../../../common/components/title.typ": print_title
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_optional_one_of,
 )
 #import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
-#import "../../components/advisors.typ": role_of_advisor, validate_advisor_for_document
-#import "../../components/heading.typ": allow_content_to_continue_on_page
+#import "../../components/advisors.typ": role_of_advisor, validate_advisor
 #import "../../components/page.typ": (
   exclude_page_from_document_page_count, page_counter_of_document, state_for_odd_page_filtering,
   suppress_page_number_for_page,
 )
-#import "../../components/people.typ": (
-  name_fields_of_person, print_people_for_academic_work, print_person_for_academic_work,
-)
+#import "../../components/people.typ": name_fields_of_person, print_people, print_person
 
 #let define_page_layout(
   authors: none,
@@ -50,7 +47,7 @@
   )[
     #set align(start + horizon)
 
-    #print_person_for_academic_work(person: authors.first(), surname_first: true).
+    #print_person(person: authors.first(), surname_first: true).
     #parbreak()
 
     #print_title(
@@ -59,7 +56,7 @@
       bold: false,
     )
     #sym.slash
-    #print_people_for_academic_work(people: authors).
+    #print_people(people: authors).
     #sym.dash.en
     #if volume_number != none { "v. " + volume_number + sym.space + sym.dash.en }
     #publication_address,
@@ -79,7 +76,7 @@
             co_advisor: not advisor_is_first_in_list,
           ),
         ):
-        #print_person_for_academic_work(
+        #print_person(
           person: name_fields_of_person(
             person: advisor_record,
             validation_path: "advisor",
@@ -112,7 +109,7 @@
     #let cataloging_note_number = 1
     #for advisor_record in advisors {
       numbering("I. ", cataloging_note_number)
-      [#print_person_for_academic_work(
+      [#print_person(
           person: name_fields_of_person(person: advisor_record, validation_path: "advisor"),
           surname_first: true,
         ),
@@ -147,12 +144,12 @@
 ) = context {
   require_array(authors, "authors", allow_empty: false)
   require_dictionary(metadata, "metadata")
-  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
+  validate_metadata(metadata: metadata, profile: "academic_work")
   require_content(publication_address, "publication_address")
   require_content(publication_year, "publication_year")
   require_array(advisors, "advisors", allow_empty: false)
   for advisor_index in range(advisors.len()) {
-    validate_advisor_for_document(advisors.at(advisor_index), validation_path: "advisors[" + str(advisor_index) + "]")
+    validate_advisor(advisors.at(advisor_index), validation_path: "advisors[" + str(advisor_index) + "]")
   }
   require_dictionary_fields(type_of_work, "type_of_work", ("name",), allowed_fields: ("name", "gender"))
   require_content(type_of_work.name, "type_of_work.name")
@@ -185,7 +182,7 @@
   }
 
   suppress_page_number_for_page(
-    allow_content_to_continue_on_page()[
+    [
       // The UFJF manual (2023), section 2.4, excludes cataloging data from the page count.
       #exclude_page_from_document_page_count(
         define_page_layout(

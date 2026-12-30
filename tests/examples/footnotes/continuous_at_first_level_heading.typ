@@ -1,4 +1,5 @@
 // # Continuous Explanatory Notes. Notas Explicativas Contínuas.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: quati-abnt.footnotes.configure()

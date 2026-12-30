@@ -50,9 +50,7 @@ def compiler_diagnostic(*fragments: str) -> ExpectedDiagnostic:
     return ExpectedDiagnostic(tuple(fragments), kind="compiler")
 
 
-# These expectations intentionally describe the public diagnostic contract, not
-# the internal validation helper that happens to produce the error. Keep the
-# argument path explicit, while matching stable corrective wording separately.
+# These expectations describe the public diagnostic contract, not the internal validation helper; keep the argument path explicit while matching stable corrective wording separately.
 METADATA_FAILURES = (
     (
         "missing_main_language",
@@ -665,9 +663,7 @@ def inspect_pdf_artifacts(outputs: list[dict[str, object]]) -> dict[str, dict[st
                                 f"found {gap:.2f} pt"
                             )
 
-                    # NBR 14724:2024 5.2.2: primary headings have one 1.5-line interval after them;
-                    # subsection headings have one interval before and after. Check unnumbered titles
-                    # against the same active-flow rhythm as a consistent project convention.
+                    # NBR 14724:2024 §5.2.2 separates section titles from adjacent text by 1.5-line spacing; weak page breaks suppress the pre-title gap on a fresh page, and unnumbered titles follow the active-flow rhythm by project convention.
                     for label, heading_text, following_text, occurrence in (
                         ("errata", "ERRATA", "Lorem ipsum dolor sit amet", "first"),
                         ("acknowledgements", "AGRADECIMENTOS", "Agradecemos ao Grupo de Educação Tutorial", "first"),
@@ -701,7 +697,7 @@ def inspect_pdf_artifacts(outputs: list[dict[str, object]]) -> dict[str, dict[st
                             heading_occurrence=occurrence,
                         )
 
-                    # Appendix titles can wrap; compare the final title line with the first body line.
+                    # Appendix titles can wrap, so compare the final title line with the first body line.
                     assert_heading_followed_by(
                         "appendix",
                         "APÊNDICE A",
@@ -711,7 +707,7 @@ def inspect_pdf_artifacts(outputs: list[dict[str, object]]) -> dict[str, dict[st
                         following_occurrence="last",
                     )
 
-                    # NBR 14724:2024 5.2.3 centers appendix and annex titles.
+                    # NBR 14724:2024 §5.2.3 centers appendix and annex titles.
                     content_area_center = (85.04 + (page_sizes[0]["width"] - 56.69)) / 2
                     for label, title, body_text in (
                         ("appendix", "APÊNDICE A", "Lorem ipsum dolor sit amet"),
@@ -746,7 +742,7 @@ def inspect_pdf_artifacts(outputs: list[dict[str, object]]) -> dict[str, dict[st
                                     f"expected={content_area_center:.2f}pt"
                                 )
 
-                    # Check the space before subsections as well as the space after them.
+                    # Check the space before and after subsections.
                     assert_one_line_interval(
                         "before_subsection",
                         "NBR 15287:2025",
@@ -827,8 +823,7 @@ def main() -> int:
             package_path = Path(temporary) / "package-path"
             stage_local_package(package_path, package_version)
 
-            # Most documents under tests/examples are manual examples; selected layout regressions
-            # reported by maintainers are compiled here as part of the artifact suite.
+            # Most documents under tests/examples are manual examples; the artifact suite compiles selected layout regressions reported by maintainers.
             fixtures = (
                 ("api_validated_arguments", ROOT / "tests" / "fixtures" / "api" / "validated_arguments.typ"),
                 ("academic_person_validation", ROOT / "tests" / "fixtures" / "api" / "academic_person_validation.typ"),

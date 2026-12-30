@@ -1,4 +1,5 @@
-// # Sobrescrita da cor dos hiperlinks.
+// # Hyperlink Color Override. Sobrescrita da cor dos hiperlinks.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: quati-abnt.links.configure(color: red)

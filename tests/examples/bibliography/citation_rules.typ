@@ -1,4 +1,5 @@
-// # Regras de citação no sistema autor-data.
+// # Author-Date Citation Rules. Regras de citação no sistema autor-data.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let (apply_bibliography_to_document, cite_in_prose) = quati-abnt.bibliography.configure()
@@ -30,10 +31,9 @@ Em uma citação direta, o localizador é indicado após o ano: #cite(<derrida:1
 
 == 6.1.1.2 — Pessoa jurídica
 
-Nome completo da instituição: #cite(<organização_mundial_da_saúde:2010:citação_institucional>, supplement: [p. xi]).
+Nome completo da instituição: #cite(<organização_mundial_da_saúde:2010:citação_institucional>, supplement: "p. xi").
 
-Sigla da instituição: #cite(<ibge:2011:publicação_institucional>, supplement: [p.
-  3]).
+Sigla da instituição: #cite(<ibge:2011:publicação_institucional>, supplement: "p. 3").
 
 Citação em forma narrativa com indicação da pessoa jurídica: #cite_in_prose(
   <organização_mundial_da_saúde:2010:citação_institucional>,
@@ -56,7 +56,7 @@ Título constituído por uma palavra: #cite(<inglês:2012:guia_conversação>, s
 Na citação em forma narrativa de uma fonte sem autoria, o título é informado
 explicitamente porque o Hayagriva 0.10.1 não aplica o elemento de substituição
 do CSL nessa forma:
-#cite_in_prose(<inglês:2012:guia_conversação>, title_of_authorless_citation: [Inglês], supplement_of_citation: [p.
+#cite_in_prose(<inglês:2012:guia_conversação>, title_of_authorless_citation: [Inglês], supplement: [p.
   7]).
 
 Título constituído por mais de uma palavra: indica-se a primeira palavra,
@@ -79,7 +79,7 @@ autor seguido de *et al.* para obras com quatro ou mais autores, tanto nas
 citações entre parênteses quanto nas citações em forma narrativa:
 #cite(<maciel:2019:artigo_com_quatro_autores>, supplement: [p.
   163]).
-#cite_in_prose(<maciel:2019:artigo_com_quatro_autores>, supplement_of_citation: [p.
+#cite_in_prose(<maciel:2019:artigo_com_quatro_autores>, supplement: [p.
   163]).
 
 == 6.1.3 — Citações entre parênteses
@@ -100,21 +100,21 @@ Pessoa jurídica com indicação de página: #cite(<comissão_das_comunidades_eu
 == 6.1.4 — Citações em forma narrativa
 
 Dois autores pessoas físicas são ligados pela conjunção *e*:
-#cite_in_prose(<oliveira:1943:obra_com_leonardos>, supplement_of_citation: [p.
+#cite_in_prose(<oliveira:1943:obra_com_leonardos>, supplement: [p.
   146]).
 
 Quatro ou mais autores são representados pelo primeiro autor seguido de *et al.*:
 #cite_in_prose(<grilli:1991:obra_com_quatro_autores>).
 
 A pessoa jurídica permanece integrada à frase:
-#cite_in_prose(<organização_para_cooperação_e_desenvolvimento_econômico:2015:publicação>, supplement_of_citation: [p.
+#cite_in_prose(<organização_para_cooperação_e_desenvolvimento_econômico:2015:publicação>, supplement: [p.
   18]).
 
 Dois autores são ligados por *e* na citação narrativa:
 #cite_in_prose(<merriam:1991:obra_com_caffarella>).
 
 Citação de uma pessoa física com localizador:
-#cite_in_prose(<bobbio:1995:obra_com_localizador>, supplement_of_citation: [p.
+#cite_in_prose(<bobbio:1995:obra_com_localizador>, supplement: [p.
   30]).
 
 == 6.1.5 — Autores com o mesmo sobrenome e o mesmo ano de publicação

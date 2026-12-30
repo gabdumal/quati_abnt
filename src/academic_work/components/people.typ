@@ -37,7 +37,7 @@
   }
 }
 
-#let print_person_for_academic_work(
+#let print_person(
   person: none,
   surname_first: false,
 ) = {
@@ -61,7 +61,7 @@
   }
 }
 
-#let print_people_for_academic_work(
+#let print_people(
   people: none,
   separator: ", ",
 ) = {
@@ -69,7 +69,7 @@
   require_content(separator, "separator")
 
   let people_formatted_for_output = people.map(
-    person_record => print_person_for_academic_work(person: person_record, surname_first: false),
+    person_record => print_person(person: person_record, surname_first: false),
   )
   people_formatted_for_output.join(separator)
 }

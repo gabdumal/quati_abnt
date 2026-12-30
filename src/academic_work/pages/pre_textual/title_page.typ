@@ -1,15 +1,14 @@
 // # Title page. Folha de rosto.
-// NBR 14724:2024 4.2.1.1.1
+// NBR 14724:2024 §4.2.1.1.1.
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/title.typ": print_title
 #import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
-#import "../../components/advisors.typ": print_advisors_for_academic_work
-#import "../../components/heading.typ": allow_content_to_continue_on_page
-#import "../../components/nature.typ": print_nature_for_academic_work
+#import "../../components/advisors.typ": print_advisors
+#import "../../components/nature.typ": print_nature
 #import "../../components/page.typ": suppress_page_number_for_page
-#import "../../components/people.typ": print_people_for_academic_work
-#import "../../../common/components/document_metadata.typ": validate_metadata_for_document
+#import "../../components/people.typ": print_people
+#import "../../../common/components/document_metadata.typ": validate_metadata
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
   require_optional_one_of,
@@ -32,7 +31,7 @@
 ) = context {
   require_array(authors, "authors", allow_empty: false)
   require_dictionary(metadata, "metadata")
-  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
+  validate_metadata(metadata: metadata, profile: "academic_work")
   require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
   require_content(organization.name, "organization.name")
   if custom_nature == none {
@@ -77,7 +76,7 @@
   }
 
   suppress_page_number_for_page(
-    allow_content_to_continue_on_page()[
+    [
       #page()[
         #set align(center)
         #set par(spacing: 0pt)
@@ -85,9 +84,9 @@
           font: font_family_of_highlighted_text_state.get(),
         )
 
-        // Authors
+        // Authors.
         #strong[
-          #print_people_for_academic_work(people: authors)
+          #print_people(people: authors)
         ]
 
         #v(1fr)
@@ -120,7 +119,7 @@
             #if custom_nature != none [
               #custom_nature
             ] else [
-              #print_nature_for_academic_work(
+              #print_nature(
                 authors: authors,
                 organization: organization,
                 program: program,
@@ -135,15 +134,15 @@
 
         #v(1fr)
 
-        // Advisors
+        // Advisors.
         #align(start)[
           #set par(first-line-indent: 0cm)
-          #print_advisors_for_academic_work(advisors: advisors)
+          #print_advisors(advisors: advisors)
         ]
 
         #v(1fr)
 
-        // Publishing information
+        // Publication information.
         #publication_address
         #linebreak()
         #publication_year

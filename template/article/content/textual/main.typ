@@ -10,8 +10,10 @@ Esta é a @seção:introdução, de introdução.
 
 #quote(
   attribution: [
-    @dumont:1918:o_que_eu_vi_o_que_nós_veremos[p.
-      15].
+    #cite(
+      <dumont:1918:o_que_eu_vi_o_que_nós_veremos>,
+      supplement: "p. 15",
+    ).
   ],
   block: true,
 )[
@@ -24,7 +26,7 @@ Esta é a @seção:introdução, de introdução.
 
 == Ilustração
 
-#format_figure_for_document(
+#format_figure(
   sticky: true,
   [
     #figure(
@@ -68,7 +70,7 @@ aliquam quaerat voluptatem.
 
 == Equações
 
-#format_figure_for_document(
+#format_figure(
   // placement: auto,
 )[
   #figure(

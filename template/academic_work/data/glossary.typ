@@ -4,7 +4,7 @@
 
 
 // ## Abbreviations. Abreviaturas.
-// NBR 14724:2024 4.2.1.11
+// NBR 14724:2024 §4.2.1.11.
 
 #let abbreviation_entries = (
   (
@@ -66,7 +66,7 @@
 
 
 // ## Glossary. Glossário.
-// NBR 14724:2024 4.2.3.2
+// NBR 14724:2024 §4.2.3.2.
 
 #let glossary_entries = (
   (
@@ -192,7 +192,7 @@
 
 
 // ## Symbols. Símbolos.
-// NBR 14724:2024 4.2.1.12
+// NBR 14724:2024 §4.2.1.12.
 
 #let symbol_entries = (
   (

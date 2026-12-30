@@ -159,6 +159,12 @@ class ProseCslGeneratorTests(unittest.TestCase):
         self.assertEqual(direct(locator_group, "label").get("variable"), "locator")
         self.assertEqual(direct(locator_group, "text").get("variable"), "locator")
 
+    def test_bibliography_uses_single_line_spacing_without_csl_entry_gap(self) -> None:
+        for root in (self.source, self.generated):
+            bibliography = direct(root, "bibliography")
+            self.assertEqual(bibliography.get("line-spacing"), "1")
+            self.assertEqual(bibliography.get("entry-spacing"), "0")
+
     def test_bibliography_csl_does_not_request_author_truncation(self) -> None:
         bibliography = direct(self.source, "bibliography")
         author_names = [

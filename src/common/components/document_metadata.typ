@@ -2,7 +2,8 @@
 // Shared metadata contract for the article and academic-work profiles.
 
 #import "validation.typ": (
-  fail_validation, require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of, require_string,
+  fail_validation, require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
+  require_string,
 )
 
 #let subtag_matches_pattern(subtag, pattern) = {
@@ -10,10 +11,7 @@
   pattern_match_of_subtag != none and pattern_match_of_subtag.start == 0 and pattern_match_of_subtag.end == subtag.len()
 }
 
-// Accept the Typst-compatible language[-Script][-REGION] subset. Typst's
-// text element receives these components separately as `lang`, `script`, and
-// `region`; region is limited to ISO 3166-1 alpha-2 codes. Numeric regions,
-// extensions, variants, and private-use subtags are intentionally rejected.
+// Accept the Typst-compatible language[-Script][-REGION] subset. Typst's text element receives these components separately as `lang`, `script`, and `region`; region is limited to ISO 3166-1 alpha-2 codes. Numeric regions, extensions, variants, and private-use subtags are intentionally rejected.
 #let metadata_for_language_tag(language_tag: none) = {
   require_string(language_tag, "language_tag")
 
@@ -94,8 +92,7 @@
   )[#it]
 }
 
-// Validate one language bundle. The language applies to both its title and
-// abstract, keeping those two pieces together and preventing language drift.
+// Validate one language bundle. The language applies to both its title and abstract, keeping those two pieces together and preventing language drift.
 #let validate_metadata_for_language(metadata_of_language, validation_path) = {
   require_dictionary_fields(
     metadata_of_language,
@@ -139,10 +136,8 @@
   metadata_of_language_tag
 }
 
-// Validate the shared metadata contract. Article documents require an abstract
-// in the main language. Academic works additionally require at least one
-// foreign-language title-and-abstract bundle.
-#let validate_metadata_for_document(metadata: none, profile: none) = {
+// Validate the shared metadata contract. Article documents require an abstract in the main language. Academic works additionally require at least one foreign-language title-and-abstract bundle.
+#let validate_metadata(metadata: none, profile: none) = {
   require_dictionary(metadata, "metadata")
   if profile != none { require_one_of(profile, "profile", ("article", "academic_work")) }
   require_dictionary_fields(
@@ -167,7 +162,10 @@
   let language_tags_already_used = (metadata_of_main_language.canonical,)
   for language_index in range(metadata.foreign_languages.len()) {
     let validation_path_of_language = "metadata.foreign_languages[" + str(language_index) + "]"
-    let metadata_of_language = validate_metadata_for_language(metadata.foreign_languages.at(language_index), validation_path_of_language)
+    let metadata_of_language = validate_metadata_for_language(
+      metadata.foreign_languages.at(language_index),
+      validation_path_of_language,
+    )
     if metadata_of_language.canonical in language_tags_already_used {
       fail_validation(
         validation_path_of_language + ".language",
@@ -186,24 +184,29 @@
     )
   }
 
-  // This function validates metadata; it does not transform or return it.
-  // Keeping validators assertion-only prevents the dictionary from leaking
-  // into a surrounding content block's implicit join.
+  // This function validates metadata; it does not transform or return it. Keeping validators assertion-only prevents the dictionary from leaking into a surrounding content block's implicit join.
   none
 }
 
 #let abstract_for_language(metadata: none, language_tag: none) = {
-  validate_metadata_for_document(metadata: metadata)
+  validate_metadata(metadata: metadata)
   require_string(language_tag, "language_tag")
   let canonical_tag_of_requested_language = metadata_for_language_tag(language_tag: language_tag).canonical
   let metadata_entries_of_languages = (metadata.main_language,) + metadata.foreign_languages
   let language_entries_matching_tag = metadata_entries_of_languages.filter(
-    metadata_of_language => metadata_for_language_tag(language_tag: metadata_of_language.language).canonical == canonical_tag_of_requested_language,
+    metadata_of_language => (
+      metadata_for_language_tag(language_tag: metadata_of_language.language).canonical
+        == canonical_tag_of_requested_language
+    ),
   )
   if language_entries_matching_tag.len() != 1 {
     fail_validation(
       "language_tag",
-      "expected exactly one document metadata entry for language `" + language_tag + "`, but found " + str(language_entries_matching_tag.len()) + ".",
+      "expected exactly one document metadata entry for language `"
+        + language_tag
+        + "`, but found "
+        + str(language_entries_matching_tag.len())
+        + ".",
     )
   }
   language_entries_matching_tag.first().abstract

@@ -5,7 +5,7 @@
   require_array, require_content, require_dictionary_fields, require_optional_one_of,
 )
 
-#let print_person_for_article(
+#let print_person(
   person: none,
 ) = context {
   require_dictionary_fields(
@@ -32,7 +32,7 @@
   )
 }
 
-#let print_people_for_article(
+#let print_people(
   people: none,
   separator: ", ",
 ) = {
@@ -40,7 +40,9 @@
   require_content(separator, "separator")
 
   let people_formatted_for_output = people.map(
-    person_record => print_person_for_article(person: person_record),
+    person_record => print_person(
+      person: person_record,
+    ),
   )
   people_formatted_for_output.join(separator)
 }

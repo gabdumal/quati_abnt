@@ -2,7 +2,7 @@
 
 #import "../../common/components/validation.typ": require_content
 
-#let include_acknowledgements_for_article = (
+#let include_acknowledgements = (
   title: "Agradecimentos",
   it,
 ) => {

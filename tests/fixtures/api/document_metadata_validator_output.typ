@@ -1,4 +1,5 @@
 // # Document Metadata Validator Output. Saída do Validador de Metadados.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let metadata = (
@@ -15,7 +16,7 @@
   foreign_languages: (),
 )
 
-#quati-abnt.common.components.validate_metadata_for_document(
+#quati-abnt.common.components.validate_metadata(
   metadata: metadata,
   profile: "article",
 )

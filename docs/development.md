@@ -70,19 +70,125 @@ manually after changes to layout, pagination, tables, figures, headings,
 footnotes, or typography. The suite checks selected artifacts, not every
 standard clause or every possible user document.
 
-## Typst API validation
+## Typst source conventions
 
-Typst does not currently provide parameter type annotations for user-defined
-functions. Public functions therefore use small runtime guards from
-`src/common/components/validation.typ`: required-value checks, type checks,
-collection checks, and dictionary-field checks. These helpers return `none`
-on success and report the argument path when a value is invalid.
+Use object-first names for variables, parameters, and public functions, adding
+qualifiers after prepositions (for example, `font_size_of_heading`,
+`metadata_for_language_tag`, and `format_figure`). Prefer this
+order when renaming existing identifiers. Do not repeat a component's context
+in its parameters when it is already clear from the function name. Prefer
+descriptive names and never name a parameter after a Typst built-in such as
+`text`.
 
-Keep generic guards focused on required values and accepted types. Do not
-inspect content trees or reject empty content merely because it renders
-nothing: a string or content block is a valid content value. Prefer Typst's
-own constructors to reimplementing built-in value grammars; editorial notes
-use `std.stroke(..dictionary)` to validate and normalize stroke dictionaries.
+Name project-owned constants representing default values with the
+`_by_default` suffix. Prefer named arguments for configuration. Parameters
+with defaults are named; keep deliberate positional APIs such as the first
+`doc` argument of template functions and the key argument of
+`cite_in_prose(key)`. Required trailing content blocks remain positional when
+that is idiomatic Typst composition, as in `include_appendix(...)[body]`.
+
+Start each Typst module or data file with a bilingual heading comment using
+`// # English Name. Nome em português.`. Use additional `#` characters for
+subsection headings. Section-heading comments are English first and Portuguese
+second; all other code comments are English. End every comment with a period.
+Do not wrap comments across multiple source lines merely to satisfy an
+arbitrary column width. Preserve commented-out code examples verbatim; they
+are not prose comments. Comments should explain necessary intent, constraints,
+normative decisions, or non-obvious Typst behavior, not changelogs or code
+that is already self-explanatory. Use corresponding heading levels in Markdown
+documents. Keep required executable-script shebangs on the first line.
+
+In Typst markup and content blocks, reference variables with `#` (for example,
+`[#body]`); bare words and quoted strings are literal content. Use quoted
+parameter names only when the string itself is needed, such as a diagnostic
+label. Preserve Unicode diacritics in labels and Portuguese prose, comments,
+sample content, and bibliography identifiers. Keep deliberately English API
+and filesystem identifiers unchanged. Keep interpolated title and bookmark
+content adjacent to the opening `[` when leading whitespace is significant;
+newlines and indentation inside square-bracket content can affect PDF
+navigation labels.
+
+## Typst API design and validation
+
+Typst user-defined functions do not declare parameter type annotations. Public
+functions therefore use the runtime guards in
+`src/common/components/validation.typ` for required values, accepted types,
+collection shapes, and dictionary fields. Required configuration parameters
+use a `none` sentinel and must be checked before use; optional parameters keep
+meaningful defaults and validate supplied values. Validate nested dictionaries
+against explicit required and allowed fields. Treat an optional key with value
+`none` as omitted only when that field is genuinely optional.
+
+Validation helpers return `none` on success. A helper that parses and returns a
+value must explicitly return it after validation, so an incidental helper
+result does not leak into Typst's implicit content join. Component-local
+validators also return `none`, including when an optional collection is
+omitted. Keep generic guards focused on required values and accepted types;
+do not inspect content trees or reject empty content solely because it renders
+nothing. Prefer Typst's own constructors over reimplementing built-in value
+grammars; editorial-note stroke dictionaries, for example, are normalized
+with `std.stroke(..dictionary)`.
+
+Dictionary membership uses `in`; `.has()` is for Typst content introspection,
+not dictionary keys. Use `.at(key, default: none)` when a dictionary field may
+be absent. Validation diagnostics use the form
+`Invalid argument <validation_path>: <reason>`, identify a field or index when
+useful, and explain how to correct the value. Validation helpers receive the
+value as `value` and its diagnostic location as `validation_path`. Avoid
+redundant prefixes that merely restate that a parameter is an argument.
+
+Pass a required `validation_path` positionally when it is a required input to
+a low-level helper (for example, `require_content(value, validation_path)`).
+When a higher-level helper gives that path a default such as `"person"` or
+`"entries"`, omit it or override it by name (`validation_path: ...`); do not
+pass a defaulted path positionally. Adapters preserve the caller's collection
+name through the same `validation_path` parameter.
+
+Content-block helpers receive content as their first positional argument,
+conventionally named `it`. Template functions receive `doc` as their first
+positional argument. Keep configuration named. Validate rich records by
+projecting the fields a component consumes into a narrower record rather than
+weakening that component's validation allowlist.
+
+`capitalize_first_letter_of_content(it)` accepts a string or rich Typst
+content. It capitalizes the first textual character while preserving nested
+formatting and link destinations. Glossary entries require `key`; `short`,
+`long`, `plural`, `longplural`, and `description` are optional content;
+`group` is an optional string; and `custom` is opaque user data. Pass entries
+through `prepare_entries_for_glossary(entries: ..., validation_path: ...)`
+before forwarding them to Glossarium so optional `none` values are omitted.
+Supply `validation_path` when entries originate from a collection with a
+distinct name, such as abbreviations or symbols.
+
+## Language-aware text and titles
+
+`apply_language_to_content(it, language_tag: ...)` applies Typst language
+metadata. `format_text_for_foreign_language(it, language_tag: ...)` adds the
+project's foreign-language emphasis and delegates language tagging to the
+former helper; its default language is `en-US`. Both accept content as their
+first positional argument, named `it`.
+
+Use `print_title` for every visible main- and foreign-language title, passing
+the complete title metadata bundle and main-language metadata bundle. It
+compares canonical language tags and applies foreign-language formatting only
+when they differ. Do not add a separate foreign-title function or a boolean
+that duplicates this comparison. `content_for_title(metadata_of_title: ...)`
+returns language-tagged content for semantic `document(title: ...)` metadata;
+it does not decide visible main-versus-foreign treatment. Register semantic
+document title metadata once from the main-language bundle and do not create a
+second visible rendering path with native `#title()`. Shared abstract
+components apply the same language-aware treatment; do not manually wrap
+managed translated titles or abstracts in `emph`, `text(lang: ...)`, or
+`format_text_for_foreign_language`.
+
+## Reusable module fixtures
+
+Every new reusable module in `src/` needs a matching
+`tests/examples/<module>/` directory with a short `README.md` and one or more
+standalone `.typ` examples. Demonstrate default behavior and meaningful public
+configuration options. Register examples in the artifact suite when they need
+automated compilation; otherwise identify them as manual-compilation and
+visual-inspection examples in their README.
 
 ## Citation-style maintenance
 
@@ -151,4 +257,4 @@ reproducible fixture suite.
 - [`templates.md`](templates.md): user-facing template and metadata setup.
 - [`modules/README.md`](modules/README.md): reusable module contracts.
 - [`project.md`](project.md): architecture, standards policy, and known gaps.
-- [`AGENTS.md`](AGENTS.md): source conventions and maintainer requirements.
+- [`AGENTS.md`](AGENTS.md): instructions for LLM-assisted repository changes.

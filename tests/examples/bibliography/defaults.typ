@@ -1,4 +1,5 @@
-// # Configuração padrão do módulo de referências.
+// # Default Bibliography Module Configuration. Configuração padrão do módulo de referências.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let (apply_bibliography_to_document, cite_in_prose) = quati-abnt.bibliography.configure()
@@ -11,7 +12,7 @@
 
 Citação entre parênteses: #cite(<typst:2026:documentation>).
 
-Citação em forma narrativa: #cite_in_prose(<typst:2026:documentation>, supplement_of_citation: [p.
+Citação em forma narrativa: #cite_in_prose(<typst:2026:documentation>, supplement: [p.
   12]).
 
 #bibliography("../../fixtures/references.bib")

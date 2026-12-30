@@ -1,4 +1,5 @@
 // This fixture is expected to fail because a foreign-language bundle duplicates the main language.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let metadata_of_document = (

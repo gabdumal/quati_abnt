@@ -1,5 +1,5 @@
 // # List of figures. Lista de ilustrações.
-// NBR 14724:2024 4.2.1.9
+// NBR 14724:2024 §4.2.1.9.
 
 #import "../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../common/components/validation.typ": require_content

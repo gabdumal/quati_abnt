@@ -1,34 +1,18 @@
 // # Headings. Títulos.
 
-#import "../../common/components/heading.typ": format_heading_for_document as format_heading_from_common
+#import "../../common/components/heading.typ": format_heading as format_heading_from_common
 #import "page.typ": state_for_odd_page_filtering
 
-#let state_for_page_break_before_heading = state(
-  "state_for_page_break_before_heading",
-  true,
-)
-
-#let allow_content_to_continue_on_page(
-  it,
-) = {
-  state_for_page_break_before_heading.update(false)
-  it
-  state_for_page_break_before_heading.update(true)
-}
-
-#let format_heading_for_academic_work(
+#let format_heading(
   highlight_heading_with_larger_text: false,
   it,
 ) = context {
-  // NBR 14724:2024 5.2.2.
-
+  // NBR 14724:2024 §5.2.2: primary sections start on a new page or, in duplex layout, on an odd page. Typst skips a weak break on an empty page, so no separate state exception is needed for pre-textual pages.
   if it.level == 1 and it.outlined {
-    if state_for_page_break_before_heading.get() {
-      // If considering odd/even pages, sections should start on odd pages.
-      if not state_for_odd_page_filtering.get() {
-        pagebreak(weak: true, to: "odd")
-      }
+    if state_for_odd_page_filtering.get() {
       pagebreak(weak: true)
+    } else {
+      pagebreak(weak: true, to: "odd")
     }
   }
 

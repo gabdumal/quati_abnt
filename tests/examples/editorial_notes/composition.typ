@@ -1,4 +1,5 @@
-// # Composição das notas editoriais.
+// # Editorial Note Composition. Composição das notas editoriais.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #set page(paper: "a4", margin: 1cm)

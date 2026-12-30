@@ -1,5 +1,5 @@
 // # Approval page. Folha de aprovação.
-// NBR 14724:2024 4.2.1.3, NBR 14724:2024 5.2.4
+// NBR 14724:2024 §4.2.1.3 and §5.2.4.
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/gender.typ": ending_for_gender
@@ -10,12 +10,11 @@
 )
 #import "../../../common/template.typ": state_for_highlight_heading_with_larger_text
 #import "../../components/advisors.typ": role_of_advisor
-#import "../../components/examiner.typ": print_examiner_for_academic_work
-#import "../../components/heading.typ": allow_content_to_continue_on_page
-#import "../../components/nature.typ": print_nature_for_academic_work
+#import "../../components/examiner.typ": print_examiner
+#import "../../components/nature.typ": print_nature
 #import "../../components/page.typ": state_for_odd_page_filtering, suppress_page_number_for_page
-#import "../../components/people.typ": print_people_for_academic_work
-#import "../../../common/components/document_metadata.typ": validate_metadata_for_document
+#import "../../components/people.typ": print_people
+#import "../../../common/components/document_metadata.typ": validate_metadata
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
   require_optional_content, require_optional_one_of,
@@ -40,7 +39,7 @@
 ) = context {
   require_array(authors, "authors", allow_empty: false)
   require_dictionary(metadata, "metadata")
-  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
+  validate_metadata(metadata: metadata, profile: "academic_work")
   require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
   require_content(organization.name, "organization.name")
   if custom_nature == none {
@@ -92,25 +91,25 @@
   }
 
   suppress_page_number_for_page(
-    allow_content_to_continue_on_page()[
+    [
       #page()[
-        // Approval page should not have title or numbering.
+        // The approval page has no title or section numbering.
         #set align(center)
         #set par(spacing: 0pt)
         #set text(
           font: font_family_of_highlighted_text_state.get(),
         )
 
-        // Authors
+        // Authors.
         #strong[
-          #print_people_for_academic_work(
+          #print_people(
             people: authors,
           )
         ]
 
         #v(0.25fr)
 
-        // Title
+        // Title.
         #print_title(
           metadata_of_title: metadata.main_language,
           metadata_of_main_language: metadata.main_language,
@@ -136,7 +135,7 @@
             #if custom_nature != none [
               #custom_nature
             ] else [
-              #print_nature_for_academic_work(
+              #print_nature(
                 authors: authors,
                 organization: organization,
                 program: program,
@@ -161,7 +160,7 @@
 
         #v(0.25fr)
 
-        // Examination committee
+        // Examination committee.
         #[
           #set text(weight: "bold")
           #let examination_committee_heading = [Banca examinadora]
@@ -185,14 +184,14 @@
 
         #let advisor_is_first_in_committee = true
         #for advisor_record in advisors {
-          print_examiner_for_academic_work(examiner: advisor_record, role: role_of_advisor(
+          print_examiner(examiner: advisor_record, role: role_of_advisor(
             gender: advisor_record.gender,
             co_advisor: not advisor_is_first_in_committee,
           ))
           advisor_is_first_in_committee = false
         }
         #for examiner_record in examination_committee {
-          print_examiner_for_academic_work(
+          print_examiner(
             examiner: examiner_record,
             role: none,
           )

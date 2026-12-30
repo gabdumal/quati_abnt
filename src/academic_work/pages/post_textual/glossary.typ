@@ -1,8 +1,7 @@
 // # Glossary. Glossário.
-// NBR 14724:2024 4.2.3.2
+// NBR 14724:2024 §4.2.3.2.
 
 #import "../../../common/components/glossary.typ": include_glossary
-#import "../../components/heading.typ": allow_content_to_continue_on_page
 #import "../../components/page.typ": state_for_odd_page_filtering
 #import "../../../common/components/validation.typ": require_array, require_boolean, require_content, require_function
 
@@ -29,14 +28,14 @@
     outline: outline,
   )
 
-  // If the glossary must not be printed, no page will be crated for it
+  // If the glossary is not printed, no page is created for it.
   if (invisible == true) {
     include_glossary(
       ..options_for_glossary_page,
       entries: entries,
     )
   } else {
-    allow_content_to_continue_on_page()[
+    [
       #page()[
         #include_glossary(
           ..options_for_glossary_page,

@@ -1,4 +1,5 @@
 // # Bibliography Configure API. API de configuração de referências.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let (apply_bibliography_to_document, cite_in_prose) = quati-abnt.bibliography.configure(
@@ -11,7 +12,7 @@
 
 A parenthetical citation: #cite(<typst:2026:documentation>).
 
-A narrative citation: #cite_in_prose(<typst:2026:documentation>, supplement_of_citation: [p.
+A narrative citation: #cite_in_prose(<typst:2026:documentation>, supplement: [p.
   12]).
 
 #bibliography("../references.bib")

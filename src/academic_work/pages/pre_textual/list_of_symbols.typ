@@ -1,7 +1,7 @@
 // # List of symbols. Lista de símbolos.
-// NBR 14724:2024 4.2.1.12
+// NBR 14724:2024 §4.2.1.12.
 
-#import "../../components/entry_on_simple_glossary_lists.typ": format_entry_of_glossary_for_document
+#import "../../components/entry_on_simple_glossary_lists.typ": format_entry_of_glossary
 #import "../../components/page.typ": suppress_page_number_for_page
 #import "../post_textual/glossary.typ": include_page_for_glossary
 #import "../../../common/components/validation.typ": (
@@ -26,7 +26,7 @@
     include_page_for_glossary(
       disable_back_references: true,
       invisible: invisible,
-      printer_for_entries: format_entry_of_glossary_for_document,
+      printer_for_entries: format_entry_of_glossary,
       title: "Lista de símbolos",
       outline: false,
       entries: entries,

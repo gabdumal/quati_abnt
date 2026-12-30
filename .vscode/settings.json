@@ -48,5 +48,6 @@
   "latex-workshop.bibtex-format.trailingComma": true,
   "tinymist.formatterMode": "typstyle",
   "tinymist.outputPath": "$root/.build/$dir/$name",
-  "tinymist.projectResolution": "lockDatabase"
+  "tinymist.projectResolution": "lockDatabase",
+  "markdown.validate.enabled": true
 }

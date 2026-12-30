@@ -1,5 +1,5 @@
 // # List of tables. Lista de tabelas.
-// NBR 14724:2024 4.2.1.10
+// NBR 14724:2024 §4.2.1.10.
 
 #import "../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../common/components/validation.typ": require_content

@@ -1,10 +1,9 @@
 // # Figures. Figuras.
-// NBR 14724:2024 5.8.
+// NBR 14724:2024 §5.8.
 
 #import "../style.typ": (
-  block_margin_around_figure, block_margin_of_common_text, font_size_of_common_text, font_size_of_smaller_text,
-  line_leading_of_common_text, line_leading_of_smaller_text, paragraph_spacing_of_common_text,
-  paragraph_spacing_of_smaller_text,
+  block_margin_of_common_text, font_size_of_common_text, font_size_of_smaller_text, line_leading_of_common_text,
+  line_leading_of_smaller_text, paragraph_spacing_of_common_text, paragraph_spacing_of_smaller_text,
 )
 #import "figure_footer.typ": format_footer_of_figure
 #import "validation.typ": (
@@ -12,8 +11,7 @@
 )
 
 #let format_caption_of_figure(it) = context {
-  // NBR 14724:2024 5.1–5.2 and 5.8: illustration titles use simple spacing, but common font size.
-  // The 12 pt body size is recommended by 5.1; the active base size remains configurable.
+  // NBR 14724:2024 §5.1–5.2 and §5.8: illustration titles use simple spacing, but common font size. The 12 pt body size is recommended by 5.1; the active base size remains configurable.
   set text(
     size: font_size_of_common_text,
   )
@@ -28,7 +26,7 @@
   note: none,
   source: none,
 ) = context {
-  // NBR 14724:2024 5.1–5.2 and 5.8: sources and legends use smaller, uniform text and simple spacing.
+  // NBR 14724:2024 §5.1–5.2 and §5.8: sources and legends use smaller, uniform text and simple spacing.
   set par(
     first-line-indent: 0cm,
     leading: line_leading_of_smaller_text,
@@ -37,7 +35,7 @@
   set text(
     size: font_size_of_smaller_text,
   )
-  // Source and notes should be aligned to the left
+  // Source and notes should be aligned to the left.
   set align(start)
 
   format_footer_of_figure(
@@ -54,9 +52,10 @@
   require_relative_width(width, "width")
 
   set align(center)
+  // Figure blocks inherit the active flow; their captions and source notes set their own required compact text spacing.
   block(
-    above: block_margin_of_common_text,
-    below: block_margin_of_common_text,
+    above: auto,
+    below: auto,
     width: width,
   )[
     #format_information_of_figure(
@@ -91,7 +90,7 @@
         #block(
           sticky: true,
           width: width_of_figure_body,
-          below: block_margin_of_common_text,
+          below: auto,
           format_caption_of_figure(
             it.caption,
           ),
@@ -119,14 +118,14 @@
 }
 
 #let wrap_figure_with_vertical_spacing = content_of_figure_for_output => block(
-  above: block_margin_around_figure,
-  below: block_margin_around_figure,
+  above: auto,
+  below: auto,
   breakable: true,
 )[
   #content_of_figure_for_output
 ]
 
-#let format_figure_for_document(
+#let format_figure(
   note: none,
   placement: none,
   source: none,
@@ -174,7 +173,7 @@
       }
 
       place(
-        clearance: block_margin_around_figure,
+        clearance: block_margin_of_common_text,
         float: true,
         alignment_of_floating_figure,
         content_of_figure_for_output,

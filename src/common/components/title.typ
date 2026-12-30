@@ -25,7 +25,7 @@
     )
   }
 
-  // NBR 14724:2024 4.1.1(c)–(d): a supplied subtitle follows the title after a colon.
+  // NBR 14724:2024 §4.1.1(c)–(d): a supplied subtitle follows the title after a colon.
   [#metadata_of_title.document_title.text#if (
       metadata_of_title.document_title.subtitle != none
     ) [: #metadata_of_title.document_title.subtitle]]

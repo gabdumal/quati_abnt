@@ -3,15 +3,13 @@
 #import "../data/data.typ": authors, metadata_of_document
 #import "../components.typ": *
 #import "../packages.typ": (
-  glossarium, quati-abnt.article.components.include_abstracts_for_article, quati-abnt.article.components.include_opening_for_article,
+  glossarium, quati-abnt.article.components.include_abstracts, quati-abnt.article.components.include_opening,
 )
 
 
-// ## Display. Exibição.
-
-#include_opening_for_article(
+#include_opening(
   authors: authors,
   metadata: metadata_of_document,
 )
 
-#include_abstracts_for_article(metadata: metadata_of_document)
+#include_abstracts(metadata: metadata_of_document)

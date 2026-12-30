@@ -6,7 +6,7 @@
   font_family_of_math_text_state, font_family_of_monospaced_text, font_family_of_monospaced_text_state,
   font_family_of_sans_serif_text, font_family_of_serif_text,
 )
-#import "components/heading.typ": format_heading_for_document
+#import "components/heading.typ": format_heading
 #import "components/document_metadata.typ": metadata_for_language_tag
 #import "components/title.typ": content_for_title
 #import "components/validation.typ": (
@@ -27,21 +27,21 @@
 
 #let template(
   doc,
-  //
+
   // Shared document metadata. Profile templates validate profile-specific requirements.
   metadata: none,
-  //
+
   // Base font size, profile-specific paragraph line leading and paragraph spacing.
   base_font_size: font_size_of_document_by_default,
   line_leading_of_body: line_leading_of_academic_work_text,
   paragraph_spacing_of_body: paragraph_spacing_of_academic_work_text,
-  //
+
   // Font families.
   font_family_of_common_text: font_family_of_serif_text,
   font_family_of_highlighted_text: font_family_of_sans_serif_text,
   font_family_of_math_text: font_family_of_math_equations,
   font_family_of_monospaced_text: font_family_of_monospaced_text,
-  //
+
   // Whether to use uppercase as typographic highlight.
   highlight_heading_with_larger_text: false,
 ) = {
@@ -69,9 +69,12 @@
   // ## Document metadata and language. Metadados e idioma do documento.
   let settings_of_main_language = metadata_for_language_tag(language_tag: metadata.main_language.language)
 
-  // Typst's native document title is the single semantic source of truth.
-  // All visible title copies use print_title, which selects language treatment from metadata.
-  set document(title: content_for_title(metadata_of_title: metadata.main_language))
+  // Typst's native document title is the single semantic source of truth. All visible title copies use print_title, which selects language treatment from metadata.
+  set document(
+    title: content_for_title(
+      metadata_of_title: metadata.main_language,
+    ),
+  )
 
   set text(
     lang: settings_of_main_language.lang,
@@ -79,8 +82,6 @@
     script: settings_of_main_language.script,
     font: font_family_of_common_text,
     size: base_font_size,
-    top-edge: 0.8em,
-    bottom-edge: -0.2em,
     hyphenate: true,
   )
   show raw: set text(
@@ -141,19 +142,18 @@
   }
 
   // ## Equations. Equações.
-  // Project default: use Typst's `(1.1)` equation-numbering pattern.
-  // NBR 14724:2024 5.7 recommends numbering when necessary but does not prescribe this pattern.
+  // Project default: use Typst's `(1.1)` equation-numbering pattern. NBR 14724:2024 §5.7 recommends numbering when necessary but does not prescribe this pattern.
   set math.equation(
     numbering: "(1.1)",
     supplement: "Equação",
   )
 
   // ## Figures. Figuras.
-  // NBR 14724:2024 5.8
+  // NBR 14724:2024 §5.8.
   set figure.caption(
-    // The caption of a figure should be on top of the figure
+    // The caption of a figure should be on top of the figure.
     position: top,
-    // The indicator and numbering of the figure should be separated by a em-dash from the following caption text
+    // The indicator and numbering of the figure should be separated by a em-dash from the following caption text.
     separator: [ #sym.dash.em ],
   )
 

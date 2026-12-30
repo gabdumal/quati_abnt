@@ -1,4 +1,5 @@
-// # Configuração padrão dos hiperlinks.
+// # Default Hyperlink Configuration. Configuração padrão dos hiperlinks.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: quati-abnt.links.configure()

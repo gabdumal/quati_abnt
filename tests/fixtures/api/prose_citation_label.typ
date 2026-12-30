@@ -4,7 +4,7 @@
 #show: apply_bibliography_to_document
 #set text(lang: "pt", region: "BR")
 
-This is a prose citation #cite_in_prose(<typst:2026:documentation>, supplement_of_citation: [p.
+This is a prose citation #cite_in_prose(<typst:2026:documentation>, supplement: [p.
   1]).
 Native labels with punctuation are supported directly: #cite_in_prose(<typst:2026:documentation>).
 

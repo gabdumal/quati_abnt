@@ -1,4 +1,5 @@
 // One main-language bundle and no foreign-language bundles.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let metadata_of_document = (
@@ -21,7 +22,7 @@
   page_numbering_enabled: false,
 )
 
-#quati-abnt.article.components.include_opening_for_article(
+#quati-abnt.article.components.include_opening(
   authors: (
     (
       first_name: [Grace],
@@ -32,4 +33,4 @@
   ),
   metadata: metadata_of_document,
 )
-#quati-abnt.article.components.include_abstracts_for_article(metadata: metadata_of_document)
+#quati-abnt.article.components.include_abstracts(metadata: metadata_of_document)

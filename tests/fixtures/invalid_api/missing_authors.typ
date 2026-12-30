@@ -9,4 +9,4 @@
   foreign_languages: (),
 )
 
-#quati-abnt.article.components.include_opening_for_article(metadata: metadata)
+#quati-abnt.article.components.include_opening(metadata: metadata)

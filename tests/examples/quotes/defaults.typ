@@ -1,11 +1,12 @@
-// # Formatação de Citações. Exemplos em português.
+// # Quotation Formatting. Formatação de citações.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: quati-abnt.quotes.configure()
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
-// Valores de contexto intencionalmente distintos do perfil ABNT, usados para verificar que a citação longa não altera a formatação dos parágrafos vizinhos.
+// These context values intentionally differ from the ABNT profile to verify that block quotations do not change the formatting of surrounding paragraphs.
 #set par(first-line-indent: 1.25cm, leading: 0.75em, spacing: 0.75em)
 
 = Citações Diretas

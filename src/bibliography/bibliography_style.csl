@@ -70,7 +70,7 @@
         </layout>
     </citation>
 
-    <bibliography hanging-indent="false" entry-spacing="1">
+    <bibliography hanging-indent="false" line-spacing="1" entry-spacing="0">
         <sort>
             <key variable="author" />
             <key variable="issued" />

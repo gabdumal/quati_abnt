@@ -1,5 +1,5 @@
 // # Equation. Equação.
-// NBR 14724:2024 5.7
+// NBR 14724:2024 §5.7.
 
 #import "../components/font_family.typ": font_family_of_math_text_state
 #import "validation.typ": fail_validation, require_content, require_one_of, require_relative_width
@@ -19,7 +19,10 @@
 
   let block_of_equation_for_output = align(
     center,
+    // Keep the reusable equation block attached to the surrounding paragraph flow.
     block(
+      above: auto,
+      below: auto,
       sticky: true,
       width: width,
       align(

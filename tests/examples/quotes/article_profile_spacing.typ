@@ -1,4 +1,5 @@
 // # Block Quote Spacing in the Article Profile. Espaçamento de Citações em Bloco no Perfil de Artigo.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let metadata_of_document = (
@@ -36,8 +37,7 @@ partir do tamanho do texto comum.
 #quote(block: true)[
   Esta citação direta extensa demonstra a composição de um bloco com fonte
   menor que a do texto comum.
-  A entrelinha simples continua calculada a partir
-  do tamanho de 12 pt do fluxo externo, e não do tamanho reduzido aplicado à
+  A entrelinha simples é calculada a partir do tamanho reduzido aplicado à
   citação.
   O afastamento depois do bloco deve herdar o espaçamento entre parágrafos
   do texto comum do artigo.
@@ -51,9 +51,8 @@ parágrafos o mesmo espaçamento da entrelinha simples.
 #quote(block: true)[
   Esta citação aparece imediatamente após o título da
   seção.
-  O espaço entre o título e o bloco deve ser governado pela margem inferior
-  do título, calculada com o tamanho tipográfico maior (13 pt), que prevalece
-  sobre a margem superior da citação.
+  O espaço entre o título e o bloco deve herdar o espaçamento entre parágrafos
+  do perfil de artigo, sem impor uma margem baseada no tamanho do título.
 ]
 
 O texto seguinte deve retornar ao tamanho de 12 pt e à entrelinha do corpo.

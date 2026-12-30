@@ -27,11 +27,10 @@
   state_for_page_counting.update(true)
 }
 
-#let format_header_for_document(
+#let format_header(
   page_numbering_enabled: true,
 ) = context {
-  // Keep Typst's physical page counter intact. The custom state below is the
-  // logical sequence used by academic-work pagination.
+  // Keep Typst's physical page counter intact. The custom state below is the logical sequence used by academic-work pagination.
   let physical_page_number = here().page()
   let logical_page_number = page_counter_of_document.get()
 
@@ -40,8 +39,7 @@
     page_counter_of_document.update(n => n + 1)
   }
 
-  // NBR 14724:2024 5.3
-  // Numbering should be on the right for odd pages and on the left for even pages.
+  // NBR 14724:2024 §5.3. Numbering should be on the right for odd pages and on the left for even pages.
   let page_number_alignment = if state_for_odd_page_filtering.get() {
     end
   } else {
@@ -53,7 +51,7 @@
   }
 
   if page_numbering_enabled {
-    // Display page number in the header
+    // Display the page number in the header.
     if state_for_page_number_display.get() {
       align(page_number_alignment)[
         #text(

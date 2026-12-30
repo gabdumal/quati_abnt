@@ -1,4 +1,5 @@
 // # Validation Helpers Output. Saída dos Auxiliares de Validação.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 #import "../../../src/common/components/validation.typ": (
   require_content, require_dictionary_fields, require_label, require_one_of, require_string,

@@ -1,4 +1,5 @@
 // # Quotes and Explanatory Notes. Citações e notas explicativas.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #show: quati-abnt.links.configure()
@@ -7,7 +8,7 @@
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
-// Estilo de parágrafo de teste, deliberadamente explícito, para verificar se a formatação da citação longa não interfere no fluxo de texto ao redor.
+// This deliberately explicit test paragraph style verifies that block-quotation formatting does not interfere with the surrounding text flow.
 #set par(first-line-indent: 1.25cm, leading: 0.75em, spacing: 1.5em)
 
 = Citações e notas explicativas

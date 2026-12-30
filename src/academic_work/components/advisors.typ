@@ -4,7 +4,7 @@
 #import "../../common/components/validation.typ": (
   require_array, require_boolean, require_content, require_dictionary_fields, require_one_of, require_optional_one_of,
 )
-#import "../components/people.typ": name_fields_of_person, print_person_for_academic_work
+#import "../components/people.typ": name_fields_of_person, print_person
 
 #let role_of_advisor(
   gender: none,
@@ -18,7 +18,7 @@
   if gender == "f" { "a" }
 }
 
-#let validate_advisor_for_document(advisor_record, validation_path: "advisor") = {
+#let validate_advisor(advisor_record, validation_path: "advisor") = {
   require_dictionary_fields(
     advisor_record,
     validation_path,
@@ -42,7 +42,7 @@
   none
 }
 
-#let print_advisors_for_academic_work = (
+#let print_advisors = (
   advisors: none,
 ) => {
   require_array(advisors, "advisors", allow_empty: false)
@@ -51,7 +51,7 @@
   for advisor_index in range(advisors.len()) {
     let advisor_record = advisors.at(advisor_index)
     let validation_path = "advisors[" + str(advisor_index) + "]"
-    validate_advisor_for_document(advisor_record, validation_path: validation_path)
+    validate_advisor(advisor_record, validation_path: validation_path)
 
     [
       #capitalize_first_letter_of_content(
@@ -61,7 +61,7 @@
         ),
       ):
       #advisor_record.prefix
-      #print_person_for_academic_work(
+      #print_person(
         person: name_fields_of_person(
           person: advisor_record,
           validation_path: validation_path,

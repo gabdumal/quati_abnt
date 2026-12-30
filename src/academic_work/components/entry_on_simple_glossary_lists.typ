@@ -19,7 +19,7 @@
 
 #let format_back_references_of_glossary_entry = glossary_entry => {}
 
-#let format_entry_of_glossary_for_document = (
+#let format_entry_of_glossary = (
   deduplicate-back-references: true,
   description-separator: "",
   disable-back-references: false,

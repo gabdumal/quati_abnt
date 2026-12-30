@@ -1,4 +1,5 @@
 // # Supplementary material defaults. Padrões de material suplementar.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #set page(paper: "a4", margin: 2cm)
@@ -7,10 +8,7 @@
   size: 12pt,
   lang: "pt",
   region: "BR",
-  top-edge: 0.8em,
-  bottom-edge: -0.2em,
 )
-#set par(leading: 0.5em, spacing: 0.5em)
 #set heading(numbering: "1.1")
 
 = Conteúdo principal

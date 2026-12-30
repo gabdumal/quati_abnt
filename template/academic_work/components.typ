@@ -2,10 +2,9 @@
 
 #import "data/terms.typ": term_for_key
 #import "packages.typ": (
-  quati-abnt, quati-abnt.academic_work.components.include_epigraph_for_academic_work,
-  quati-abnt.academic_work.components.print_people_for_academic_work,
-  quati-abnt.academic_work.components.print_person_for_academic_work, quati-abnt.common.components.equation,
-  quati-abnt.common.components.format_figure_for_document, quati-abnt.common.components.format_table_for_document,
+  quati-abnt, quati-abnt.academic_work.components.include_epigraph, quati-abnt.academic_work.components.print_people,
+  quati-abnt.academic_work.components.print_person, quati-abnt.common.components.equation,
+  quati-abnt.common.components.format_figure, quati-abnt.common.components.format_table,
   quati-abnt.common.components.format_text_for_foreign_language,
   quati-abnt.common.components.source_for_author_created_content,
 )

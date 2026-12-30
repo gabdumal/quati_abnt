@@ -1,5 +1,6 @@
 // # Editorial Note Prefix Validation. Validação de prefixos de notas editoriais.
 // Regression coverage for editorial-note prefix validation returning none rather than an array.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let (editorial_note, todo_note) = quati-abnt.editorial_notes.configure()

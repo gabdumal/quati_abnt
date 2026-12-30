@@ -1,8 +1,9 @@
-// # Apresentação em slides com corpo de 24 pt.
-// Este é um documento independente em formato de apresentação, sem perfil ou modelo ABNT.
+// # 24 pt Slide Presentation. Apresentação em slides com corpo de 24 pt.
+// This is a standalone presentation document without an ABNT profile or template.
+//
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-// A ordem inversa e a cor explícita verificam a independência dos transformadores.
+// The reversed configuration order and explicit color verify that the transformations are independent.
 #show: quati-abnt.footnotes.configure()
 #show: quati-abnt.links.configure(color: red)
 

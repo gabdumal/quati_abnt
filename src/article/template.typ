@@ -4,35 +4,35 @@
   font_family_of_math_equations, font_family_of_monospaced_text, font_family_of_sans_serif_text,
   font_family_of_serif_text,
 )
-#import "../common/components/heading.typ": format_heading_for_document
+#import "../common/components/heading.typ": format_heading
 #import "../common/style.typ": (
   bottom_margin_of_page, font_size_of_document_by_default, inner_margin_of_page, line_leading_of_article_text,
   outer_margin_of_page, paragraph_spacing_of_article_text, top_margin_of_page,
 )
 #import "../common/template.typ": template as common_template
-#import "../common/components/document_metadata.typ": validate_metadata_for_document
+#import "../common/components/document_metadata.typ": validate_metadata
 #import "../common/components/validation.typ": (
   require_boolean, require_content, require_dictionary, require_font_family, require_text_size,
 )
 
 #let template(
   doc,
-  //
+
   // Required shared metadata for titles and abstracts.
   metadata: none,
-  //
+
   // Font size.
   base_font_size: font_size_of_document_by_default,
-  //
+
   // Font families.
   font_family_of_common_text: font_family_of_serif_text,
   font_family_of_highlighted_text: font_family_of_sans_serif_text,
   font_family_of_math_text: font_family_of_math_equations,
   font_family_of_monospaced_text: font_family_of_monospaced_text,
-  //
+
   // Whether to use uppercase as typographic highlight.
   highlight_heading_with_larger_text: false,
-  //
+
   // Whether to number pages and print its number on the header.
   page_numbering_enabled: true,
 ) = {
@@ -48,7 +48,7 @@
     "highlight_heading_with_larger_text",
   )
   require_boolean(page_numbering_enabled, "page_numbering_enabled")
-  validate_metadata_for_document(metadata: metadata, profile: "article")
+  validate_metadata(metadata: metadata, profile: "article")
 
   // ## Page. Página.
   set page(
@@ -64,7 +64,7 @@
 
   // ### Format. Formatação.
   show heading: it => {
-    format_heading_for_document(
+    format_heading(
       highlight_heading_with_larger_text: highlight_heading_with_larger_text,
       it,
     )

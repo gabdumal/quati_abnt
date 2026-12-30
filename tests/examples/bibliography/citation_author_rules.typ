@@ -1,4 +1,5 @@
-// # Regras de autoria nas citações e na lista de referências.
+// # Citation and Reference Authorship Rules. Regras de autoria nas citações e na lista de referências.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #let (apply_bibliography_to_document, cite_in_prose) = quati-abnt.bibliography.configure()

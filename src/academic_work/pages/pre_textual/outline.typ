@@ -1,11 +1,10 @@
 // # Outline. Sumário.
-// NBR 6027:2012, NBR 14724:2024 4.2.1.13
+// NBR 6027:2012 §4 and NBR 14724:2024 §4.2.1.13.
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../../../common/components/heading.typ": format_content_of_heading, style_heading_for_document
+#import "../../../common/components/heading.typ": format_content_of_heading, style_heading
 #import "../../../common/template.typ": state_for_highlight_heading_with_larger_text
-#import "../../components/heading.typ": allow_content_to_continue_on_page
-#import "../../components/page.typ": suppress_page_number_for_page, state_for_odd_page_filtering
+#import "../../components/page.typ": state_for_odd_page_filtering, suppress_page_number_for_page
 #import "../../../common/components/validation.typ": require_content
 
 #let include_page_for_outline(
@@ -20,18 +19,18 @@
   )
 
   suppress_page_number_for_page(
-    allow_content_to_continue_on_page()[
+    [
       #page()[
         #show outline.entry: it => {
           let (
             font_size_of_heading,
             line_leading_of_heading,
-            block_spacing_around_heading,
+            paragraph_spacing_of_heading,
             should_capitalize_heading,
             font_weight_of_heading,
-            text_style_heading_for_document,
+            text_style_heading,
             should_underline_heading,
-          ) = style_heading_for_document(
+          ) = style_heading(
             highlight_heading_with_larger_text: state_for_highlight_heading_with_larger_text.get(),
             font_size_of_active_text: text.size,
             line_leading_of_active_flow: par.leading,
@@ -43,12 +42,12 @@
             font: font_family_of_highlighted_text,
             size: font_size_of_heading,
             weight: font_weight_of_heading,
-            style: text_style_heading_for_document,
+            style: text_style_heading,
           )
 
           set par(
             leading: line_leading_of_heading,
-            spacing: line_leading_of_heading,
+            spacing: paragraph_spacing_of_heading,
             first-line-indent: 0cm,
           )
 
@@ -67,7 +66,7 @@
 
           // Keep outline entries one active paragraph-spacing interval apart.
           block(
-            below: block_spacing_around_heading,
+            below: auto,
           )[
             #link(
               it.element.location(),

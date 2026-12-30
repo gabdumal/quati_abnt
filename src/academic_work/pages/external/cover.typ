@@ -1,16 +1,15 @@
 // # Cover. Capa.
-// NBR 14724:2024 4.1.1
+// NBR 14724:2024 §4.1.1.
 
 #import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/title.typ": content_for_title, print_title
-#import "../../../common/components/heading.typ": register_pdf_bookmark_for_document
-#import "../../components/heading.typ": allow_content_to_continue_on_page
-#import "../../components/institutional_information.typ": print_institutional_information_for_academic_work
+#import "../../../common/components/heading.typ": register_pdf_bookmark
+#import "../../components/institutional_information.typ": print_institutional_information
 #import "../../components/page.typ": (
   exclude_page_from_document_page_count, state_for_odd_page_filtering, suppress_page_number_for_page,
 )
-#import "../../components/people.typ": print_people_for_academic_work
-#import "../../../common/components/document_metadata.typ": validate_metadata_for_document
+#import "../../components/people.typ": print_people
+#import "../../../common/components/document_metadata.typ": validate_metadata
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_optional_one_of,
 )
@@ -30,7 +29,7 @@
   require_content(organization.name, "organization.name")
   if "gender" in organization { require_optional_one_of(organization.gender, "organization.gender", ("m", "f")) }
   require_dictionary(metadata, "metadata")
-  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
+  validate_metadata(metadata: metadata, profile: "academic_work")
   require_content(publication_address, "publication_address")
   require_content(publication_year, "publication_year")
   if institution != none {
@@ -47,7 +46,7 @@
 
   suppress_page_number_for_page(
     exclude_page_from_document_page_count(
-      allow_content_to_continue_on_page()[
+      [
         #page()[
           #set align(center)
           #set par(spacing: 0pt)
@@ -55,11 +54,11 @@
             font: font_family_of_highlighted_text_state.get(),
           )
 
-          // Institutional information
+          // Institutional information.
           #text(
             weight: "bold",
           )[
-            #print_institutional_information_for_academic_work(
+            #print_institutional_information(
               organization: organization,
               program: program,
               institution: institution,
@@ -68,9 +67,9 @@
 
           #v(0.5fr)
 
-          // Authors
+          // Authors.
           #strong[
-            #print_people_for_academic_work(
+            #print_people(
               people: authors,
             )
           ]
@@ -78,7 +77,7 @@
           #v(0.5fr)
 
           // Cover titles belong in PDF navigation, not the printed table of contents.
-          #register_pdf_bookmark_for_document(
+          #register_pdf_bookmark(
             content_for_title(metadata_of_title: metadata.main_language),
           )
           #print_title(
@@ -88,7 +87,7 @@
 
           #v(1fr)
 
-          // Publishing information
+          // Publication information.
           #if volume_number != none [
             Volume #volume_number
             #parbreak()

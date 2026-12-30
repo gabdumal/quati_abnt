@@ -1,7 +1,8 @@
-// # Compatibilidade entre notas de rodapé e hiperlinks.
+// # Footnote and Hyperlink Compatibility. Compatibilidade entre notas de rodapé e hiperlinks.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-// A ordem de configuração é a mesma usada nos dois perfis de documento.
+// The configuration order matches both document profiles.
 #show: quati-abnt.links.configure(color: red)
 #show: quati-abnt.footnotes.configure()
 

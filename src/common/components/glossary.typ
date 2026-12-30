@@ -1,5 +1,5 @@
 // # Glossary. Glossário.
-// NBR 14724:2024 4.2.3.2
+// NBR 14724:2024 §4.2.3.2.
 
 #import "../packages.typ": glossarium
 #import "validation.typ": (
@@ -7,12 +7,7 @@
   require_optional_content, require_string,
 )
 
-// Validate Glossarium's public entry fields and omit `none` sentinels before forwarding.
-// The validation path identifies the source collection in diagnostics because this adapter
-// is shared by the glossary, abbreviation, and symbol collections.
-// `custom` remains opaque because Glossarium accepts any value there.
-// Glossarium 0.5.10 sorts entries by `key` and has no separate sort-key field;
-// use the displayed term as `key` when that is necessary for the required alphabetical order.
+// Validate Glossarium's public entry fields and omit `none` sentinels before forwarding. The validation path identifies the source collection in diagnostics because this adapter is shared by the glossary, abbreviation, and symbol collections. `custom` remains opaque because Glossarium accepts any value there. Glossarium 0.5.10 sorts entries by `key` and has no separate sort-key field; use the displayed term as `key` when that is necessary for the required alphabetical order.
 #let prepare_entries_for_glossary(
   entries: none,
   validation_path: "entries",
@@ -38,8 +33,7 @@
       if "group" in glossary_entry and glossary_entry.group != none {
         require_string(glossary_entry.group, validation_path_of_entry + ".group")
       }
-      // Glossarium interprets an absent optional field as its default; passing
-      // `none` as a present field bypasses that default, so strip sentinels here.
+      // Glossarium interprets an absent optional field as its default; passing `none` as a present field bypasses that default, so strip sentinels here.
       glossary_entry.filter(field_value => field_value != none)
     })
 }

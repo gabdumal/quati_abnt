@@ -9,34 +9,34 @@
   paper_format_of_page, top_margin_of_page,
 )
 #import "../common/template.typ": template as common_template
-#import "../common/components/document_metadata.typ": validate_metadata_for_document
+#import "../common/components/document_metadata.typ": validate_metadata
 #import "../common/components/validation.typ": (
   require_boolean, require_content, require_dictionary, require_font_family, require_text_size,
 )
-#import "components/heading.typ": format_heading_for_academic_work
-#import "components/page.typ": format_header_for_document, state_for_odd_page_filtering
+#import "components/heading.typ": format_heading
+#import "components/page.typ": format_header, state_for_odd_page_filtering
 
 #let template(
   doc,
-  //
+
   // Required shared metadata for titles and abstracts.
   metadata: none,
-  //
+
   // Font size.
   base_font_size: font_size_of_document_by_default,
-  //
+
   // Font families.
   font_family_of_common_text: font_family_of_serif_text,
   font_family_of_highlighted_text: font_family_of_sans_serif_text,
   font_family_of_math_text: font_family_of_math_equations,
   font_family_of_monospaced_text: font_family_of_monospaced_text,
-  //
+
   // Whether to use uppercase as typographic highlight.
   highlight_heading_with_larger_text: false,
-  //
+
   // Whether to print content on the back of pages.
   odd_page_filter_enabled: true,
-  //
+
   // Whether to number pages and print its number on the header.
   page_numbering_enabled: false,
 ) = {
@@ -53,12 +53,11 @@
   )
   require_boolean(odd_page_filter_enabled, "odd_page_filter_enabled")
   require_boolean(page_numbering_enabled, "page_numbering_enabled")
-  validate_metadata_for_document(metadata: metadata, profile: "academic_work")
+  validate_metadata(metadata: metadata, profile: "academic_work")
 
   state_for_odd_page_filtering.update(odd_page_filter_enabled)
   // ## Page. Página.
-  // NBR 14724:2024 5.1
-  // When the document is printed double-sided, the inner margin should be larger than the outer margin
+  // NBR 14724:2024 §5.1. When the document is printed double-sided, the inner margin should be larger than the outer margin.
   let margins_of_document = if odd_page_filter_enabled {
     (
       top: top_margin_of_page,
@@ -77,14 +76,14 @@
   set page(
     paper: paper_format_of_page,
     margin: margins_of_document,
-    header: format_header_for_document(
+    header: format_header(
       page_numbering_enabled: page_numbering_enabled,
     ),
   )
 
   // ### Format. Formatação.
   show heading: it => {
-    format_heading_for_academic_work(
+    format_heading(
       highlight_heading_with_larger_text: highlight_heading_with_larger_text,
       it,
     )

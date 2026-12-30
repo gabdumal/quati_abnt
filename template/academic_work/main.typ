@@ -1,5 +1,5 @@
 // # Academic Work. Trabalho Acadêmico.
-// NBR 14724:2024
+// NBR 14724:2024.
 
 #import "components.typ": *
 #import "data/data.typ": metadata_of_document

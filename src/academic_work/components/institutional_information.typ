@@ -1,9 +1,9 @@
 // # Institutional information. Informações institucionais.
-// NBR 14724:2024 4.2.1.3
+// NBR 14724:2024 §4.2.1.3.
 
 #import "../../common/components/validation.typ": require_content, require_dictionary_fields, require_optional_one_of
 
-#let print_institutional_information_for_academic_work(
+#let print_institutional_information(
   organization: none,
   institution: none,
   department: none,
@@ -12,11 +12,17 @@
 ) = {
   require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
   require_content(organization.name, "organization.name")
-  for (information_name, information_record) in (("institution", institution), ("department", department), ("program", program)) {
+  for (information_name, information_record) in (
+    ("institution", institution),
+    ("department", department),
+    ("program", program),
+  ) {
     if information_record != none {
       require_dictionary_fields(information_record, information_name, ("name",), allowed_fields: ("name", "gender"))
       require_content(information_record.name, information_name + ".name")
-      if "gender" in information_record { require_optional_one_of(information_record.gender, information_name + ".gender", ("m", "f")) }
+      if "gender" in information_record {
+        require_optional_one_of(information_record.gender, information_name + ".gender", ("m", "f"))
+      }
     }
   }
   let separator_for_output = if type(separator) == function { separator() } else { separator }

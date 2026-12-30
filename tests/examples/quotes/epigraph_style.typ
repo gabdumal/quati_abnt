@@ -1,8 +1,10 @@
-// # Opções de Formatação de Epígrafes. Exemplos em português.
+// # Epigraph Formatting Options. Opções de formatação de epígrafes.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
+#show: quati-abnt.quotes.configure()
 
 = Formatação de Epígrafes
 
@@ -11,29 +13,41 @@ de citações e permite configurar seu recuo e tamanho de fonte.
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph_for_academic_work(
+#quati-abnt.academic_work.components.include_epigraph(
   indentation: true,
   smaller_font: false,
-)[
-  Um trecho apresentado como epígrafe.
-  Este exemplo mantém o recuo à esquerda,
-  mas conserva o tamanho de fonte do texto ao redor.
-]
+  quote(
+    block: true,
+    attribution: [Autor da citação.],
+  )[
+    Um trecho apresentado como epígrafe.
+    Este exemplo mantém o recuo à esquerda,
+    mas conserva o tamanho de fonte do texto ao redor.
+  ],
+)
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph_for_academic_work(
+#quati-abnt.academic_work.components.include_epigraph(
   indentation: false,
   smaller_font: true,
-)[
-  Um segundo exemplo de epígrafe, sem recuo à esquerda e com tipografia menor.
-]
+  quote(
+    block: true,
+    attribution: [Outra autoria.],
+  )[
+    Um segundo exemplo de epígrafe, sem recuo à esquerda e com tipografia menor.
+  ],
+)
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph_for_academic_work(
+#quati-abnt.academic_work.components.include_epigraph(
   indentation: true,
   smaller_font: true,
-)[
-  Um terceiro exemplo de epígrafe, com recuo à esquerda e com tipografia menor.
-]
+  quote(
+    block: true,
+    attribution: [Outra autoria.],
+  )[
+    Um terceiro exemplo de epígrafe, com recuo à esquerda e com tipografia menor.
+  ],
+)

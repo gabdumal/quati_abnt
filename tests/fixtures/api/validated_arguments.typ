@@ -1,5 +1,5 @@
-// Exercises explicitly named arguments, the valid `none` placement choice,
-// including the default and an explicit override for standalone foreign text.
+// Exercises explicitly named arguments, the valid `none` placement choice, including the default and an explicit override for standalone foreign text.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #quati-abnt.common.components.format_text_for_foreign_language(language_tag: "en-GB")[A passage in English.]

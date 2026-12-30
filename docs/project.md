@@ -92,31 +92,61 @@ relevant standard and rendered output.
 
 ## Typography and vertical rhythm
 
-The common template normalizes each text line box to `1em` with
-`top-edge: 0.8em` and `bottom-edge: -0.2em`. Typst's `par.leading` then
-represents the gap between line boxes: simple spacing uses `0pt`, and 1.5
-spacing uses `0.5em`. At a 12 pt base size, this yields baseline-to-baseline
-intervals of 12 pt and 18 pt. `leading` is therefore not the complete baseline
-interval; it is the extra distance between normalized line boxes. See the
-[Typst paragraph reference](https://typst.app/docs/reference/model/par/) and
-[Typst text reference](https://typst.app/docs/reference/text/text/).
+The common template preserves Typst's native `text.top-edge` and
+`text.bottom-edge`, allowing line boxes to follow the selected font's metrics.
+The package uses Typst's default `par.leading` value of `0.65em` as its
+simple-spacing baseline. The academic-work profile scales that gap by `1.5`;
+the article profile uses the simple baseline. These are practical Typst layout
+conventions: `leading` is the gap between line boxes, not the baseline-to-baseline
+distance. Natural font metrics therefore prevent a guarantee of identical physical
+line heights across fonts.
 
-`par.spacing` is the separate distance between adjacent paragraphs. Profiles
-intentionally set it equal to `leading` as a project vertical-rhythm
-convention, so a paragraph transition uses the same baseline interval as a
-line transition. Footnote-entry separation is independent: `footnote.entry.gap`
-uses a dedicated positive value so adjacent footnotes do not overlap, even
-though the internal paragraph leading and spacing of simple-spaced notes are
-zero.
+`par.leading` is the gap between line boxes within a paragraph. `par.spacing`
+is the gap between paragraph line boxes. The style module defines separate
+`line_leading_*` and `paragraph_spacing_*` values, even where they currently
+have the same numeric value. Profiles set them to matching values to maintain
+a consistent vertical rhythm, but modules can use or override either property
+independently.
 
-Block margins and figure/table separation are separate project layout
-conventions. Long quotations use simple leading and paragraph spacing based on
-the surrounding text size, not the reduced quotation font; their external
-margins inherit the active paragraph spacing. Footnotes, references, and
-figure/table sources and legends may use compact paragraph settings. Table body
-cells retain the active text size and spacing; only their source and legend are
-reduced under NBR 14724:2024 5.1–5.2. Fractional `v(...)` spacers are reserved
-for page composition, not paragraph or block spacing.
+Reusable blocks that should follow the surrounding text flow use
+`above: auto` and `below: auto`, or leave the defaults untouched. Typst resolves
+those values from the active paragraph spacing. Explicit numeric block margins
+take precedence and are reserved for deliberate component-specific layout.
+Heading blocks use automatic margins on both sides. In academic work, a weak
+page break sends primary sections to a new page (or an odd page in duplex
+layout); because the break is weak, it is ignored when the page is already
+empty. This removes the need for separate state to suppress a redundant gap
+at the top of a page. See NBR 14724:2024 §5.2.2.
+
+Typst uses `footnote.entry.gap` between separate footnote entries, while
+`par.spacing` controls paragraph spacing inside an entry. NBR 14724:2024
+§5.2.1 prohibits an additional blank line between notes, not the ordinary
+spacing that keeps entries visually separate. The module therefore sets the
+entry gap to `paragraph_spacing_of_smaller_text`, matching the paragraph
+spacing inside a note instead of setting the gap to zero. Footnote text also
+uses the profile's simple `leading` and `spacing`, a 5 cm separator, and the
+smaller text size. Numbering remains continuous through headings and pages;
+NBR 10520:2023 §8.2 recommends restarting explanatory-note numbering by
+chapter or part, which Quati does not implement.
+
+References use simple `leading` and one blank simple-spaced line between
+entries under NBR 6023:2025 §6.3. The bibliography module provides that single
+gap through `par.spacing`; CSL `entry-spacing` is zero to prevent double
+spacing. The bibliography heading inherits the same simple paragraph spacing.
+Long quotations use simple `leading` and paragraph spacing based on their
+reduced font size; their external block margins inherit the active paragraph
+spacing. Epigraphs unwrap a native block quote's body and attribution before
+formatting so the epigraph font-size option is applied exactly once. Figure and
+table titles, sources,
+and legends use the smaller or common text size and simple paragraph settings
+as applicable under NBR 14724:2024 §5.2. Table body cells retain the active
+body text size and spacing.
+
+PDF-only bookmarks are registered as semantic headings with no visible
+rendering or reserved layout space. Keep the show rule scoped to the bookmark
+helper so it cannot suppress ordinary headings. The artifact suite verifies
+bookmark titles and the vertical gap after visible supplementary-material
+headings.
 
 Review the rendered fixtures in `tests/examples/quotes/`,
 `tests/examples/footnotes/`, and `tests/examples/supplementary_material/` after

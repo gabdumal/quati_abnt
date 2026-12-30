@@ -1,7 +1,5 @@
 // # API validation. Validação de API.
-// Small runtime guards for the public API. Typst functions do not declare
-// parameter types, so required values use a `none` sentinel and are checked
-// explicitly before the function uses them.
+// Small runtime guards for the public API. Typst functions do not declare parameter types, so required values use a `none` sentinel and are checked explicitly before the function uses them.
 
 #let fail_validation(validation_path, reason) = panic(
   "Invalid argument `" + validation_path + "`: " + reason,
@@ -169,8 +167,7 @@
   none
 }
 
-// Content validation checks only the accepted Typst value types. It does not
-// inspect a content tree to decide whether its rendered result is empty.
+// Content validation checks only the accepted Typst value types. It does not inspect a content tree to decide whether its rendered result is empty.
 #let require_content(value, validation_path) = require_any_type(
   value,
   validation_path,

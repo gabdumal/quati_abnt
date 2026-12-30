@@ -109,9 +109,7 @@ def _validate(root: ET.Element, *, prose: bool = False) -> None:
                 'and="none" value (CSL applies the delimiter when "and" is omitted)'
             )
 
-    # CSL 1.0.2 permits only "text" and "symbol" for the name-level
-    # `and` option. There is no `and="none"` value: omit the attribute when
-    # the configured delimiter should separate every name.
+    # CSL 1.0.2 permits only "text" and "symbol" for the name-level `and` option; omit the attribute when the configured delimiter should separate every name.
     for name_element in _descendants(root, "name"):
         and_value = name_element.get("and")
         if and_value not in (None, "text", "symbol"):
@@ -209,8 +207,7 @@ def transform(source: str) -> str:
     name.set("delimiter", ", ")
     name.set("delimiter-precedes-last", "never")
 
-    # Typst/Hayagriva's cite(form: "prose") wraps the date and locator in
-    # parentheses itself. Adding CSL affixes here produces "Author ((2023)".
+    # Typst/Hayagriva's cite(form: "prose") wraps the date and locator in parentheses itself; CSL affixes would produce "Author ((2023)".
     date_group = ET.Element(CSL + "group", {"delimiter": ", "})
     outer_group.remove(year_group)
     outer_group.remove(locator_group)

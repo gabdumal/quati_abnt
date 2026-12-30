@@ -1,11 +1,8 @@
 // # Footnotes. Notas de rodapé.
-// NBR 10520:2023 8 and 8.2; NBR 14724:2024 5.2.1.
-// Package contract: explanatory-note numbering remains continuous across headings and pages.
-// NBR 10520:2023 8.2 recommends restarting by chapter or part; Quati does not implement that behavior.
+// NBR 10520:2023 §§8 and 8.2; NBR 14724:2024 §5.2.1. Package contract: explanatory-note numbering remains continuous across headings and pages. NBR 10520:2023 §8.2 recommends restarting by chapter or part; Quati does not implement that behavior.
 
 #import "../common/style.typ": (
-  font_size_of_smaller_text, gap_between_footnote_entries_by_default,
-  line_leading_of_smaller_text, paragraph_spacing_of_smaller_text,
+  font_size_of_smaller_text, line_leading_of_smaller_text, paragraph_spacing_of_smaller_text,
 )
 #import "../common/components/validation.typ": require_content
 
@@ -22,19 +19,16 @@
   require_content(doc, "doc")
 
   set footnote.entry(
-    // Project convention: `gap` separates entries independently of their internal line spacing.
-    gap: gap_between_footnote_entries_by_default,
-    // Project convention: keep 1 em between the separator and the first entry.
-    clearance: 1em,
+    // NBR 14724:2024 §5.2.1 forbids an additional blank line between notes. Typst uses `footnote.entry.gap` for the ordinary distance between entries, so match it to the note paragraph's `spacing` instead of setting it to zero.
+    gap: paragraph_spacing_of_smaller_text,
     indent: 0pt,
-    // NBR 14724:2024 5.2.1: 5 cm separator from the left margin.
+    // NBR 14724:2024 §5.2.1: the separator is 5 cm long and starts at the left margin.
     separator: line(length: 5cm),
   )
 
   show footnote: it => {
     set super(typographic: false)
-    // Uses the line joiner, so the number does not break into the next line.
-    // Project convention: a weak 0.1 em gap keeps the marker distinct without breaking it.
+    // Project convention: a weak 0.1 em gap keeps the marker distinct without breaking it. Uses the line joiner, so the number does not break into the next line.
     h(0.1em, weak: true) + [\u{2060}] + it
   }
 
@@ -54,7 +48,7 @@
     let width_of_footnote_marker = measure(footnote_marker).width
     let gap_of_footnote_marker = 0.2em
 
-    // Each entry must be its own paragraph; otherwise consecutive notes can merge into a single paragraph and overlap in the footnote area.
+    // Each entry is a separate paragraph; `footnote.entry.gap` controls the distance between entries.
     par(
       first-line-indent: 0pt,
       hanging-indent: width_of_footnote_marker + gap_of_footnote_marker,

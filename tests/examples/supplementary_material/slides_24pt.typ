@@ -1,4 +1,5 @@
 // # Supplementary material in slides. Material suplementar em slides.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 #set page(paper: "presentation-16-9", margin: 0.8in)
@@ -7,16 +8,13 @@
   size: 24pt,
   lang: "pt",
   region: "BR",
-  top-edge: 0.8em,
-  bottom-edge: -0.2em,
 )
-#set par(leading: 12pt, spacing: 12pt)
 #set heading(numbering: none)
 #show heading.where(level: 1): set text(weight: "bold")
 
 = Main slide
 
-This 24 pt slide establishes its own heading style and 1.5 line spacing.
+This 24 pt slide keeps Typst's native line-box and paragraph-spacing defaults.
 
 #quati-abnt.supplementary_material.include_appendix(
   title: [Presentation handout],

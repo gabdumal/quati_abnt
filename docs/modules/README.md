@@ -1,14 +1,18 @@
 # Reusable modules
 
 The feature modules can be used without the `article` or `academic_work`
-template. Each `configure` function returns a document transformer or a set of
-constructors; apply the returned transformer with a Typst `show` rule where
-shown below.
+template.
+Each `configure` function returns a document transformer or a set of constructors; apply the returned transformer with a Typst `show` rule where shown below.
 
 ## Bibliography
 
 The bibliography module provides author–date citations and a reference list.
 Numeric citations and numeric reference ordering are not supported.
+
+References use simple line spacing and one simple paragraph gap between entries
+(NBR 6023:2025 §6.3). The module supplies that gap through `par.spacing`; the
+CSL `entry-spacing` is zero so the separation is not added twice. The
+bibliography heading inherits the same simple paragraph spacing.
 
 ```typst
 #let (apply_bibliography_to_document, cite_in_prose) =
@@ -16,16 +20,14 @@ Numeric citations and numeric reference ordering are not supported.
 #show: apply_bibliography_to_document
 
 #cite(<source_key>)
-#cite_in_prose(<source_key>, supplement_of_citation: [p. 12])
+#cite_in_prose(<source_key>, supplement: "p. 12")
 #bibliography("references.bib")
 ```
 
-`title` is optional. `cite_in_prose` takes one Typst label as its first
-argument, matching native `#cite`; do not pass a string or an array of keys.
-Its optional named arguments are `supplement_of_citation` and
-`title_of_authorless_citation`. Supply the latter when a narrative citation
-needs a title because the pinned Hayagriva version does not apply the CSL title
-substitute in that citation path.
+`title` is optional. `cite_in_prose` takes one Typst label as its first argument, matching native `#cite`; do not pass a string or an array of keys.
+Its optional named arguments are `supplement` and
+`title_of_authorless_citation`.
+Supply the latter when a narrative citation needs a title because the pinned Hayagriva version does not apply the CSL title substitute in that citation path.
 
 **Known limitation:** the Hayagriva version embedded in Typst 0.15.1 can
 truncate reference author lists when different works share a first-author
@@ -71,19 +73,19 @@ chapter or part, so this package behavior differs from that recommendation.
 The module does not provide reference notes, margin notes, or endnotes.
 Article-author annotations use a separate prefatory sequence.
 
-Footnote entry sizing is proportional to the active text flow. Establish the
-flow's base text size before page content; the module does not assume the
-ABNT 12 pt default. Typst 0.15.1 applies an intrinsic 0.85em scale to footnote
-entries, which the module compensates for before applying the shared smaller
-text size. Typst's `footnote.entry.gap` separates consecutive entries. The package uses
-a dedicated positive `gap_between_footnote_entries_by_default`, independently
-of the zero internal leading and paragraph spacing used for simple-spaced note text.
+Footnote entry sizing is proportional to the active text flow. Establish the flow's base text size before page content; the module does not assume the ABNT 12 pt default.
+Typst 0.15.1 applies an intrinsic 0.85em scale to footnote entries, which the module compensates for before applying the shared smaller text size.
+Typst uses `footnote.entry.gap` for the distance between separate
+entries, while `par.spacing` controls paragraph spacing inside each entry.
+Under NBR 14724:2024 §5.2.1, there is no additional blank line between notes; the entries should retain the ordinary spacing used inside a note. The module therefore sets `gap` to `paragraph_spacing_of_smaller_text` rather than zero.
+The note's `leading` and `spacing` settings remain distinct even when a profile assigns them the same value.
 
 ## Links
 
-The links module colors hyperlinks, citations, cross-references, and footnote
-markers. It is optional in standalone documents, but the starter projects
-activate it by default. Its default color is
+The links module colors hyperlinks, citations, cross-references, and footnote markers.
+It is optional in standalone documents, but the starter projects
+activate it by default.
+Its default color is
 `quati-abnt.links.style.color_of_hyperlinks` (`oklch(15%, 0.17, 264.05deg)`).
 The starter projects activate this default with:
 
@@ -93,9 +95,8 @@ The starter projects activate this default with:
 )
 ```
 
-This dark blue-violet color is an intentional project style, not a claim of
-strict conformity with NBR 14724:2024 §5.1's black-text recommendation. Omit
-the module in a standalone document to leave links untouched, or pass
+This dark blue-violet color is an intentional project style, not a claim of strict conformity with NBR 14724:2024 §5.1's black-text recommendation.
+Omit the module in a standalone document to leave links untouched, or pass
 `color: none` to let links inherit the surrounding text color. To choose a
 different color, pass it explicitly:
 
@@ -119,7 +120,10 @@ needs unnumbered equations can override it with
 
 The quotes module formats inline and block quotations. Inline quotations use
 Typst's native `quote` rendering; block quotations use the shared formatter.
-The academic-work epigraph component reuses this formatter.
+The academic-work epigraph component reuses this formatter. It also accepts a
+native `quote(block: true)` element and unwraps its body and attribution before
+formatting, so the epigraph's `smaller_font` option controls the final size once
+instead of inheriting or compounding the block-quotation reduction.
 
 ```typst
 #show: quati-abnt.quotes.configure()
@@ -140,7 +144,7 @@ text flow and the table's actual data. Bold header cells are a project
 convention, not an IBGE requirement.
 
 ```typst
-#quati-abnt.common.components.format_table_for_document(
+#quati-abnt.common.components.format_table(
   internal_vertical_rules: true,
   body: [
     #table(

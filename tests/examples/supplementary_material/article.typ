@@ -1,4 +1,5 @@
 // # Supplementary material in an article. Material suplementar em artigo.
+
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 #import "../../../template/article/data/data.typ": metadata_of_document
 
