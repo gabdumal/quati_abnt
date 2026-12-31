@@ -8,9 +8,11 @@
 #let configure(
   color: color_of_hyperlinks,
 ) = {
-  if color != none { require_color(color, "color") }
+  if color != none {
+    require_color(color, "color")
+  }
 
-  doc => {
+  let apply_links = doc => {
     require_content(doc, "doc")
 
     // ### Links. Ligações.
@@ -55,4 +57,8 @@
 
     doc
   }
+
+  (
+    apply: apply_links,
+  )
 }

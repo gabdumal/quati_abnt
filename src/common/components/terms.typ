@@ -6,15 +6,13 @@
 )
 
 #let term_from_list(
+  key,
+  entries: none,
   capitalize: false,
   field: "short",
   plural: false,
-  entries: none,
-  key: none,
 ) = {
-  if key == none {
-    fail_validation("key", "this argument is required; provide a non-empty string or a Typst label.")
-  } else if type(key) == str {
+  if type(key) == str {
     require_string(key, "key")
   } else if type(key) != label {
     fail_validation(

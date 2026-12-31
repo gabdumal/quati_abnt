@@ -1,18 +1,15 @@
 // # Post-textual elements. Elementos pós-textuais.
 
+#import "../packages.typ": *
 #import "../components.typ": *
 #import "../data/glossary.typ": all_glossary_entries
-#import "../packages.typ": (
-  quati-abnt.article.components.include_acknowledgements, quati-abnt.common.components.include_glossary,
-  quati-abnt.supplementary_material.include_annex, quati-abnt.supplementary_material.include_appendix,
-)
 
 
 // ## Glossary. Glossário.
 
 #include_glossary(
+  all_glossary_entries,
   disable_back_references: true,
-  entries: all_glossary_entries,
 )
 
 

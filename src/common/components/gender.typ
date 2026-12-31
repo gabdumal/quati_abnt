@@ -3,7 +3,7 @@
 #import "validation.typ": require_boolean, require_one_of
 
 #let ending_for_gender(
-  gender: none,
+  gender,
   masculine_final_vowel: true,
   plural: false,
 ) = {

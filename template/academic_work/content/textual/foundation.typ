@@ -1,5 +1,5 @@
-#import "../../components.typ": *
 #import "../../packages.typ": *
+#import "../../components.typ": *
 
 
 = Fundamentação teórica <seção:fundamentação>
@@ -252,16 +252,16 @@ Observe exemplos de demais termos registrados no glossário.
 Caso você utilize bastante algum termo, mas não deseja que ele seja colocado em nenhuma lista de glossário, você pode defini-lo como um termo útil.
 
 Para isso, inclua-os no arquivo `/data/terms.typ`.
-Então, você pode inseri-los no texto com o comando `term_for_key`.
+Então, você pode inseri-los no texto com o comando `term`.
 
 Você também pode acessar as formas no plural e com inicial maiúscula usando `plural: true` e `capitalize: true`.
 
 #list(
-  [#term_for_key("script")],
-  [#term_for_key("software")],
-  [#term_for_key("web")],
-  [#term_for_key("link")],
-  [#term_for_key("link", capitalize: true)],
-  [#term_for_key("link", plural: true)],
-  [#term_for_key("link", capitalize: true, plural: true)],
+  [#term("script")],
+  [#term("software")],
+  [#term("web")],
+  [#term("link")],
+  [#term("link", capitalize: true)],
+  [#term("link", plural: true)],
+  [#term("link", capitalize: true, plural: true)],
 )

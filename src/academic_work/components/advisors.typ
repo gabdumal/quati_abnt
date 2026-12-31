@@ -1,8 +1,9 @@
 // # Advisors. Orientadores.
 
-#import "../../common/components/text.typ": capitalize_first_letter_of_content
+#import "../../common/components/text.typ": capitalize_first_letter
 #import "../../common/components/validation.typ": (
   require_array, require_boolean, require_content, require_dictionary_fields, require_one_of, require_optional_one_of,
+  require_string,
 )
 #import "../components/people.typ": name_fields_of_person, print_person
 
@@ -19,6 +20,7 @@
 }
 
 #let validate_advisor(advisor_record, validation_path: "advisor") = {
+  require_string(validation_path, "validation_path")
   require_dictionary_fields(
     advisor_record,
     validation_path,
@@ -42,9 +44,7 @@
   none
 }
 
-#let print_advisors = (
-  advisors: none,
-) => {
+#let print_advisors = advisors => {
   require_array(advisors, "advisors", allow_empty: false)
 
   let advisor_is_first_in_list = true
@@ -54,7 +54,7 @@
     validate_advisor(advisor_record, validation_path: validation_path)
 
     [
-      #capitalize_first_letter_of_content(
+      #capitalize_first_letter(
         role_of_advisor(
           gender: advisor_record.gender,
           co_advisor: not advisor_is_first_in_list,
@@ -62,8 +62,8 @@
       ):
       #advisor_record.prefix
       #print_person(
-        person: name_fields_of_person(
-          person: advisor_record,
+        name_fields_of_person(
+          advisor_record,
           validation_path: validation_path,
         ),
       )

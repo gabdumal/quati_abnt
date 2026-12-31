@@ -1,8 +1,10 @@
 // # External elements. Elementos externos.
 // NBR 14724:2024 §4.1.
 
-#import "../data/data.typ": address, authors, metadata_of_document, institution, organization, program, volume_number, year
-#import "../packages.typ": quati-abnt.academic_work.pages.include_page_for_cover
+#import "../components.typ": include_page_for_cover
+#import "../data/data.typ": (
+  address, authors, institution, metadata_of_document, organization, program, volume_number, year,
+)
 
 
 // ## Cover. Capa.

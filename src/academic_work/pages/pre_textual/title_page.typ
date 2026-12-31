@@ -1,17 +1,16 @@
 // # Title page. Folha de rosto.
 // NBR 14724:2024 §4.2.1.1.1.
 
-#import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/title.typ": print_title
 #import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
 #import "../../components/advisors.typ": print_advisors
 #import "../../components/nature.typ": print_nature
-#import "../../components/page.typ": (suppress_page_number_for_page, first_page_number_state)
+#import "../../components/page.typ": suppress_page_number_for_page
 #import "../../components/people.typ": print_people
 #import "../../../common/components/document_metadata.typ": validate_metadata
 #import "../../../common/components/validation.typ": (
   require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
-  require_optional_one_of,
+  require_font_family, require_optional_one_of, require_positive_integer,
 )
 
 #let include_page_for_title(
@@ -28,10 +27,14 @@
   publication_address: none,
   publication_year: none,
   custom_nature: none,
+  font_family_of_highlighted_text: none,
+  first_page_number: 1,
 ) = context {
+  require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
+  require_positive_integer(first_page_number, "first_page_number")
   require_array(authors, "authors", allow_empty: false)
   require_dictionary(metadata, "metadata")
-  validate_metadata(metadata: metadata, profile: "academic_work")
+  validate_metadata(metadata, profile: "academic_work")
   require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
   require_content(organization.name, "organization.name")
   if custom_nature == none {
@@ -79,16 +82,16 @@
     [
       #page()[
         // NBR 14724:2024 §5.3. The page count starts at the title page, regardless of the cover's physical pages.
-        #counter(page).update(first_page_number_state.get())
+        #counter(page).update(first_page_number)
         #set align(center)
         #set par(spacing: 0pt)
         #set text(
-          font: font_family_of_highlighted_text_state.get(),
+          font: font_family_of_highlighted_text,
         )
 
         // Authors.
         #strong[
-          #print_people(people: authors)
+          #print_people(authors)
         ]
 
         #v(1fr)
@@ -139,7 +142,7 @@
         // Advisors.
         #align(start)[
           #set par(first-line-indent: 0cm)
-          #print_advisors(advisors: advisors)
+          #print_advisors(advisors)
         ]
 
         #v(1fr)

@@ -10,7 +10,7 @@
   require_content(title, "title")
 
   // ### Document transformation. Transformação do documento.
-  let apply_bibliography_to_document = doc => {
+  let apply_bibliography = doc => {
     require_content(doc, "doc")
 
     set bibliography(
@@ -62,5 +62,10 @@
     }
   }
 
-  (apply_bibliography_to_document, cite_in_prose)
+  (
+    apply: apply_bibliography,
+    components: (
+      cite_in_prose: cite_in_prose,
+    ),
+  )
 }

@@ -10,7 +10,8 @@
   fail_validation, require_array, require_boolean, require_content, require_one_of, require_relative_width,
 )
 
-#let format_caption_of_figure(it) = context {
+#let format_caption_of_figure(body) = context {
+  require_content(body, "body")
   // NBR 14724:2024 §5.1–5.2 and §5.8: illustration titles use simple spacing, but common font size. The 12 pt body size is recommended by 5.1; the active base size remains configurable.
   set text(
     size: font_size_of_common_text,
@@ -19,7 +20,7 @@
     leading: line_leading_of_common_text,
     spacing: paragraph_spacing_of_common_text,
   )
-  it
+  body
 }
 
 #let format_information_of_figure(
@@ -66,13 +67,26 @@
 }
 
 #let format_figure_layout(
+  it,
   include_information: false,
   note: none,
   source: none,
   sticky: false,
-  it,
 ) = {
   require_content(it.body, "figure.body")
+  require_boolean(include_information, "include_information")
+  require_boolean(sticky, "sticky")
+  if note != none {
+    if type(note) == array {
+      require_array(note, "note", allow_empty: false)
+      for note_index in range(note.len()) {
+        require_content(note.at(note_index), "note[" + str(note_index) + "]")
+      }
+    } else {
+      require_content(note, "note")
+    }
+  }
+  if source != none and source != false { require_content(source, "source") }
 
   layout(
     container_size => {
@@ -117,20 +131,20 @@
   )
 }
 
-#let wrap_figure_with_vertical_spacing = content_of_figure_for_output => block(
+#let wrap_figure_with_vertical_spacing = body => block(
   above: auto,
   below: auto,
   breakable: true,
 )[
-  #content_of_figure_for_output
+  #body
 ]
 
 #let format_figure(
+  body,
   note: none,
   placement: none,
   source: none,
   sticky: false,
-  it,
 ) = {
   require_one_of(placement, "placement", (none, auto, top, bottom))
   require_boolean(sticky, "sticky")
@@ -146,7 +160,7 @@
   if source != none and source != false {
     require_content(source, "source")
   }
-  require_content(it, "it")
+  require_content(body, "body")
 
   set block(breakable: true)
   set grid(gutter: block_margin_of_common_text)
@@ -181,5 +195,5 @@
     }
   }
 
-  it
+  body
 }

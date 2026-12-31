@@ -16,12 +16,11 @@
   foreign_languages: (),
 )
 
-#show: it => quati-abnt.article.template(
-  it,
-  metadata: metadata_of_document,
-  highlight_heading_with_larger_text: true,
+#let profile = quati-abnt.article.configure(
+  heading_emphasis: "larger",
   page_numbering_enabled: false,
 )
+#show: profile.template(metadata: metadata_of_document)
 
 #set page(paper: "a4")
 

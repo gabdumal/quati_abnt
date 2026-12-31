@@ -1,21 +1,21 @@
 // # Equation. Equação.
 // NBR 14724:2024 §5.7.
 
-#import "../components/font_family.typ": font_family_of_math_text_state
-#import "validation.typ": fail_validation, require_content, require_one_of, require_relative_width
+#import "../style.typ": font_family_of_math_text
+#import "validation.typ": fail_validation, require_content, require_font_family, require_one_of, require_relative_width
 
 #let equation(
+  body,
   placement: none,
   width: auto,
-  it,
+  font_family_of_math_text: font_family_of_math_text,
 ) = context {
   require_one_of(placement, "placement", (none, auto, top, bottom))
   require_relative_width(width, "width")
-  require_content(it, "it")
+  require_content(body, "body")
+  require_font_family(font_family_of_math_text, "font_family_of_math_text")
 
-  set text(
-    font: font_family_of_math_text_state.get(),
-  )
+  set text(font: font_family_of_math_text)
 
   let block_of_equation_for_output = align(
     center,
@@ -25,10 +25,7 @@
       below: auto,
       sticky: true,
       width: width,
-      align(
-        start,
-        it,
-      ),
+      align(start, body),
     ),
   )
 
@@ -37,7 +34,7 @@
   } else {
     let alignment_of_floating_equation = if placement == auto {
       auto
-    } else if (placement == top or placement == bottom) {
+    } else if placement == top or placement == bottom {
       placement + center
     } else {
       fail_validation("placement", "expected one of none, auto, top, or bottom.")

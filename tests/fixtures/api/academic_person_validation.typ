@@ -1,6 +1,6 @@
 // Regression coverage for optional middle names and richer advisor/examiner records.
 
-#import "../../../src/common/components/text.typ": capitalize_first_letter_of_content
+#import "../../../src/common/components/text.typ": capitalize_first_letter
 #import "../../../src/academic_work/components/advisors.typ": print_advisors
 #import "../../../src/academic_work/components/examiner.typ": print_examiner
 #import "../../../src/academic_work/components/nature.typ": print_nature
@@ -19,8 +19,13 @@
   ),
 )
 
-#print_advisors(advisors: (advisor,))
-#print_examiner(examiner: advisor)
+#print_advisors(
+  (advisor,),
+)
+#print_examiner(
+  advisor,
+  paragraph_spacing: 0pt,
+)
 
 #print_nature(
   authors: (
@@ -39,14 +44,16 @@
 )
 
 // Optional gender values supplied as `none` behave like omitted fields.
-#print_person(person: (first_name: [João], middle_name: none, last_name: [Santos], gender: none))
-#print_institutional_information(organization: (name: [Universidade de Exemplo], gender: none))
+#print_person((first_name: [João], middle_name: none, last_name: [Santos], gender: none))
+#print_institutional_information(
+  organization: (name: [Universidade de Exemplo], gender: none),
+)
 
 // Plain strings and rich content must capitalize their first character.
-#capitalize_first_letter_of_content("quati") <capitalized-plain-string>
+#capitalize_first_letter("quati") <capitalized-plain-string>
 
 // Content traversal must preserve nested emphasis while capitalizing the first text node.
-#capitalize_first_letter_of_content([dissertação _de mestrado_]) <capitalized-rich-text>
+#capitalize_first_letter([dissertação _de mestrado_]) <capitalized-rich-text>
 
 // Content traversal must preserve the link wrapper while capitalizing its first text node.
-#capitalize_first_letter_of_content([#link("https://typst.app", [typst])]) <capitalized-link>
+#capitalize_first_letter([#link("https://typst.app", [typst])]) <capitalized-link>

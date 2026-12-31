@@ -1,12 +1,12 @@
 // # People. Pessoas.
 
-#import "../../common/components/font_family.typ": font_family_of_common_text_state
 #import "../../common/components/validation.typ": (
-  require_array, require_content, require_dictionary_fields, require_optional_one_of,
+  require_array, require_content, require_dictionary_fields, require_font_family, require_optional_one_of,
 )
 
 #let print_person(
-  person: none,
+  person,
+  font_family_of_common_text: none,
 ) = context {
   require_dictionary_fields(
     person,
@@ -17,6 +17,7 @@
   require_content(person.first_name, "person.first_name")
   require_content(person.last_name, "person.last_name")
   require_content(person.curriculum, "person.curriculum")
+  require_font_family(font_family_of_common_text, "font_family_of_common_text")
 
   let middle_name_of_person = person.at("middle_name", default: none)
   if middle_name_of_person != none { require_content(middle_name_of_person, "person.middle_name") }
@@ -24,25 +25,24 @@
 
   [#person.first_name#if middle_name_of_person != none [ #middle_name_of_person] #person.last_name]
   text(
-    font: font_family_of_common_text_state.get(),
-    footnote(
-      numbering: "*",
-      person.curriculum,
-    ),
+    font: font_family_of_common_text,
+    footnote(numbering: "*", person.curriculum),
   )
 }
 
 #let print_people(
-  people: none,
+  people,
   separator: ", ",
+  font_family_of_common_text: none,
 ) = {
   require_array(people, "people", allow_empty: false)
   require_content(separator, "separator")
+  require_font_family(font_family_of_common_text, "font_family_of_common_text")
 
-  let people_formatted_for_output = people.map(
+  people.map(
     person_record => print_person(
-      person: person_record,
+      person_record,
+      font_family_of_common_text: font_family_of_common_text,
     ),
-  )
-  people_formatted_for_output.join(separator)
+  ).join(separator)
 }

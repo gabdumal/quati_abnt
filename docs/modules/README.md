@@ -1,8 +1,26 @@
 # Reusable modules
 
 The feature modules can be used without the `article` or `academic_work`
-template.
-Each `configure` function returns a document transformer or a set of constructors; apply the returned transformer with a Typst `show` rule where shown below.
+template. Each `configure` function returns a document transformer or a set of
+constructors; apply the returned transformer with a Typst `show` rule where
+shown below.
+
+## Document profile configuration
+
+The `article` and `academic_work` modules expose public `configure()`
+functions. Each call returns functions bound to immutable settings rather
+than updating package-wide state. Both profiles return a configured `template`
+and `components`; `academic_work` also returns `pages`, whose functions are
+bound to the selected typefaces, pagination mode, and logical first-page
+number. The generated projects store this result in `profile.typ` and expose
+its configured functions through `components.typ`.
+
+Profile `style.typ` modules own their defaults for base font size, leading,
+and paragraph-spacing scales. The common style module contains shared font
+families, reusable scales, and component dimensions only. In a profile's
+`configure()` API, `line_leading_of_body` and `paragraph_spacing_of_body` are
+independent length overrides; `heading_emphasis` selects `"uppercase"` or
+`"larger"`, and `heading_font_scale` controls the latter treatment.
 
 ## Bibliography
 
@@ -28,9 +46,9 @@ into and out of the reference list whenever they are at least as large as the
 bibliography's automatic margins.
 
 ```typst
-#let (apply_bibliography_to_document, cite_in_prose) =
+#let (apply_bibliography, cite_in_prose) =
   quati-abnt.bibliography.configure(title: "References")
-#show: apply_bibliography_to_document
+#show: apply_bibliography
 
 #cite(<source_key>)
 #cite_in_prose(<source_key>, supplement: "p. 12")
@@ -158,8 +176,7 @@ convention, not an IBGE requirement.
 
 ```typst
 #quati-abnt.common.components.format_table(
-  internal_vertical_rules: true,
-  body: [
+  [
     #table(
       columns: 2,
       table.header([Ano], [Quantidade]),
@@ -167,6 +184,7 @@ convention, not an IBGE requirement.
       [2025], [18],
     )
   ],
+  internal_vertical_rules: true,
 )
 
 Fonte: elaboração própria.

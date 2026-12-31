@@ -2,15 +2,16 @@
 // NBR 14724:2024 §4.2.3.2 requires alphabetical order and illustrates a colon. The standard does not state a mandatory separator; Quati uses a period as an editorial convention.
 
 #import "../packages.typ": glossarium
-#import "validation.typ": require_boolean, require_content
+#import "validation.typ": require_array, require_boolean, require_content
 
 #let include_glossary(
+  entries,
   disable_back_references: true,
   invisible: false,
   outline: true,
   title: "Glossário",
-  entries: none,
 ) = context {
+  require_array(entries, "entries", allow_empty: false)
   require_boolean(disable_back_references, "disable_back_references")
   require_boolean(invisible, "invisible")
   require_boolean(outline, "outline")

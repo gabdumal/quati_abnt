@@ -5,9 +5,11 @@
 #import "../../common/components/validation.typ": require_dictionary_fields
 
 
-#let include_abstracts(metadata: none) = {
+#let include_abstracts(
+  metadata: none,
+) = {
   require_dictionary_fields(metadata, "metadata", ("main_language", "foreign_languages"))
-  validate_metadata(metadata: metadata, profile: "article")
+  validate_metadata(metadata, profile: "article")
 
   include_abstract(
     metadata_of_language: metadata.main_language,

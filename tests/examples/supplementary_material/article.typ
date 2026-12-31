@@ -3,10 +3,9 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 #import "../../../template/article/data/data.typ": metadata_of_document
 
-#show: it => quati-abnt.article.template(
-  it,
-  metadata: metadata_of_document,
+#let profile = quati-abnt.article.configure(
 )
+#show: profile.template(metadata: metadata_of_document)
 
 = Conteúdo principal
 

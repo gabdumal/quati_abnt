@@ -12,7 +12,7 @@
 }
 
 // Accept the Typst-compatible language[-Script][-REGION] subset. Typst's text element receives these components separately as `lang`, `script`, and `region`; region is limited to ISO 3166-1 alpha-2 codes. Numeric regions, extensions, variants, and private-use subtags are intentionally rejected.
-#let metadata_for_language_tag(language_tag: none) = {
+#let metadata_for_language_tag(language_tag) = {
   require_string(language_tag, "language_tag")
 
   let subtags_of_language_tag = language_tag.split("-")
@@ -78,29 +78,33 @@
 }
 
 #let apply_language_to_content(
-  it,
+  body,
   language_tag: none,
 ) = {
   require_string(language_tag, "language_tag")
-  require_content(it, "it")
+  require_content(body, "body")
 
-  let metadata_of_language_tag = metadata_for_language_tag(language_tag: language_tag)
+  let metadata_of_language_tag = metadata_for_language_tag(language_tag)
   text(
     lang: metadata_of_language_tag.lang,
     script: metadata_of_language_tag.script,
     region: metadata_of_language_tag.region,
-  )[#it]
+  )[#body]
 }
 
 // Validate one language bundle. The language applies to both its title and abstract, keeping those two pieces together and preventing language drift.
-#let validate_metadata_for_language(metadata_of_language, validation_path) = {
+#let validate_metadata_for_language(
+  metadata_of_language,
+  validation_path: "metadata_of_language",
+) = {
+  require_string(validation_path, "validation_path")
   require_dictionary_fields(
     metadata_of_language,
     validation_path,
     ("language", "document_title", "abstract"),
     allowed_fields: ("language", "document_title", "abstract"),
   )
-  let metadata_of_language_tag = metadata_for_language_tag(language_tag: metadata_of_language.language)
+  let metadata_of_language_tag = metadata_for_language_tag(metadata_of_language.language)
 
   let validation_path_of_title = validation_path + ".document_title"
   require_dictionary_fields(
@@ -137,7 +141,7 @@
 }
 
 // Validate the shared metadata contract. Article documents require an abstract in the main language. Academic works additionally require at least one foreign-language title-and-abstract bundle.
-#let validate_metadata(metadata: none, profile: none) = {
+#let validate_metadata(metadata, profile: none) = {
   require_dictionary(metadata, "metadata")
   if profile != none { require_one_of(profile, "profile", ("article", "academic_work")) }
   require_dictionary_fields(
@@ -149,7 +153,7 @@
 
   let metadata_of_main_language = validate_metadata_for_language(
     metadata.main_language,
-    "metadata.main_language",
+    validation_path: "metadata.main_language",
   )
 
   if type(metadata.foreign_languages) != array {
@@ -164,7 +168,7 @@
     let validation_path_of_language = "metadata.foreign_languages[" + str(language_index) + "]"
     let metadata_of_language = validate_metadata_for_language(
       metadata.foreign_languages.at(language_index),
-      validation_path_of_language,
+      validation_path: validation_path_of_language,
     )
     if metadata_of_language.canonical in language_tags_already_used {
       fail_validation(
@@ -188,15 +192,14 @@
   none
 }
 
-#let abstract_for_language(metadata: none, language_tag: none) = {
-  validate_metadata(metadata: metadata)
+#let abstract_for_language(metadata, language_tag: none) = {
+  validate_metadata(metadata)
   require_string(language_tag, "language_tag")
-  let canonical_tag_of_requested_language = metadata_for_language_tag(language_tag: language_tag).canonical
+  let canonical_tag_of_requested_language = metadata_for_language_tag(language_tag).canonical
   let metadata_entries_of_languages = (metadata.main_language,) + metadata.foreign_languages
   let language_entries_matching_tag = metadata_entries_of_languages.filter(
     metadata_of_language => (
-      metadata_for_language_tag(language_tag: metadata_of_language.language).canonical
-        == canonical_tag_of_requested_language
+      metadata_for_language_tag(metadata_of_language.language).canonical == canonical_tag_of_requested_language
     ),
   )
   if language_entries_matching_tag.len() != 1 {

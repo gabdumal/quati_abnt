@@ -5,7 +5,9 @@
 
 #let include_list_of_tables(
   title: "Lista de tabelas",
+  font_family_of_common_text: none,
 ) = include_list_of_outlines(
   title: title,
   target: figure.where(kind: table),
+  font_family_of_common_text: font_family_of_common_text,
 )

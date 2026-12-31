@@ -147,9 +147,11 @@
 )
 
 #let format_note_prefix_box(
+  note_prefix,
   fill: none,
-  note_prefix: none,
 ) = {
+  require_dictionary_fields(note_prefix, "note_prefix", ("body",), allowed_fields: ("body", "fill", "stroke"))
+  require_content(note_prefix.body, "note_prefix.body")
   set text(weight: "bold")
 
   let fill_of_prefix = note_prefix.at("fill", default: none)
@@ -169,7 +171,7 @@
 }
 
 #let resolve_stroke_for_note_prefix(
-  note_prefix: none,
+  note_prefix,
   note_stroke: none,
 ) = {
   let prefix_stroke = note_prefix.at("stroke", default: none)
@@ -186,13 +188,19 @@
 }
 
 #let format_editorial_note_block(
+  body,
   visible: true,
   fill: none,
   font_family: none,
   prefixes: none,
   stroke: none,
-  it,
 ) = {
+  require_content(body, "body")
+  require_boolean(visible, "visible")
+  if font_family != none { require_font_family(font_family, "font_family") }
+  validate_note_appearance(fill, stroke)
+  validate_note_prefixes(prefixes)
+
   if visible {
     block(
       breakable: false,
@@ -210,7 +218,7 @@
             let prefix_boxes = prefixes.map(
               note_prefix => {
                 let stroke_of_prefix_box = resolve_stroke_for_note_prefix(
-                  note_prefix: note_prefix,
+                  note_prefix,
                   note_stroke: stroke,
                 )
                 grid.cell(
@@ -218,7 +226,7 @@
                   inset: if stroke_of_prefix_box == none { 0pt } else { stroke_of_prefix_box.thickness / 2 },
                   format_note_prefix_box(
                     fill: fill,
-                    note_prefix: note_prefix,
+                    note_prefix,
                   ),
                 )
               },
@@ -233,7 +241,7 @@
 
           block(
             inset: 0.5em,
-            it,
+            body,
           ),
         )
       },
@@ -254,14 +262,14 @@
 
   // ### Components. Componentes.
   let editorial_note = (
+    body,
     fill: fill_of_editorial_note_by_default,
     prefixes: none,
     stroke: border_of_editorial_note_by_default,
-    it,
   ) => {
     validate_note_appearance(fill, stroke)
     validate_note_prefixes(prefixes)
-    require_content(it, "it")
+    require_content(body, "body")
 
     let stroke_for_editorial_note = if stroke == none {
       none
@@ -270,21 +278,21 @@
     }
 
     format_editorial_note_block(
+      body,
       visible: visible,
       fill: fill,
       font_family: font_family,
       prefixes: prefixes,
       stroke: stroke_for_editorial_note,
-      it,
     )
   }
 
   let create_status_note = (
+    body,
     fill: fill_of_editorial_note_by_default,
     prefixes: none,
     label: "NOTA",
     stroke: border_of_editorial_note_by_default,
-    it,
   ) => {
     require_content(label, "label")
 
@@ -297,7 +305,7 @@
         prefix_for_note_status,
       ),
       stroke: stroke,
-      it,
+      body,
     )
   }
 
@@ -306,14 +314,14 @@
     fill: none,
     stroke: none,
   ) => (
+    body,
     prefixes: none,
-    it,
   ) => create_status_note(
+    body,
     fill: fill,
     prefixes: prefixes,
     label: label,
     stroke: stroke,
-    it,
   )
 
   let color_of_todo_note = oklch(91.95%, 0.117, 93.14deg)
@@ -349,12 +357,14 @@
   )
 
   (
-    closed_discussion_note: closed_discussion_note,
-    create_status_note: create_status_note,
-    done_note: done_note,
-    editorial_note: editorial_note,
-    open_discussion_note: open_discussion_note,
-    progress_note: progress_note,
-    todo_note: todo_note,
+    components: (
+      closed_discussion_note: closed_discussion_note,
+      create_status_note: create_status_note,
+      done_note: done_note,
+      editorial_note: editorial_note,
+      open_discussion_note: open_discussion_note,
+      progress_note: progress_note,
+      todo_note: todo_note,
+    ),
   )
 }

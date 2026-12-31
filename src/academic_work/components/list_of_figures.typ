@@ -6,8 +6,10 @@
 
 #let include_list_of_figures(
   title: "Lista de ilustrações",
+  font_family_of_common_text: none,
 ) = include_list_of_outlines(
   title: title,
   target: figure,
   exclude_tables: true,
+  font_family_of_common_text: font_family_of_common_text,
 )

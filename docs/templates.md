@@ -14,11 +14,18 @@ typst init @preview/quati-abnt:0.3.0
 
 The generated project contains `article/main.typ` and
 `academic_work/main.typ`. Each is the entry point for one document profile.
-The usual project structure separates data, components, and content:
+Each profile also has a `profile.typ` module that calls the public
+`configure()` function and stores the resulting immutable configuration. The
+main file applies `profile.template`, while `components.typ` exposes the
+configured components and, for academic work, configured page functions.
+The usual project structure separates profile configuration, data,
+components, and content:
 
 ```text
 article/
 ├── main.typ
+├── profile.typ
+├── components.typ
 ├── data/
 │   ├── data.typ
 │   ├── bibliography.bib
@@ -85,24 +92,69 @@ The template applies each language tag to its title and abstract and handles
 foreign-language emphasis automatically. Keep translated titles and abstracts
 together in one `foreign_languages` entry; do not create separate title and
 abstract lists or wrap managed content manually in `emph`, `text(lang: ...)`,
-or `format_text_for_foreign_language`.
+or `foreign_language`.
+
+## Profile configuration
+
+Both public templates expose a functional configuration API. Call
+`quati-abnt.article.configure(...)` or
+`quati-abnt.academic_work.configure(...)` once in `profile.typ`. Each call
+returns a dictionary of functions bound to the selected options; it does not
+mutate package-wide settings.
+
+The article profile returns `template` and `components`. The academic-work
+profile returns `template`, `components`, and `pages`. The page functions are
+preconfigured with the font families, duplex-printing mode, logical first-page
+number, and heading settings selected by `configure()`.
+
+The generated main file applies the configured document template:
+
+```typst
+#import "profile.typ": profile
+#import "data/data.typ": metadata_of_document
+
+#show: profile.template(metadata: metadata_of_document)
+```
+
+Use `profile.components` in `components.typ`; for the academic-work profile,
+use `profile.pages` there to expose the configured front-matter and glossary
+page functions to the content files. This ensures the template, components,
+and pages use the same profile configuration.
 
 ## Article
 
 Use `article` for scientific papers. Its template requires a main-language
-abstract; translated title-and-abstract bundles are optional. The main file
-calls `quati-abnt.article.template` and accepts these principal
+abstract; translated title-and-abstract bundles are optional. The generated
+`profile.typ` calls `quati-abnt.article.configure()` and provides these
 settings:
 
-- `metadata`: the shared language metadata described above (required).
 - `base_font_size`: document text size, 12 pt by default.
 - `font_family_of_common_text`, `font_family_of_highlighted_text`,
   `font_family_of_math_text`, and `font_family_of_monospaced_text`: typefaces
   for each text context.
-- `highlight_heading_with_larger_text`: choose larger heading text instead of
-  uppercase emphasis.
+- `line_leading_of_body` and `paragraph_spacing_of_body`: independent lengths
+  for the gap between lines within a paragraph and between paragraphs. Their
+  defaults scale with `base_font_size` and use the profile's simple-spacing
+  convention.
+- `heading_emphasis`: `"uppercase"` or `"larger"`.
+- `heading_font_scale`: relative size used when `heading_emphasis` is
+  `"larger"`.
+- `heading_block_margin_scale`: heading block margin as a multiple of the
+  heading's own font size.
 - `page_numbering_enabled`: show page numbers in the header.
 
+For example, choose larger headings with:
+
+```typst
+#import "packages.typ": quati-abnt
+
+#let profile = quati-abnt.article.configure(
+  heading_emphasis: "larger",
+  heading_font_scale: 1.12,
+)
+```
+
+The main file applies `profile.template(metadata: metadata_of_document)`.
 The generated `/content/pre_textual.typ` composes the opening, foreign-language
 titles, and abstracts from `metadata_of_document`. Write the paper in
 `/content/textual/main.typ`; split it into additional files with `#include` as
@@ -127,14 +179,19 @@ cover, title page, cataloging record, and approval page:
 Use `custom_nature` to provide a custom statement describing the nature of the
 work; when present, the `program` and `degree` fields are ignored.
 
-The main file calls `quati-abnt.academic_work.template`. Its
-shared font and heading settings match the article template. It also accepts
-`print_on_both_sides` to select the pagination mode and
-`page_numbering_enabled` to print page numbers in the header, and
-`first_page_number` to set the logical number assigned to the title page. The
-default is `1`. For a separately compiled later volume, set it to the final
-logical page number of the preceding volume plus one; this preserves the single
-continuous sequence required by NBR 14724:2024 §5.3.
+The generated `profile.typ` calls `quati-abnt.academic_work.configure()`.
+Its settings include all article typography options, plus:
+
+- `print_on_both_sides`: select mirrored margins, alternate page-number
+  alignment, and start primary sections on odd physical pages.
+- `first_page_number`: set the logical number assigned to the title page.
+  The default is `1`. For a separately compiled later volume, set it to the
+  final logical page number of the preceding volume plus one.
+- `page_numbering_enabled`: print page numbers in the header.
+
+The academic-work configuration returns `template`, `components`, and
+`pages`. Content files should import the configured page functions exposed by
+the generated `components.typ`; they should not call raw module page functions.
 
 The `print_on_both_sides` option follows NBR 14724:2024 terminology: a
 `folha` has two faces, the *anverso* and the *verso* (§3.17), and the

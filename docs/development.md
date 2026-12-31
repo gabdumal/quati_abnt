@@ -80,8 +80,8 @@ descriptive names and never name a parameter after a Typst built-in such as
 Name project-owned constants representing default values with the
 `_by_default` suffix. Prefer named arguments for configuration. Parameters
 with defaults are named; keep deliberate positional APIs such as the first
-`doc` argument of template functions and the key argument of
-`cite_in_prose(key)`. Required trailing content blocks remain positional when
+`doc` argument of template functions and the principal lookup keys in
+`cite_in_prose(key)` and `term_from_list(key)`. Required trailing content blocks remain positional when
 that is idiomatic Typst composition, as in `include_appendix(...)[body]`.
 
 Start each Typst module or data file with a bilingual heading comment using
@@ -141,13 +141,21 @@ When a higher-level helper gives that path a default such as `"person"` or
 pass a defaulted path positionally. Adapters preserve the caller's collection
 name through the same `validation_path` parameter.
 
-Content-block helpers receive content as their first positional argument,
-conventionally named `it`. Template functions receive `doc` as their first
-positional argument. Keep configuration named. When adapting third-party data,
-prefer passing the original records through unchanged unless a component has a
+Public component APIs use at most one positional argument: the principal
+input, when one clearly stands out. Every other parameter is named. When an
+API has no single principal input (for example, a component assembled from
+several independent metadata records), all of its parameters are named-only.
+Required named parameters use a `none` default as a sentinel and are checked
+with the relevant `require_*` helper before use.
+
+Use `doc` for the document passed to a document-transforming function, `body`
+for user-supplied content or text, and `it` for a Typst element received by a
+show rule or an element-oriented helper. Do not use `it` for ordinary content
+blocks. Keep configuration named. When adapting third-party data, prefer
+passing the original records through unchanged unless a component has a
 specific, documented need for a narrower shape.
 
-`capitalize_first_letter_of_content(it)` accepts a string or rich Typst
+`capitalize_first_letter(body)` accepts a string or rich Typst
 content. It capitalizes the first textual character while preserving nested
 formatting and link destinations. Glossary entries use Glossarium's native
 fields (`key`, `short`, `long`, `plural`, `longplural`, `description`, `group`,
@@ -166,11 +174,11 @@ horizontal alignment; right alignment is a Quati typographic convention.
 
 ## Language-aware text and titles
 
-`apply_language_to_content(it, language_tag: ...)` applies Typst language
-metadata. `format_text_for_foreign_language(it, language_tag: ...)` adds the
+`apply_language_to_content(body, language_tag: ...)` applies Typst language
+metadata. `foreign_language(body, language_tag: ...)` adds the
 project's foreign-language emphasis and delegates language tagging to the
 former helper; its default language is `en-US`. Both accept content as their
-first positional argument, named `it`.
+first positional argument, named `body`.
 
 Use `print_title` for every visible main- and foreign-language title, passing
 the complete title metadata bundle and main-language metadata bundle. It
@@ -183,7 +191,7 @@ document title metadata once from the main-language bundle and do not create a
 second visible rendering path with native `#title()`. Shared abstract
 components apply the same language-aware treatment; do not manually wrap
 managed translated titles or abstracts in `emph`, `text(lang: ...)`, or
-`format_text_for_foreign_language`.
+`foreign_language`.
 
 ## Reusable module fixtures
 

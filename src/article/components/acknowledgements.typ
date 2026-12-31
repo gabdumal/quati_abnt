@@ -3,17 +3,17 @@
 #import "../../common/components/validation.typ": require_content
 
 #let include_acknowledgements = (
+  body,
   title: "Agradecimentos",
-  it,
 ) => {
   require_content(title, "title")
-  require_content(it, "it")
+  require_content(body, "body")
 
   [
     #heading(
       numbering: none,
       title,
     )
-    #it
+    #body
   ]
 }

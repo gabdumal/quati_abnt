@@ -2,10 +2,10 @@
 
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let (apply_bibliography_to_document, cite_in_prose) = quati-abnt.bibliography.configure(
+#let (apply_bibliography, cite_in_prose) = quati-abnt.bibliography.configure(
   title: [Obras consultadas],
 )
-#show: apply_bibliography_to_document
+#show: apply_bibliography
 
 #set page(paper: "a4", margin: 2cm)
 #set text(lang: "pt", region: "BR")

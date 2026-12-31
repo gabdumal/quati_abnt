@@ -5,10 +5,12 @@
 #import "../../components/simple_pre_textual_list.typ": include_simple_pre_textual_list
 
 #let include_page_for_list_of_abbreviations(
+  entries,
   invisible: false,
-  entries: none,
+  print_on_both_sides: false,
 ) = include_simple_pre_textual_list(
+  entries,
   title: "Lista de abreviaturas e siglas",
-  entries: entries,
   invisible: invisible,
+  print_on_both_sides: print_on_both_sides,
 )

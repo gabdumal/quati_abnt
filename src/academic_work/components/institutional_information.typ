@@ -1,7 +1,9 @@
 // # Institutional information. Informações institucionais.
 // NBR 14724:2024 §4.2.1.3.
 
-#import "../../common/components/validation.typ": require_content, require_dictionary_fields, require_optional_one_of
+#import "../../common/components/validation.typ": (
+  require_content, require_dictionary_fields, require_function, require_optional_one_of,
+)
 
 #let print_institutional_information(
   organization: none,
@@ -25,7 +27,13 @@
       }
     }
   }
-  let separator_for_output = if type(separator) == function { separator() } else { separator }
+  let separator_for_output = if type(separator) == function {
+    require_function(separator, "separator")
+    separator()
+  } else {
+    require_content(separator, "separator")
+    separator
+  }
   require_content(separator_for_output, "separator")
 
   [

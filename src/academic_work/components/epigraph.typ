@@ -6,24 +6,24 @@
 
 // NBR 14724:2024 §4.2.1.6, §5.2.4, and 5.5.
 #let include_epigraph(
+  body,
   indentation: true,
   smaller_font: false,
-  it,
 ) = {
   require_boolean(indentation, "indentation")
   require_boolean(smaller_font, "smaller_font")
-  require_content(it, "it")
+  require_content(body, "body")
 
   // A block quote is formatted by the shared quote show rule. Unwrap it so the epigraph applies its requested font size only once.
-  let body = it
+  let body_of_epigraph = body
   let attribution = none
-  if it.func() == quote and it.block {
-    body = it.body
-    attribution = it.attribution
+  if type(body) == content and body.func() == quote and body.block {
+    body_of_epigraph = body.body
+    attribution = body.attribution
   }
 
   format_quotation(
-    body,
+    body_of_epigraph,
     attribution: attribution,
     indentation: indentation,
     smaller_font: smaller_font,

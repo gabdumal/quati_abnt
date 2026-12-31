@@ -1,5 +1,5 @@
-#import "../../components.typ": *
 #import "../../packages.typ": *
+#import "../../components.typ": *
 
 = Material e métodos <seção:métodos>
 
@@ -449,7 +449,7 @@ A @tabela:ingredientes se trata de uma tabela simples, com poucas linhas de dado
     block(
       width: 50%,
       format_table(
-        body: table(
+        table(
           columns: (5fr, 3fr),
           table.header([Ingrediente], [Quantidade]),
           [Farinha de trigo], [2 xícaras],
@@ -475,7 +475,7 @@ Dessa forma, ambos são incluídos em todas as páginas que a tabela ocupar.
   [#figure(
     caption: "Dados de vendas mensais por região no Brasil (2023-2024)",
     format_table(
-      body: table(
+      table(
         columns: (1.25fr, 1fr, 1fr, 1fr, 1fr),
         table.header([Região], [Mês/Ano], [Vendas (R#sym.dollar)], [Unidades], [Crescimento (%)]),
         [Norte], [Jan/2023], [R#sym.dollar 125.430,00], [1.254], [--],

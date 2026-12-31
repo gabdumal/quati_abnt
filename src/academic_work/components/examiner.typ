@@ -1,14 +1,16 @@
 // # Examiner Signature. Assinatura do examinador.
 // NBR 14724:2024 §4.2.1.3.
 
-#import "../../common/components/text.typ": capitalize_first_letter_of_content
-#import "../../common/components/validation.typ": require_content, require_dictionary_fields, require_optional_one_of
-#import "../../common/style.typ": paragraph_spacing_of_academic_work_text
+#import "../../common/components/text.typ": capitalize_first_letter
+#import "../../common/components/validation.typ": (
+  require_content, require_dictionary_fields, require_non_negative_length, require_optional_one_of,
+)
 #import "../components/people.typ": name_fields_of_person, print_person
 
 #let print_examiner(
-  examiner: none,
+  examiner,
   role: none,
+  paragraph_spacing: none,
 ) = {
   require_dictionary_fields(
     examiner,
@@ -28,20 +30,21 @@
     require_optional_one_of(examiner.organization.gender, "examiner.organization.gender", ("m", "f"))
   }
   if role != none { require_content(role, "role") }
+  require_non_negative_length(paragraph_spacing, "paragraph_spacing")
 
   block(
     above: 1.5cm,
   )[
-    #block(below: paragraph_spacing_of_academic_work_text)[#line(length: 100%)]
+    #block(below: paragraph_spacing)[#line(length: 100%)]
     #par()[
       #examiner.prefix
       #print_person(
-        person: name_fields_of_person(
-          person: examiner,
+        name_fields_of_person(
+          examiner,
           validation_path: "examiner",
         ),
       )
-      #if role != none [#sym.dash.en #capitalize_first_letter_of_content(role)]
+      #if role != none [#sym.dash.en #capitalize_first_letter(role)]
       #linebreak()
       #examiner.organization.name
     ]

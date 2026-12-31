@@ -6,7 +6,7 @@
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
 
 #quati-abnt.common.components.format_table(
-  body: [
+  [
     #table(
       columns: 2,
       table.header([Ano], [Quantidade]),

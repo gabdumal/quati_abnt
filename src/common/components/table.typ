@@ -4,7 +4,7 @@
 #import "validation.typ": require_boolean, require_content
 
 #let format_table(
-  body: none,
+  body,
   internal_vertical_rules: false,
 ) = {
   require_content(body, "body")

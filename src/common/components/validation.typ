@@ -69,7 +69,11 @@
   if value not in allowed_values {
     fail_validation(
       validation_path,
-      "expected one of " + allowed_values.map(choice => repr(choice)).join(", ") + ", but received " + repr(value) + ".",
+      "expected one of "
+        + allowed_values.map(choice => repr(choice)).join(", ")
+        + ", but received "
+        + repr(value)
+        + ".",
     )
   }
   none
@@ -102,6 +106,22 @@
   require_type(value, validation_path, int, expectation: "a positive integer")
   if value < 1 {
     fail_validation(validation_path, "value must be greater than or equal to 1.")
+  }
+  none
+}
+
+#let require_positive_number(value, validation_path) = {
+  require_any_type(value, validation_path, (int, float), "a positive number")
+  if value <= 0 {
+    fail_validation(validation_path, "value must be greater than zero.")
+  }
+  none
+}
+
+#let require_non_negative_number(value, validation_path) = {
+  require_any_type(value, validation_path, (int, float), "a non-negative number")
+  if value < 0 {
+    fail_validation(validation_path, "value must not be negative.")
   }
   none
 }
@@ -153,6 +173,14 @@
   )
   if value <= 0pt {
     fail_validation(validation_path, "text size must be greater than zero.")
+  }
+  none
+}
+
+#let require_non_negative_length(value, validation_path) = {
+  require_type(value, validation_path, length, expectation: "a non-negative length")
+  if value < 0pt {
+    fail_validation(validation_path, "value must not be negative.")
   }
   none
 }

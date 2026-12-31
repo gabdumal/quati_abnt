@@ -1,24 +1,12 @@
 // # Pre-textual elements. Elementos pré-textuais.
 // NBR 14724:2024 §4.2.1.
 
+#import "../components.typ": *
 #import "../data/data.typ": (
   address, advisors, approval_date, area_of_concentration, authors, custom_nature, degree, degree_topic,
   examination_committee, institution, metadata_of_document, organization, program, type_of_work, volume_number, year,
 )
 #import "../data/glossary.typ": abbreviation_entries, symbol_entries
-#import "../packages.typ": (
-  quati-abnt.academic_work.pages.include_page_for_acknowledgments,
-  quati-abnt.academic_work.pages.include_page_for_approval,
-  quati-abnt.academic_work.pages.include_page_for_cataloging_in_publication,
-  quati-abnt.academic_work.pages.include_page_for_custom_cataloging_in_publication,
-  quati-abnt.academic_work.pages.include_page_for_dedication, quati-abnt.academic_work.pages.include_page_for_epigraph,
-  quati-abnt.academic_work.pages.include_page_for_errata,
-  quati-abnt.academic_work.pages.include_page_for_list_of_abbreviations,
-  quati-abnt.academic_work.pages.include_page_for_list_of_figures,
-  quati-abnt.academic_work.pages.include_page_for_list_of_symbols,
-  quati-abnt.academic_work.pages.include_page_for_list_of_tables,
-  quati-abnt.academic_work.pages.include_page_for_outline, quati-abnt.academic_work.pages.include_page_for_title,
-)
 
 
 // ## Title page. Folha de rosto.
@@ -97,7 +85,6 @@
 )
 
 
-
 // ## Dedication. Dedicatória.
 // NBR 14724:2024 §§4.2.1.4 and 5.2.4.
 
@@ -146,9 +133,19 @@
 }
 
 
-// # Abstracts. Resumos.
+// ## Abstracts. Resumos.
+// NBR 14724:2024 §4.2.1.7, NBR 14724:2024 §4.2.1.8.
 
-#include "abstract.typ"
+#include_page_for_abstract(
+  metadata_of_language: metadata_of_document.main_language,
+  language_tag_of_main_language: metadata_of_document.main_language.language,
+)
+#for foreign_language in metadata_of_document.foreign_languages {
+  include_page_for_abstract(
+    metadata_of_language: foreign_language,
+    language_tag_of_main_language: metadata_of_document.main_language.language,
+  )
+}
 
 
 // ## List of figures. Lista de ilustrações.
@@ -176,7 +173,7 @@
 
 #if (abbreviation_entries.len() > 0) {
   include_page_for_list_of_abbreviations(
-    entries: abbreviation_entries,
+    abbreviation_entries,
   )
 }
 
@@ -186,7 +183,7 @@
 
 #if (symbol_entries.len() > 0) {
   include_page_for_list_of_symbols(
-    entries: symbol_entries,
+    symbol_entries,
   )
 }
 

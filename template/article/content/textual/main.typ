@@ -1,5 +1,5 @@
-#import "../../components.typ": *
 #import "../../packages.typ": *
+#import "../../components.typ": *
 
 
 = Introdução <seção:introdução>
@@ -7,6 +7,11 @@
 Esta é a @seção:introdução, de introdução.
 
 == Citação
+
+#cite_in_prose(
+  <dumont:1918:o_que_eu_vi_o_que_nós_veremos>,
+  supplement: "p. 15",
+) disse: "Quero um balão de cem metros cúbicos".
 
 #quote(
   attribution: [
@@ -47,7 +52,7 @@ Esta é a @figura:quadrado_preto.
 
 Exemplo de nota de rodapé
 #footnote[
-  #lorem(10)
+  Este é o texto da nota de rodapé.
 ].
 
 == Nota de editor
@@ -93,7 +98,7 @@ aliquam quaerat voluptatem.
 Exemplo de uso de texto no glossário:
 @rn.
 
-Exemplo de uso de termo útil: #term_for_key("software").
+Exemplo de uso de termo útil: #term("software").
 
 = Fundamentação teórica <seção:fundamentação>
 

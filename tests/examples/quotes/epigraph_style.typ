@@ -6,6 +6,9 @@
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
 #show: quati-abnt.quotes.configure()
 
+#let profile = quati-abnt.academic_work.configure()
+#let include_epigraph = profile.components.include_epigraph
+
 = Formatação de Epígrafes
 
 O componente de epígrafe do perfil de trabalho acadêmico reutiliza o formatador
@@ -13,7 +16,7 @@ de citações e permite configurar seu recuo e tamanho de fonte.
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph(
+#include_epigraph(
   indentation: true,
   smaller_font: false,
   quote(
@@ -28,7 +31,7 @@ de citações e permite configurar seu recuo e tamanho de fonte.
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph(
+#include_epigraph(
   indentation: false,
   smaller_font: true,
   quote(
@@ -41,7 +44,7 @@ de citações e permite configurar seu recuo e tamanho de fonte.
 
 #v(1fr)
 
-#quati-abnt.academic_work.components.include_epigraph(
+#include_epigraph(
   indentation: true,
   smaller_font: true,
   quote(

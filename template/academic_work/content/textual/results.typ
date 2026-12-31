@@ -1,5 +1,5 @@
-#import "../../components.typ": *
 #import "../../packages.typ": *
+#import "../../components.typ": *
 
 = Resultados <seção:resultados>
 

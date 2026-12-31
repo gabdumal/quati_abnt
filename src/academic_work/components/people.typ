@@ -3,12 +3,14 @@
 #import "../../common/components/validation.typ": (
   require_array, require_boolean, require_content, require_dictionary_fields, require_optional_content,
   require_optional_one_of,
+  require_string,
 )
 
 #let name_fields_of_person(
-  person: none,
+  person,
   validation_path: "person",
 ) = {
+  require_string(validation_path, "validation_path")
   require_dictionary_fields(
     person,
     validation_path,
@@ -38,7 +40,7 @@
 }
 
 #let print_person(
-  person: none,
+  person,
   surname_first: false,
 ) = {
   require_dictionary_fields(
@@ -62,14 +64,14 @@
 }
 
 #let print_people(
-  people: none,
+  people,
   separator: ", ",
 ) = {
   require_array(people, "people", allow_empty: false)
   require_content(separator, "separator")
 
   let people_formatted_for_output = people.map(
-    person_record => print_person(person: person_record, surname_first: false),
+    person_record => print_person(person_record, surname_first: false),
   )
   people_formatted_for_output.join(separator)
 }

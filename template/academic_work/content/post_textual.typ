@@ -1,12 +1,9 @@
 // # Post-textual elements. Elementos pós-textuais.
 // NBR 14724:2024 §4.2.3.
 
+#import "../packages.typ": *
 #import "../components.typ": *
 #import "../data/glossary.typ": glossary_entries
-#import "../packages.typ": (
-  quati-abnt.academic_work.pages.include_page_for_glossary, quati-abnt.supplementary_material.include_annex,
-  quati-abnt.supplementary_material.include_appendix,
-)
 
 
 // ## Glossary. Glossário.
@@ -14,9 +11,8 @@
 
 #include_page_for_glossary(
   disable_back_references: true,
-  entries: glossary_entries,
+  glossary_entries,
 )
-
 
 
 // ## Appendixes. Apêndices.
@@ -34,7 +30,7 @@
 // NBR 14724:2024 §4.2.3.4.
 
 #include_annex(
-  title: [Quod idem licet transferre in voluptatem, ut],
+  title: [Quod idem licet transferre],
   label: <anexo:quod>,
 )[
   #lorem(50)

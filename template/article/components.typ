@@ -1,22 +1,15 @@
 // # Components. Componentes.
 
-#import "data/terms.typ": term_for_key
-#import "packages.typ": (
-  quati-abnt, quati-abnt.article.components.print_people, quati-abnt.article.components.print_person,
-  quati-abnt.common.components.equation, quati-abnt.common.components.format_figure,
-  quati-abnt.common.components.format_table, quati-abnt.common.components.format_text_for_foreign_language,
-  quati-abnt.common.components.source_for_author_created_content,
-)
+#import "packages.typ": quati-abnt
+#import "profile.typ": profile, quati_abnt_bibliography, quati_abnt_editorial_notes
+#import "data/terms.typ": term
 
 
-// ## Bibliography. Referências.
-#let (
-  apply_bibliography_to_document,
-  cite_in_prose,
-) = quati-abnt.bibliography.configure()
+// ## Imported. Importados.
 
+#let include_annex = quati-abnt.supplementary_material.include_annex
+#let include_appendix = quati-abnt.supplementary_material.include_appendix
 
-// ## Editorial notes. Notas editoriais.
 #let (
   closed_discussion_note,
   create_status_note,
@@ -25,10 +18,30 @@
   open_discussion_note,
   progress_note,
   todo_note,
-) = quati-abnt.editorial_notes.configure(
-  font_family: quati-abnt.common.style.font_family_of_sans_serif_text,
-  visible: true,
-)
+) = quati_abnt_editorial_notes.components
+
+#let (cite_in_prose,) = quati_abnt_bibliography.components
+
+#let (
+  capitalize_first_letter,
+  ending_for_gender,
+  equation,
+  format_figure,
+  format_table,
+  foreign_language,
+  include_abstract,
+  include_abstracts,
+  include_acknowledgements,
+  include_glossary,
+  include_opening,
+  print_people,
+  print_person,
+  source_for_author_created_content,
+  term_from_list,
+) = profile.components
+
+
+// ## Custom. Customizados.
 
 #let review_note = (
   prefixes: none,

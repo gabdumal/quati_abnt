@@ -7,7 +7,7 @@
 
 #quati-abnt.common.components.format_table(
   internal_vertical_rules: true,
-  body: [
+  [
     #table(
       columns: 3,
       table.header([Ano], [Região], [Quantidade]),

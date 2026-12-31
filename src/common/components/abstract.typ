@@ -2,7 +2,7 @@
 // NBR 14724:2024 §4.2.1.7, §4.2.1.8.
 
 #import "document_metadata.typ": apply_language_to_content, metadata_for_language_tag
-#import "foreign_text.typ": format_text_for_foreign_language
+#import "foreign_language.typ": foreign_language
 #import "validation.typ": require_array, require_content, require_dictionary_fields, require_string
 
 #let include_abstract(
@@ -34,8 +34,8 @@
     )
   }
 
-  let language_metadata_of_abstract = metadata_for_language_tag(language_tag: metadata_of_language.language)
-  let metadata_of_main_language = metadata_for_language_tag(language_tag: language_tag_of_main_language)
+  let language_metadata_of_abstract = metadata_for_language_tag(metadata_of_language.language)
+  let metadata_of_main_language = metadata_for_language_tag(language_tag_of_main_language)
   let language_is_foreign = language_metadata_of_abstract.canonical != metadata_of_main_language.canonical
 
   let heading_of_abstract = apply_language_to_content(
@@ -66,7 +66,7 @@
   [
     #heading_of_abstract
     #if language_is_foreign {
-      format_text_for_foreign_language(
+      foreign_language(
         content_of_abstract_with_keywords,
         language_tag: metadata_of_language.language,
       )

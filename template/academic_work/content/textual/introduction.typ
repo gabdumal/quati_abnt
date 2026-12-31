@@ -1,5 +1,5 @@
-#import "../../components.typ": *
 #import "../../packages.typ": *
+#import "../../components.typ": *
 
 
 = Introdução <seção:introdução>
@@ -98,7 +98,7 @@ Em seguida,
 == Referências a outras seções
 
 É comum encerrar a introdução fazendo uma descrição da estrutura do projeto.
-Para isso, você pode definir e chamar os rótulos (ou #format_text_for_foreign_language[labels]) das seções e subseções.
+Para isso, você pode definir e chamar os rótulos (ou #foreign_language[labels]) das seções e subseções.
 Esses indicativos são definidos pela norma vigente da @abnt para numeração progressiva das seções.
 
 Um rótulo é aberto com o símbolo `<` e fechado com o símbolo `>`.

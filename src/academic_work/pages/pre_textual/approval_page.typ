@@ -1,23 +1,18 @@
 // # Approval page. Folha de aprovação.
 // NBR 14724:2024 §4.2.1.3 and §5.2.4.
 
-#import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/gender.typ": ending_for_gender
 #import "../../../common/components/title.typ": print_title
-#import "../../../common/style.typ": (
-  font_size_of_larger_text, font_size_of_smaller_text, line_leading_of_larger_text, line_leading_of_smaller_text,
-  paragraph_spacing_of_larger_text,
-)
-#import "../../../common/template.typ": highlight_heading_with_larger_text_state
+#import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
 #import "../../components/advisors.typ": role_of_advisor
 #import "../../components/examiner.typ": print_examiner
 #import "../../components/nature.typ": print_nature
-#import "../../components/page.typ": print_on_both_sides_state, suppress_page_number_for_page
+#import "../../components/page.typ": suppress_page_number_for_page
 #import "../../components/people.typ": print_people
 #import "../../../common/components/document_metadata.typ": validate_metadata
 #import "../../../common/components/validation.typ": (
-  require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
-  require_optional_content, require_optional_one_of,
+  require_array, require_boolean, require_content, require_dictionary, require_dictionary_fields, require_font_family,
+  require_non_negative_length, require_one_of, require_optional_content, require_optional_one_of, require_text_size,
 )
 
 #let include_page_for_approval(
@@ -36,10 +31,24 @@
   publication_year: none,
   custom_nature: none,
   approval_date: none,
+  font_family_of_highlighted_text: none,
+  heading_emphasis: "uppercase",
+  font_size_of_larger_text: none,
+  line_leading_of_larger_text: none,
+  paragraph_spacing_of_larger_text: none,
+  paragraph_spacing_of_body: none,
+  print_on_both_sides: false,
 ) = context {
+  require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
+  require_one_of(heading_emphasis, "heading_emphasis", ("uppercase", "larger"))
+  require_text_size(font_size_of_larger_text, "font_size_of_larger_text")
+  require_non_negative_length(line_leading_of_larger_text, "line_leading_of_larger_text")
+  require_non_negative_length(paragraph_spacing_of_larger_text, "paragraph_spacing_of_larger_text")
+  require_non_negative_length(paragraph_spacing_of_body, "paragraph_spacing_of_body")
+  require_boolean(print_on_both_sides, "print_on_both_sides")
   require_array(authors, "authors", allow_empty: false)
   require_dictionary(metadata, "metadata")
-  validate_metadata(metadata: metadata, profile: "academic_work")
+  validate_metadata(metadata, profile: "academic_work")
   require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
   require_content(organization.name, "organization.name")
   if custom_nature == none {
@@ -97,14 +106,12 @@
         #set align(center)
         #set par(spacing: 0pt)
         #set text(
-          font: font_family_of_highlighted_text_state.get(),
+          font: font_family_of_highlighted_text,
         )
 
         // Authors.
         #strong[
-          #print_people(
-            people: authors,
-          )
+          #print_people(authors)
         ]
 
         #v(0.25fr)
@@ -152,7 +159,7 @@
 
         #align(start)[
           #set par(first-line-indent: 0cm)
-          Aprovad#ending_for_gender(gender: type_of_work.gender) em
+          Aprovad#ending_for_gender(type_of_work.gender) em
           #approval_date.day
           de #approval_date.month
           de #approval_date.year
@@ -165,9 +172,7 @@
           #set text(weight: "bold")
           #let examination_committee_heading = [Banca examinadora]
 
-          #let highlight_heading_with_larger_text = highlight_heading_with_larger_text_state.get()
-
-          #if highlight_heading_with_larger_text {
+          #if heading_emphasis == "larger" {
             set par(
               leading: line_leading_of_larger_text,
               spacing: paragraph_spacing_of_larger_text,
@@ -184,21 +189,26 @@
 
         #let advisor_is_first_in_committee = true
         #for advisor_record in advisors {
-          print_examiner(examiner: advisor_record, role: role_of_advisor(
-            gender: advisor_record.gender,
-            co_advisor: not advisor_is_first_in_committee,
-          ))
+          print_examiner(
+            advisor_record,
+            role: role_of_advisor(
+              gender: advisor_record.gender,
+              co_advisor: not advisor_is_first_in_committee,
+            ),
+            paragraph_spacing: paragraph_spacing_of_body,
+          )
           advisor_is_first_in_committee = false
         }
         #for examiner_record in examination_committee {
           print_examiner(
-            examiner: examiner_record,
+            examiner_record,
             role: none,
+            paragraph_spacing: paragraph_spacing_of_body,
           )
         }
       ]
 
-      #if print_on_both_sides_state.get() {
+      #if print_on_both_sides {
         pagebreak(weak: true, to: "odd")
       }
     ],

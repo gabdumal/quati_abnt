@@ -7,8 +7,9 @@ feature modules.
 
 | Layer | Contents |
 | --- | --- |
-| Templates | `article` and `academic_work` |
-| Shared components | Typography, headings, figures, tables, equations, and glossary |
+| Templates | `article` and `academic_work`, each exposed through a public `configure()` function |
+| Profile configuration | Profile-specific base sizes, leading, paragraph spacing, heading scales, and pagination options |
+| Shared components | Reusable font families, scales, headings, figures, tables, equations, and glossary |
 | Reusable modules | Supplementary material, bibliography, footnotes, quotes, links, and editorial notes |
 
 Templates compose the shared components and feature modules. Feature modules
@@ -127,19 +128,30 @@ checking the relevant standard and rendered document.
 
 The common template preserves Typst's native `text.top-edge` and
 `text.bottom-edge`, allowing line boxes to follow the selected font's metrics.
-The package uses Typst's default `par.leading` value of `0.65em` as its
-simple-spacing baseline. The academic-work profile scales that gap by `1.5`;
-the article profile uses the simple baseline. These are practical Typst layout
-conventions: `leading` is the gap between line boxes, not the baseline-to-baseline
-distance. Natural font metrics therefore prevent a guarantee of identical physical
-line heights across fonts.
+The common style module defines shared dimensionless scales and reusable
+component dimensions. Each profile's `style.typ` defines its own base font size
+and the default scale factors for body `leading` and paragraph `spacing`.
+`configure()` resolves those factors into lengths using the selected
+`base_font_size`, so changing the base size scales the profile's rhythm
+consistently.
 
-`par.leading` is the gap between line boxes within a paragraph. `par.spacing`
-is the gap between paragraph line boxes. The style module defines separate
-`line_leading_*` and `paragraph_spacing_*` values, even where they currently
-have the same numeric value. Profiles set them to matching values to maintain
-a consistent vertical rhythm, but modules can use or override either property
-independently.
+`par.leading` is the gap between line boxes within a paragraph; it is not the
+baseline-to-baseline distance. `par.spacing` is the gap between paragraphs.
+They are independent properties and retain separate names and configuration
+parameters even when a profile assigns them the same value. Typst's default
+simple line-leading factor is `0.65em`; the article profile uses that baseline,
+while the academic-work profile scales leading and paragraph spacing by `1.5`.
+Natural font metrics remain active, so these conventions do not guarantee
+font-independent baseline distances.
+
+The names distinguish dimensionless ratios from dimensions: `font_scale_*`
+values are ratios, `font_size_*` values are text-size lengths,
+`line_leading_*` values configure `par.leading`, and
+`paragraph_spacing_*` values configure `par.spacing`. `configure()` returns
+functions that close over immutable profile settings. The academic-work
+profile binds duplex printing, first-page numbering, and typefaces to its
+page functions; the only profile-owned `state` tracks page-number visibility
+while pre-textual pages are composed.
 
 Reusable blocks that should follow the surrounding text flow use
 `above: auto` and `below: auto`, or leave the defaults untouched. Typst resolves
@@ -219,7 +231,7 @@ The list and summary titles share `include_pre_textual_list_heading` in
 `src/academic_work/components/heading.typ`. They are unnumbered, centered
 headings, as required by NBR 14724:2024 §5.2.3 and NBR 6024:2012 §4.1(h).
 Their typography follows the primary-section heading style
-(NBR 6024:2012 §4.1(h)); enabling `highlight_heading_with_larger_text` scales
+(NBR 6024:2012 §4.1(h)); setting `heading_emphasis: "larger"` scales
 them with the same heading rule as section titles. The current 12 pt body and
 1.083333 heading scale (about 13 pt) are project typography conventions; the
 standards do not prescribe this exact size contrast. Pre-textual list titles

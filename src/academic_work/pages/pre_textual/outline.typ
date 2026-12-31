@@ -1,17 +1,26 @@
 // # Outline. Sumário.
 // NBR 6027:2012 §§4.1, 5.1–5.4, 5.7, 6.1–6.3; NBR 14724:2024 §§4.2.1.13, 5.2.3. Pre-textual headings stay out of this outline; all entry titles, including post-textual elements, share the margin after the widest section indicator.
 
-#import "../../../common/components/font_family.typ": font_family_of_highlighted_text_state
 #import "../../../common/components/heading.typ": format_content_of_heading, style_heading
-#import "../../../common/template.typ": highlight_heading_with_larger_text_state
 #import "../../components/heading.typ": include_pre_textual_list_heading
 #import "../../components/page.typ": include_page_for_pre_textual_list
+#import "../../../common/components/validation.typ": (
+  require_boolean, require_content, require_font_family, require_one_of, require_positive_number,
+)
 
 #let include_page_for_outline(
   title: "Sumário",
+  font_family_of_highlighted_text: none,
+  heading_emphasis: "uppercase",
+  heading_font_scale: 1.083333,
+  print_on_both_sides: false,
 ) = context {
-  let font_family_of_highlighted_text = font_family_of_highlighted_text_state.get()
-  let highlight_heading_with_larger_text = highlight_heading_with_larger_text_state.get()
+  require_content(title, "title")
+  require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
+  require_one_of(heading_emphasis, "heading_emphasis", ("uppercase", "larger"))
+  require_positive_number(heading_font_scale, "heading_font_scale")
+  require_boolean(print_on_both_sides, "print_on_both_sides")
+
   let font_size_of_active_text = text.size
   let line_leading_of_active_flow = par.leading
   let paragraph_spacing_of_active_flow = par.spacing
@@ -23,7 +32,8 @@
   )
 
   let style_of_heading = heading_element => style_heading(
-    highlight_heading_with_larger_text: highlight_heading_with_larger_text,
+    heading_emphasis: heading_emphasis,
+    heading_font_scale: heading_font_scale,
     font_size_of_active_text: font_size_of_active_text,
     line_leading_of_active_flow: line_leading_of_active_flow,
     paragraph_spacing_of_active_flow: paragraph_spacing_of_active_flow,
@@ -56,9 +66,8 @@
     ]
   }
 
-  // NBR 6027:2012 §5.2 recommends one shared title margin, not a progressively
-  // indented hierarchy. Measure only the widest actual section indicator here;
-  // Typst's outline still owns entry discovery, counters, links, pages and layout.
+  // NBR 6027:2012 §5.2 recommends one shared title margin rather than a progressively indented hierarchy.
+  // The code measures the widest section indicator while Typst retains entry discovery, counters, links, page references, and layout.
   let width_of_largest_section_indicator = outlined_headings.fold(0pt, (maximum_width, heading_element) => {
     if heading_element.numbering == none {
       maximum_width
@@ -86,8 +95,7 @@
     }
   })
 
-  // Typst's `indented` helper aligns wrapped continuation lines and its native
-  // `fill` uses a fractional box, so leaders stay on the title's line.
+  // Typst's `indented` helper aligns wrapped continuation lines, and its native `fill` uses a fractional box so leaders stay on the title's line.
   show outline.entry: it => {
     let heading_element = it.element
     let (
@@ -105,7 +113,7 @@
       format_content_of_heading(
         should_capitalize_heading: should_capitalize_heading,
         should_underline_heading: should_underline_heading,
-        it.prefix().unwrap(),
+        it.prefix(),
       )
     }
     let prefix = box(
@@ -135,12 +143,15 @@
     )
   }
 
-  include_page_for_pre_textual_list([
-    #include_pre_textual_list_heading(title)
-    #outline(
-      title: none,
-      depth: 5,
-      indent: 0pt,
-    )
-  ])
+  include_page_for_pre_textual_list(
+    [
+      #include_pre_textual_list_heading(title)
+      #outline(
+        title: none,
+        depth: 5,
+        indent: 0pt,
+      )
+    ],
+    print_on_both_sides: print_on_both_sides,
+  )
 }

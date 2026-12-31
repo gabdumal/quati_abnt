@@ -2,7 +2,7 @@
 // NBR 14724:2024 §4.2.1.1.1 and §4.2.1.3.
 
 #import "../../common/components/gender.typ": ending_for_gender
-#import "../../common/components/text.typ": capitalize_first_letter_of_content
+#import "../../common/components/text.typ": capitalize_first_letter
 #import "../../common/components/validation.typ": (
   require_array, require_content, require_dictionary_fields, require_one_of, require_optional_content,
 )
@@ -57,7 +57,7 @@
   require_one_of(type_of_work.gender, "type_of_work.gender", ("m", "f"))
   if area_of_concentration != none { require_content(area_of_concentration, "area_of_concentration") }
 
-  let gender_ending_of_work_type = ending_for_gender(gender: type_of_work.gender)
+  let gender_ending_of_work_type = ending_for_gender(type_of_work.gender)
   let preposition_of_program = if program.gender == "m" { "ao" } else { "à" }
 
   let title_of_degree = degree.title.feminine
@@ -69,15 +69,15 @@
   }
 
   [
-    #capitalize_first_letter_of_content(type_of_work.name)
+    #capitalize_first_letter(type_of_work.name)
     apresentad#gender_ending_of_work_type
     #preposition_of_program
     #program.name
-    d#ending_for_gender(gender: organization.gender)
+    d#ending_for_gender(organization.gender)
     #organization.name
     como requisito parcial
     à obtenção do título de
-    #capitalize_first_letter_of_content(title_of_degree) em
+    #capitalize_first_letter(title_of_degree) em
     #topic.
     #if area_of_concentration != none [
       Área de concentração: #area_of_concentration.
