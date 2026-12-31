@@ -26,6 +26,8 @@
 #let font_size_of_document_by_default = 12pt
 // Project convention: the standard requires a progressive hierarchy, not this exact scale.
 #let font_scale_of_larger_text = 1.083333
+// Project convention: heading margins equal one em of the heading font size.
+#let factor_of_heading_block_spacing_by_default = 1
 // NBR 14724:2024 §5.1 requires smaller, uniform text for specified elements, but gives no exact point size. The 0.916667 factor is the package convention for that relative size.
 #let font_scale_of_smaller_text = 0.916667
 #let font_size_of_larger_text = font_scale_of_larger_text * 1em

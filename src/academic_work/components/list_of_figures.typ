@@ -1,28 +1,13 @@
 // # List of figures. Lista de ilustrações.
-// NBR 14724:2024 §4.2.1.9.
+// NBR 14724:2024 §4.2.1.9: items follow document order and show the specific name, dash, title, and page.
+// The project keeps illustration kinds in one list unless separate lists are needed.
 
-#import "../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../../common/components/validation.typ": require_content
-#import "../components/entry_on_outline_lists.typ": format_entry_of_outline
+#import "list_of_outlines.typ": include_list_of_outlines
 
 #let include_list_of_figures(
   title: "Lista de ilustrações",
-) = context {
-  require_content(title, "title")
-
-  set text(
-    font: font_family_of_highlighted_text_state.get(),
-  )
-
-  show outline.entry: it => {
-    let figure_kind = it.element.kind
-    if figure_kind != table {
-      format_entry_of_outline(it)
-    }
-  }
-
-  outline(
-    title: title,
-    target: figure,
-  )
-}
+) = include_list_of_outlines(
+  title: title,
+  target: figure,
+  exclude_tables: true,
+)

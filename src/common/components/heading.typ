@@ -1,7 +1,7 @@
 // # Headings. Títulos.
 
 #import "../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../style.typ": font_scale_of_larger_text
+#import "../style.typ": (factor_of_heading_block_spacing_by_default, font_scale_of_larger_text)
 #import "validation.typ": require_text_size, require_type
 
 // Register a PDF bookmark without adding a visible heading or reserving layout space.
@@ -93,7 +93,7 @@
   highlight_heading_with_larger_text: false,
   it,
 ) = context {
-  // NBR 14724:2024 §5.2.2: heading spacing and continuation-line alignment. NBR 6024:2012 §4.1(j) requires hierarchical typographic distinction; the exact level-to-style mapping below is the project convention.
+  // NBR 14724:2024 §5.2.2 and NBR 6024:2012 §4.1(j) guide heading hierarchy and continuation-line alignment; the level-to-style mapping is a project convention.
 
   set text(
     font: font_family_of_highlighted_text_state.get(),
@@ -115,8 +115,7 @@
     it,
   )
 
-  // NBR 6024:2012 §4.1(c) and NBR 14724:2024 §5.2.2: one character space after the section indicator.
-  let column_gap_of_heading_numbering = measure(sym.space).width
+  // NBR 6024:2012 §4.1(c) and NBR 14724:2024 §5.2.2 require one character space after the section indicator; an auto-sized grid track supplies its natural width.
 
   let format_numbering_prefix_of_heading = numbering => {
     let prefix = counter(heading).display(numbering)
@@ -133,10 +132,11 @@
     it.body,
   )
 
-  // NBR 14724:2024 §5.2.2 and NBR 6022:2018 §6.1: preserve the profile's heading rhythm. `auto` inherits the active paragraph spacing on both sides; a weak page break suppresses the redundant pre-title gap on a fresh section page.
+  // Project convention: reserve one em of the heading's own font size before and after it.
+  let block_spacing_of_heading = font_size_of_heading * factor_of_heading_block_spacing_by_default
   block(
-    above: auto,
-    below: auto,
+    above: block_spacing_of_heading,
+    below: block_spacing_of_heading,
     width: 100%,
   )[
     #set par(
@@ -159,11 +159,11 @@
     } else {
       // NBR 14724:2024 §5.2.2: continuation lines align below the first title character.
       grid(
-        columns: 2,
+        columns: (auto, auto, 1fr),
         rows: 1,
-        // Numbering indicator should be separated from the title by a single space.
-        column-gutter: column_gap_of_heading_numbering,
-        format_numbering_prefix_of_heading(it.numbering), content_of_heading,
+        column-gutter: 0pt,
+        align: top,
+        format_numbering_prefix_of_heading(it.numbering), sym.space, content_of_heading,
       )
     }
   ]

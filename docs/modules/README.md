@@ -10,22 +10,22 @@ The bibliography module provides author–date citations and a reference list.
 Numeric citations and numeric reference ordering are not supported.
 
 The module configures the ABNT CSL styles for citations and reference entries
-and can provide a custom bibliography title. It does not set paragraph leading
-or spacing. When used with the `academic_work` or `article` template and a
-configured content title, the shared profile template emits that title as a
-separate profile heading and suppresses the native level-one heading within the
-bibliography's own scope. It preserves the original bibliography element, so
-source paths remain relative to the file that calls `bibliography`. The profile
-also applies simple line spacing plus one blank simple-spaced line between
-consecutive references (NBR 6023:2025 §6.3; NBR 14724:2024 §5.2). The
-bibliography's internal paragraph spacing controls the native grid gutter
-between entries. The grid is wrapped in a block whose automatic outer margins
-inherit the active profile's paragraph spacing, keeping the first and last
-reference aligned with the surrounding heading and paragraph rhythm. A native
-`title: auto` heading retains the profile's heading spacing, while
-`title: none` omits it.
-When used independently, such as in a slide deck, the bibliography inherits
-the surrounding document's Typst layout settings.
+and can provide a custom bibliography title. It sets the native bibliography
+title to `none` and emits the requested title as a separate, unnumbered native
+level-one heading. This keeps the title under the active profile's heading rules
+and gives it one summary and PDF-bookmark entry. The module does not set
+paragraph leading or spacing; when used independently, it inherits the
+surrounding document's Typst layout.
+
+The `academic_work` and `article` templates scope simple leading and one blank
+simple-spaced line between consecutive references (NBR 6023:2025 §6.3;
+NBR 14724:2024 §5.2). They leave the bibliography's generated blocks untouched:
+block margin overrides also affect nested CSL layout blocks and can collapse or
+overlap reference content. The shared heading formatter supplies explicit
+margins relative to each heading's own font size. Since Typst collapses adjacent
+block margins to the larger value, those heading margins govern the transitions
+into and out of the reference list whenever they are at least as large as the
+bibliography's automatic margins.
 
 ```typst
 #let (apply_bibliography_to_document, cite_in_prose) =
@@ -224,8 +224,12 @@ the complete article or academic-work profile.
 
 Glossarium 0.5.10 sorts glossary entries by their technical `key` and does not
 expose a separate sort key. Since NBR 14724:2024 §4.2.3.2 requires alphabetical
-order, use the visible glossary term as `key` when the identifier would
-otherwise produce a different order.
+order, choose keys that sort in the same order as the visible term. In
+Portuguese lists, choose keys that preserve the intended collation; keep the
+displayed spelling in `short`.
+The templates pass Glossarium's `group` field through unchanged. Grouping is
+available to document authors; authors who use it are responsible for ensuring
+the resulting organization meets their document's ordering requirements.
 
 The foreign-language helper also applies emphasis as a project convention;
 NBR 14724:2024 does not prescribe automatic italics solely because content is

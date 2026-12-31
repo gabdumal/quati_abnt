@@ -14,7 +14,7 @@
   require_boolean, require_content, require_dictionary, require_font_family, require_positive_integer,
   require_text_size,
 )
-#import "components/heading.typ": format_heading
+#import "components/heading.typ": pagebreak_before_primary_heading
 #import "components/page.typ": (
   format_header, first_page_number_state, print_on_both_sides_state,
 )
@@ -92,14 +92,6 @@
     footer: none,
   )
 
-  // ### Format. Formatação.
-  show heading: it => {
-    format_heading(
-      highlight_heading_with_larger_text: highlight_heading_with_larger_text,
-      it,
-    )
-  }
-
   common_template(
     doc,
     metadata: metadata,
@@ -109,5 +101,6 @@
     font_family_of_math_text: font_family_of_math_text,
     font_family_of_monospaced_text: font_family_of_monospaced_text,
     highlight_heading_with_larger_text: highlight_heading_with_larger_text,
+    content_before_heading: pagebreak_before_primary_heading,
   )
 }

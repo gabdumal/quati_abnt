@@ -3,12 +3,11 @@
 
 #import "../../../common/components/glossary.typ": include_glossary
 #import "../../components/page.typ": print_on_both_sides_state
-#import "../../../common/components/validation.typ": require_array, require_boolean, require_content, require_function
+#import "../../../common/components/validation.typ": require_array, require_boolean, require_content
 
 #let include_page_for_glossary(
   disable_back_references: true,
   invisible: false,
-  printer_for_entries: none,
   title: "Glossário",
   outline: true,
   entries: none,
@@ -18,12 +17,9 @@
   require_boolean(invisible, "invisible")
   require_boolean(outline, "outline")
   require_content(title, "title")
-  if printer_for_entries != none { require_function(printer_for_entries, "printer_for_entries") }
-
   let options_for_glossary_page = (
     disable_back_references: disable_back_references,
     invisible: invisible,
-    printer_for_entries: printer_for_entries,
     title: title,
     outline: outline,
   )

@@ -4,7 +4,6 @@
   font_family_of_math_equations, font_family_of_monospaced_text, font_family_of_sans_serif_text,
   font_family_of_serif_text,
 )
-#import "../common/components/heading.typ": format_heading
 #import "../common/style.typ": (
   bottom_margin_of_page, font_size_of_document_by_default, inner_margin_of_page, line_leading_of_article_text,
   outer_margin_of_page, paragraph_spacing_of_article_text, top_margin_of_page,
@@ -61,14 +60,6 @@
     numbering: if page_numbering_enabled { "1" } else { none },
     number-align: top + end,
   )
-
-  // ### Format. Formatação.
-  show heading: it => {
-    format_heading(
-      highlight_heading_with_larger_text: highlight_heading_with_larger_text,
-      it,
-    )
-  }
 
   common_template(
     doc,

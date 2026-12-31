@@ -18,11 +18,10 @@ Before creating a patch:
 
 1. Review the complete diff and confirm that every changed file is required.
 2. Search for obsolete parameter names and call sites.
-3. Do not add tests that inspect source text or assert internal implementation patterns; test observable behavior instead.
-4. Confirm that manual baseline changes have not been reverted.
-5. Generate the patch against the exact baseline supplied for the task.
-6. Apply the patch to a clean copy of that baseline with `git apply --check` and, when possible, `git apply`.
-7. Report generated-CSL checks, dependency checks, Typst compilation, and visual PDF inspection separately. Never claim a stage passed when the runner stopped before reaching it.
+3. Confirm that manual baseline changes have not been reverted.
+4. Generate the patch against the exact baseline supplied for the task.
+5. Apply the patch to a clean copy of that baseline with `git apply --check` and, when possible, `git apply`.
+6. Report generated-CSL checks, dependency checks, Typst compilation, and visual PDF inspection separately. Never claim a stage passed when the runner stopped before reaching it.
 
 ## Required LLM delivery format
 

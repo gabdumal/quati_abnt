@@ -45,20 +45,21 @@
     )
 
     set text(size: compensated_font_size_of_footnote_entry)
-    let width_of_footnote_marker = measure(footnote_marker).width
     let gap_of_footnote_marker = 0.2em
 
-    // Each entry is a separate paragraph; `footnote.entry.gap` controls the distance between entries.
-    par(
+    // Each entry is a two-column grid: the auto track fits the marker, and the 1fr track wraps the note with continuation lines aligned to its text.
+    set par(
       first-line-indent: 0pt,
-      hanging-indent: width_of_footnote_marker + gap_of_footnote_marker,
       leading: line_leading_of_smaller_text,
       spacing: paragraph_spacing_of_smaller_text,
-    )[
-      #link(location_of_footnote_call)[#footnote_marker]
-      #h(gap_of_footnote_marker, weak: true)
-      #it.note.body
-    ]
+    )
+    grid(
+      columns: (auto, 1fr),
+      rows: 1,
+      column-gutter: gap_of_footnote_marker,
+      align: top,
+      [#link(location_of_footnote_call)[#footnote_marker]], it.note.body,
+    )
   }
 
   doc

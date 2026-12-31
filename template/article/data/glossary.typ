@@ -1,4 +1,5 @@
 // # Glossary. Glossário.
+// Subject groups in this article example are a project content convention; the global alphabetical rule in NBR 14724:2024 §4.2.3.2 is applied by the academic-work profile.
 
 #import "../components.typ": *
 

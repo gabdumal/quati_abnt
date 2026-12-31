@@ -1,24 +1,11 @@
-// # List of figures. Lista de ilustrações.
+// # List of figures page. Página da lista de ilustrações.
 // NBR 14724:2024 §4.2.1.9.
 
 #import "../../components/list_of_figures.typ": include_list_of_figures
-#import "../../components/page.typ": suppress_page_number_for_page, print_on_both_sides_state
-#import "../../../common/components/validation.typ": require_content
+#import "../../components/page.typ": include_page_for_pre_textual_list
 
 #let include_page_for_list_of_figures(
   title: "Lista de ilustrações",
-) = context {
-  require_content(title, "title")
-
-  suppress_page_number_for_page(
-    [
-      #page()[
-        #include_list_of_figures(title: title)
-      ]
-
-      #if print_on_both_sides_state.get() {
-        pagebreak(weak: true, to: "odd")
-      }
-    ],
-  )
-}
+) = include_page_for_pre_textual_list(
+  include_list_of_figures(title: title),
+)

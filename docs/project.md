@@ -145,11 +145,14 @@ Reusable blocks that should follow the surrounding text flow use
 `above: auto` and `below: auto`, or leave the defaults untouched. Typst resolves
 those values from the active paragraph spacing. Explicit numeric block margins
 take precedence and are reserved for deliberate component-specific layout.
-Heading blocks use automatic margins on both sides. In academic work, a weak
-page break sends primary sections to a new page when the work is presented only
-on the anverso, or to an odd page when it is presented on the anverso and verso.
-Because the break is weak, it is ignored when the page is already empty. See
-NBR 14724:2024 §5.2.2.
+The common template applies one shared `format_heading` show rule to both
+profiles. Heading blocks reserve one `em` of their own font size above and
+below; this is a project convention that produces a distinct heading rhythm
+without inheriting the article or academic-work paragraph spacing. The
+academic-work profile supplies only a pre-heading page-break callback for
+outlined primary headings; duplex printing sends those headings to odd physical
+pages. A weak break is ignored when the current page is already empty. See NBR
+14724:2024 §5.2.2.
 Outlined level-one headings own their page start; page containers are reserved
 for standalone content whose heading is not outlined. Wrapping an outlined
 heading in an additional `page()` element can create a blank page before
@@ -168,15 +171,22 @@ chapter or part, which Quati does not implement.
 
 References use simple `leading` within each entry and one additional blank
 simple-spaced line between consecutive entries (NBR 6023:2025 §6.3;
-NBR 14724:2024 §5.2). The bibliography's `par.spacing` controls the native grid
-gutter only inside the reference list. An outer block inherits the active
-profile's automatic paragraph spacing at the list boundaries, so the first
-entry follows the heading rhythm and the following content follows the normal
-paragraph rhythm. These settings are declared in `common/style.typ` and applied
-by `common/template.typ` only when a document uses the `academic_work` or
-`article` profile. The bibliography module itself only configures CSL
-citations, the reference list, and its optional title; an independent use of
-the module inherits the surrounding document's Typst layout.
+NBR 14724:2024 §5.2). `common/template.typ` scopes simple leading and the
+inter-entry `par.spacing` to the native bibliography. It does not override
+`block` margins: doing so also affects nested blocks produced by CSL and can
+collapse or overlap reference content. Each reference block therefore retains
+Typst's automatic margins, preserving the inter-entry gap and the transition
+to the following heading.
+
+The bibliography module emits its configured title as a separate unnumbered
+level-one heading. The shared heading formatter gives it margins based on its
+own font size; adjacent block margins collapse to the larger value, so the
+heading controls the title-to-first-entry and last-entry-to-next-heading gaps
+when its margin is at least as large as the bibliography's automatic margin.
+The same rule applies to ordinary headings throughout both profiles. The
+bibliography spacing settings apply only to `academic_work` and `article`; an
+independent use of the bibliography module inherits the surrounding document's
+Typst layout.
 Long quotations use simple `leading` and paragraph spacing based on their
 reduced font size; their external block margins inherit the active paragraph
 spacing. Epigraphs unwrap a native block quote's body and attribution before
@@ -197,17 +207,130 @@ Review the rendered fixtures in `tests/examples/quotes/`,
 typography or heading changes. A successful build alone does not establish
 correct spacing or prevent visual overlap.
 
+## Pre-textual lists, summary, and glossary
+
+The academic-work template follows the ordering in NBR 14724:2024 §4.2.1:
+list of illustrations (§4.2.1.9), list of tables (§4.2.1.10), list of
+abbreviations and acronyms (§4.2.1.11), list of symbols (§4.2.1.12), then the
+summary (§4.2.1.13). The summary is the final pre-textual element under NBR
+6027:2012 §4.1(a).
+
+The list and summary titles share `include_pre_textual_list_heading` in
+`src/academic_work/components/heading.typ`. They are unnumbered, centered
+headings, as required by NBR 14724:2024 §5.2.3 and NBR 6024:2012 §4.1(h).
+Their typography follows the primary-section heading style
+(NBR 6024:2012 §4.1(h)); enabling `highlight_heading_with_larger_text` scales
+them with the same heading rule as section titles. The current 12 pt body and
+1.083333 heading scale (about 13 pt) are project typography conventions; the
+standards do not prescribe this exact size contrast. Pre-textual list titles
+are not added to the summary (NBR 6027:2012 §6.3).
+
+The list implementations share two renderers. `list_of_outlines.typ` uses
+Typst outline entries for illustrations and tables, preserving document order
+and the source element's specific label, em dash, title, and page (NBR
+14724:2024 §§4.2.1.9–10). Combining illustration kinds in one list is the
+project convention for this template; the standard recommends separate lists
+by type when needed. Entry text uses the body typeface; the dotted leader and
+right-aligned page number are project conventions. Table entries are selected
+separately from the illustration outline. Each nonempty pre-textual list starts
+on a new page, while lists with no used entries create no page; these are page
+management conventions of the template.
+
+`simple_pre_textual_list.typ` renders abbreviation and symbol rows with a
+three-column grid: an auto-sized label, a dedicated em-dash column, and a
+flexible meaning column. Abbreviations are kept in alphabetical order by the
+visible short form (NBR 14724:2024 §4.2.1.11). The standard recommends separate
+lists for each type; this template keeps a combined abbreviations/acronyms
+list as a project convention. Symbols stay in order of first appearance in the
+text (NBR 14724:2024 §4.2.1.12). `symbol_entries` must be supplied in that
+order; the renderer preserves array order and does not calculate first-use
+positions. The standard's examples place an em dash between each label and
+its meaning, but do not prescribe the dash's horizontal alignment. Quati
+right-aligns the dash column as a typographic convention. The fixed dash-column
+width, 0.25 em gutters, regular-weight labels, and use of the body typeface are
+also project conventions; row spacing inherits the active profile. The
+abbreviation data is maintained in alphabetical order by its visible label;
+the renderer does not silently reorder user-supplied data.
+
+The academic-work example glossary is globally alphabetized (NBR 14724:2024
+§4.2.3.2). Glossarium 0.5.10 sorts by technical `key`, so the example data uses
+keys that preserve the intended Portuguese alphabetical order. Accent folding
+is an implementation convention; the standard requires alphabetical order but
+does not specify a collation algorithm. Glossarium also supports `group`, and
+Quati passes it through unchanged. Authors may use groups and remain responsible
+for the resulting organization and ordering of their glossary.
+The visible short term remains the rendered label. The NBR 14724:2024
+§4.2.3.2 example uses a colon between term and definition but does not state
+that separator as a mandatory rule. The shared renderer uses a period as an
+editorial convention. Glossarium's native group headings are forced to level 2
+and are unnumbered, so the shared heading formatter centers them in the same
+way as the main glossary heading.
+
+The article template's example glossary retains subject groups as a project
+content convention. Both profiles preserve Glossarium's native group behavior;
+the templates do not validate, remove, or prohibit groups.
+
+The summary is generated from outlined headings and post-textual elements.
+Its title uses the same centered primary-heading style (NBR 6027:2012 §6.1),
+entry hierarchy follows the document's heading hierarchy (§6.2), pre-textual
+items are omitted (§6.3), section indicators are left-aligned (§5.1), titles
+align at the title margin of the longest indicator, including post-textual
+items (§5.2), page numbers are right-aligned (§5.4), and electronic entries
+are hyperlinks (§5.7). The project adds dotted leaders and uses one grid whose
+auto-sized indicator column is shared by all entries; this is a layout
+convention that implements the alignment recommendation without measuring each
+heading. Visible links use the documented dark blue-violet project color; NBR
+14724:2024 §5.1 otherwise specifies black text, so the link color is an
+intentional digital-document convention rather than a claim of strict print
+conformity.
+
+For lists and the summary, the shared page wrapper handles page creation
+and suppression of pre-textual page numbers under NBR 14724:2024 §5.3. List
+entries use the document body typeface as a project convention. Body text and
+list rows inherit the
+active profile's line spacing: 1.5 in `academic_work` under §5.2, and simple
+spacing in `article` as a project convention. The summary preserves each
+heading's typographic hierarchy, so its first-level entries scale with the
+headings in the document (NBR 6027:2012 §6.2). All entry titles share the margin
+after the widest section indicator, including unnumbered post-textual entries;
+continuation lines align with the title rather than the page margin. Typst's
+native `outline` supplies entry discovery, numbering prefixes, page references,
+links, and leader layout. The package customizes its entry rendering to retain
+the project's heading typography and the shared indicator margin. The standards
+do not prescribe the 13 pt/12 pt scale used when larger headings are enabled;
+that scale is a project convention.
+
+The bibliography module sets the native bibliography title to `none` and
+emits its configured title as a separate unnumbered level-one heading. This
+keeps one visible and outlined title, and one summary/PDF-bookmark entry for
+References. The summary lists document divisions and parts in document order
+(NBR 6027:2012 §3.4).
+
+The profile scopes simple leading and inter-entry paragraph spacing to the
+native bibliography and leaves its generated blocks untouched. Explicit block
+margin overrides reach nested CSL layout blocks as well as the outer reference
+blocks, so they can collapse lines or make adjacent entries overlap.
+The package uses auto-sized grid tracks for heading numbering and footnote
+markers. The summary measures the widest formatted section indicator to reserve
+a shared title margin, then delegates entry discovery, page references, links,
+continuation-line alignment, and leaders to Typst's native `outline`. The figure
+formatter retains one contextual `measure` because captions and source notes
+must be constrained to the intrinsic width of arbitrary figure content under
+NBR 14724:2024 §5.8; an auto grid track could be widened by a longer caption or
+note and would no longer enforce that limit.
+
 ## Next bibliography phase
 
 Use NBR 6023:2025 §§7–8 as the basis for the reference-list work: cover every
 reference model and normative example, plus the cross-cutting rules for
 transcribing elements. For each fixture, record the source metadata, clause or
-example and printed page, Hayagriva's parsed representation, the CSL behavior,
-and the expected rendered reference. Include permitted missing-field and
-combined-field cases. Mark cases unsupported by Hayagriva's data model instead
-of silently omitting them.
+example and printed page, the CSL rules exercised, the output produced by the
+pinned native Typst compiler, and the expected rendered reference. Include
+permitted missing-field and combined-field cases. Mark cases that the native
+Typst/CSL pipeline cannot express instead of silently omitting them.
 
 The [bibliography module guide](modules/README.md#bibliography) records the
-current API and processor limitation. Keep fixture metadata, normative
-references, parsed Hayagriva data, CSL behavior, and expected rendered output
-together when extending reference coverage.
+current Typst-only API and known processor limitations. Keep fixture metadata,
+normative references, CSL behavior, compiler output, and expected rendered
+output together when extending reference coverage. Quati remains a Typst
+package: do not add a separate Rust, Hayagriva, or CSL processor implementation.

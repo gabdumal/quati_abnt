@@ -2,6 +2,7 @@
 
 #import "../../common/components/font_family.typ": font_family_of_common_text_state
 #import "../../common/style.typ": font_size_of_smaller_text
+#import "../../common/components/validation.typ": require_boolean
 
 
 #let page_number_display_state = state("quati_abnt_page_number_display", true)
@@ -56,5 +57,26 @@
         #counter(page).display("1")
       ]
     ]
+  }
+}
+
+
+// NBR 14724:2024 §5.3: pre-textual pages are counted but not numbered. Each nonempty list starts on a new page as a project convention; the optional odd-page break follows the duplex-printing setting.
+#let include_page_for_pre_textual_list(
+  it,
+  invisible: false,
+) = {
+  require_boolean(invisible, "invisible")
+  if invisible {
+    it
+  } else {
+    context {
+      suppress_page_number_for_page([
+        #page()[#it]
+        #if print_on_both_sides_state.get() {
+          pagebreak(weak: true, to: "odd")
+        }
+      ])
+    }
   }
 }

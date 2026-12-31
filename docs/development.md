@@ -143,19 +143,26 @@ name through the same `validation_path` parameter.
 
 Content-block helpers receive content as their first positional argument,
 conventionally named `it`. Template functions receive `doc` as their first
-positional argument. Keep configuration named. Validate rich records by
-projecting the fields a component consumes into a narrower record rather than
-weakening that component's validation allowlist.
+positional argument. Keep configuration named. When adapting third-party data,
+prefer passing the original records through unchanged unless a component has a
+specific, documented need for a narrower shape.
 
 `capitalize_first_letter_of_content(it)` accepts a string or rich Typst
 content. It capitalizes the first textual character while preserving nested
-formatting and link destinations. Glossary entries require `key`; `short`,
-`long`, `plural`, `longplural`, and `description` are optional content;
-`group` is an optional string; and `custom` is opaque user data. Pass entries
-through `prepare_entries_for_glossary(entries: ..., validation_path: ...)`
-before forwarding them to Glossarium so optional `none` values are omitted.
-Supply `validation_path` when entries originate from a collection with a
-distinct name, such as abbreviations or symbols.
+formatting and link destinations. Glossary entries use Glossarium's native
+fields (`key`, `short`, `long`, `plural`, `longplural`, `description`, `group`,
+and `custom`). Pass the entries directly to `register-glossary` and
+`print-glossary`; do not normalize or filter them through a Quati adapter.
+Glossarium supports grouped entries and controls their rendering. Follow its
+basic sequence: put `#show: make-glossary` before any `@key` reference, call
+`register-glossary(entries)` in the main document, and call
+`print-glossary(entries)` at least once for each collection. When another
+component owns the visible layout, `print-glossary(entries, invisible: true)`
+creates Glossarium's reference targets without displaying its glossary entries.
+The academic-work abbreviation and symbol lists use that invisible mode and
+then render their rows with a three-column grid: label, right-aligned em dash,
+and meaning. The ABNT examples prescribe the dash as separator but not its
+horizontal alignment; right alignment is a Quati typographic convention.
 
 ## Language-aware text and titles
 

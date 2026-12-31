@@ -165,3 +165,19 @@ entries, and symbols in `data/glossary.typ`; define common terms that should
 not appear in the glossary in `data/terms.typ`. See the
 [bibliography module guide](modules/README.md#bibliography) for citation
 configuration and known processor limitations.
+
+For `academic_work`, keep `abbreviation_entries` alphabetized by the visible
+`short` value (NBR 14724:2024 §4.2.1.11). The template uses one combined list
+for abbreviations and acronyms as a project convention, although the standard
+recommends separate lists by type. Keep `symbol_entries` in order of first
+appearance in the text (§4.2.1.12); the renderer preserves the array order,
+so maintain the data in first-use order. The example glossary is alphabetized
+(§4.2.3.2). Glossarium 0.5.10 sorts by `key`; use a key that preserves the
+visible term's Portuguese order when needed. Grouping is supported and passed
+through unchanged; authors who choose groups are responsible for the resulting
+organization and ordering.
+
+The public `include_page_for_list_of_abbreviations` and
+`include_page_for_list_of_symbols` functions retain the optional
+`invisible: true` mode. It registers the Glossarium entries without creating
+a visible pre-textual page.

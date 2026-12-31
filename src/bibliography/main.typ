@@ -15,8 +15,18 @@
 
     set bibliography(
       style: "bibliography_style.csl",
-      title: title,
+      title: none,
     )
+
+    // Render the title as an independent, unnumbered level-one heading.
+    // The common template scopes reference spacing to the bibliography element; emitting the heading beside it keeps the profile's heading margins out of the reference-list rhythm.
+    show bibliography: it => {
+      heading(
+        level: 1,
+        title,
+      )
+      it
+    }
 
     doc
   }

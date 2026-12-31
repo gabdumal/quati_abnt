@@ -8,7 +8,7 @@
 #import "figure.typ": format_figure
 #import "foreign_text.typ": format_text_for_foreign_language
 #import "gender.typ": ending_for_gender
-#import "glossary.typ": include_glossary, prepare_entries_for_glossary
+#import "glossary.typ": include_glossary
 #import "source.typ": source_for_author_created_content
 #import "table.typ": format_table
 #import "terms.typ": term_from_list
