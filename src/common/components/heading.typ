@@ -1,7 +1,7 @@
 // # Headings. Títulos.
 
 #import "../../common/components/font_family.typ": font_family_of_highlighted_text_state
-#import "../style.typ": (factor_of_heading_block_spacing_by_default, font_scale_of_larger_text)
+#import "../style.typ": (factor_of_heading_block_margin_by_default, font_scale_of_larger_text)
 #import "validation.typ": require_text_size, require_type
 
 // Register a PDF bookmark without adding a visible heading or reserving layout space.
@@ -133,10 +133,10 @@
   )
 
   // Project convention: reserve one em of the heading's own font size before and after it.
-  let block_spacing_of_heading = font_size_of_heading * factor_of_heading_block_spacing_by_default
+  let block_margin_of_heading = font_size_of_heading * factor_of_heading_block_margin_by_default
   block(
-    above: block_spacing_of_heading,
-    below: block_spacing_of_heading,
+    above: block_margin_of_heading,
+    below: block_margin_of_heading,
     width: 100%,
   )[
     #set par(
