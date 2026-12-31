@@ -2,7 +2,7 @@
 
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let metadata_of_document = (
+#let metadata_of_document_by_language = (
   main_language: (
     language: "pt-BR",
     document_title: (text: [Demonstração de espaçamento], subtitle: none),
@@ -14,6 +14,19 @@
     ),
   ),
   foreign_languages: (),
+)
+
+#let authors = (
+  (
+    first_name: [Autor],
+    last_name: [Exemplo],
+    curriculum: [Afiliação institucional.],
+  ),
+)
+
+#let metadata_of_document = (
+  ..metadata_of_document_by_language,
+  authors: authors,
 )
 
 #let profile = quati-abnt.article.configure(

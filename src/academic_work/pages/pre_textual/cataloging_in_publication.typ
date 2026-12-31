@@ -8,37 +8,46 @@
   require_array, require_content, require_dictionary, require_dictionary_fields, require_font_family,
   require_optional_one_of, require_positive_integer,
 )
-#import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
+#import "../../../common/style.typ": (
+  font_size_of_smaller_text, line_leading_of_simple_text, paragraph_spacing_of_simple_text,
+)
 #import "../../components/advisors.typ": role_of_advisor, validate_advisor
 #import "../../components/page.typ": exclude_content_from_page_count, suppress_page_number_for_page
 #import "../../components/people.typ": name_fields_of_person, print_people, print_person
 
 #let define_page_layout(
-  authors: none,
   metadata: none,
-  volume_number: none,
-  publication_address: none,
-  publication_year: none,
-  advisors: none,
-  type_of_work: none,
-  degree: none,
-  organization: none,
-  institution: none,
-  program: none,
   font_family_of_highlighted_text: none,
-  first_page_number: 1,
+  first_page_number: none,
 ) = {
+  let authors = metadata.authors
+  let volume_number = metadata.volume_number
+  let publication_address = metadata.address
+  let publication_year = metadata.year
+  let advisors = metadata.advisors
+  let type_of_work = metadata.type_of_work
+  let degree = metadata.degree
+  let organization = metadata.organization
+  let institution = metadata.institution
+  let program = metadata.program
+
   require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
   require_positive_integer(first_page_number, "first_page_number")
 
   page()[
-    #exclude_content_from_page_count(first_page_number: first_page_number)[
+    #exclude_content_from_page_count(
+      first_page_number: first_page_number,
+    )[
       #set align(center + bottom)
       #set text(
         font: font_family_of_highlighted_text,
         size: font_size_of_smaller_text,
       )
-      #set par(first-line-indent: 0.5cm, leading: line_leading_of_smaller_text, spacing: 0pt)
+      #set par(
+        first-line-indent: 0.5cm,
+        leading: line_leading_of_simple_text,
+        spacing: paragraph_spacing_of_simple_text,
+      )
 
       #box(
         stroke: (thickness: auto),
@@ -86,7 +95,7 @@
             #print_person(
               name_fields_of_person(
                 advisor_record,
-                validation_path: "advisor",
+                validation_path: "metadata.advisors",
               ),
             )
             #parbreak()
@@ -117,7 +126,7 @@
         #for advisor_record in advisors {
           numbering("I. ", cataloging_note_number)
           [#print_person(
-              name_fields_of_person(advisor_record, validation_path: "advisor"),
+              name_fields_of_person(advisor_record, validation_path: "metadata.advisors"),
               surname_first: true,
             ),
             #if cataloging_note_number > 1 { "co" }orient.
@@ -138,79 +147,104 @@
   ]
 }
 
+
 #let include_page_for_cataloging_in_publication(
-  authors: none,
-  metadata: none,
-  volume_number: none,
-  publication_address: none,
-  publication_year: none,
-  advisors: none,
-  type_of_work: none,
-  degree: none,
-  organization: none,
-  institution: none,
-  program: none,
+  metadata,
   font_family_of_highlighted_text: none,
   first_page_number: 1,
 ) = context {
   require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
   require_positive_integer(first_page_number, "first_page_number")
-  require_array(authors, "authors", allow_empty: false)
   require_dictionary(metadata, "metadata")
   validate_metadata(metadata, profile: "academic_work")
-  require_content(publication_address, "publication_address")
-  require_content(publication_year, "publication_year")
-  require_array(advisors, "advisors", allow_empty: false)
+  let authors = metadata.authors
+  let volume_number = metadata.volume_number
+  let publication_address = metadata.address
+  let publication_year = metadata.year
+  let advisors = metadata.advisors
+  let type_of_work = metadata.type_of_work
+  let degree = metadata.degree
+  let organization = metadata.organization
+  let institution = metadata.institution
+  let program = metadata.program
+  require_array(authors, "metadata.authors", allow_empty: false)
+  require_content(publication_address, "metadata.address")
+  require_content(publication_year, "metadata.year")
+  require_array(advisors, "metadata.advisors", allow_empty: false)
   for advisor_index in range(advisors.len()) {
-    validate_advisor(advisors.at(advisor_index), validation_path: "advisors[" + str(advisor_index) + "]")
+    validate_advisor(advisors.at(advisor_index), validation_path: "metadata.advisors[" + str(advisor_index) + "]")
   }
-  require_dictionary_fields(type_of_work, "type_of_work", ("name",), allowed_fields: ("name", "gender"))
-  require_content(type_of_work.name, "type_of_work.name")
-  if "gender" in type_of_work { require_optional_one_of(type_of_work.gender, "type_of_work.gender", ("m", "f")) }
-  require_dictionary_fields(degree, "degree", ("name",), allowed_fields: ("name", "title"))
-  require_content(degree.name, "degree.name")
+  require_dictionary_fields(type_of_work, "metadata.type_of_work", ("name",), allowed_fields: ("name", "gender"))
+  require_content(type_of_work.name, "metadata.type_of_work.name")
+  if "gender" in type_of_work {
+    require_optional_one_of(type_of_work.gender, "metadata.type_of_work.gender", ("m", "f"))
+  }
+  require_dictionary_fields(degree, "metadata.degree", ("name",), allowed_fields: ("name", "title"))
+  require_content(degree.name, "metadata.degree.name")
   if "title" in degree and degree.title != none {
     require_dictionary_fields(
       degree.title,
-      "degree.title",
+      "metadata.degree.title",
       ("masculine", "feminine"),
       allowed_fields: ("masculine", "feminine"),
     )
-    require_content(degree.title.masculine, "degree.title.masculine")
-    require_content(degree.title.feminine, "degree.title.feminine")
+    require_content(degree.title.masculine, "metadata.degree.title.masculine")
+    require_content(degree.title.feminine, "metadata.degree.title.feminine")
   }
-  require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
-  require_content(organization.name, "organization.name")
-  if "gender" in organization { require_optional_one_of(organization.gender, "organization.gender", ("m", "f")) }
-  if volume_number != none { require_content(volume_number, "volume_number") }
+  require_dictionary_fields(organization, "metadata.organization", ("name",), allowed_fields: ("name", "gender"))
+  require_content(organization.name, "metadata.organization.name")
+  if "gender" in organization {
+    require_optional_one_of(organization.gender, "metadata.organization.gender", ("m", "f"))
+  }
+  if volume_number != none { require_content(volume_number, "metadata.volume_number") }
   if institution != none {
-    require_dictionary_fields(institution, "institution", ("name",), allowed_fields: ("name", "gender"))
-    require_content(institution.name, "institution.name")
-    if "gender" in institution { require_optional_one_of(institution.gender, "institution.gender", ("m", "f")) }
+    require_dictionary_fields(institution, "metadata.institution", ("name",), allowed_fields: ("name", "gender"))
+    require_content(institution.name, "metadata.institution.name")
+    if "gender" in institution {
+      require_optional_one_of(institution.gender, "metadata.institution.gender", ("m", "f"))
+    }
   }
   if program != none {
-    require_dictionary_fields(program, "program", ("name",), allowed_fields: ("name", "gender"))
-    require_content(program.name, "program.name")
-    if "gender" in program { require_optional_one_of(program.gender, "program.gender", ("m", "f")) }
+    require_dictionary_fields(program, "metadata.program", ("name",), allowed_fields: ("name", "gender"))
+    require_content(program.name, "metadata.program.name")
+    if "gender" in program { require_optional_one_of(program.gender, "metadata.program.gender", ("m", "f")) }
   }
 
   suppress_page_number_for_page(
     [
       #define_page_layout(
-        authors: authors,
         metadata: metadata,
-        volume_number: volume_number,
-        publication_address: publication_address,
-        publication_year: publication_year,
-        advisors: advisors,
-        type_of_work: type_of_work,
-        degree: degree,
-        organization: organization,
-        institution: institution,
-        program: program,
         font_family_of_highlighted_text: font_family_of_highlighted_text,
         first_page_number: first_page_number,
       )
+    ],
+  )
+}
+
+
+#let include_page_for_custom_cataloging_in_publication(
+  body,
+  font_family_of_highlighted_text: none,
+  first_page_number: 1,
+) = context {
+  require_content(body, "body")
+  require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
+  require_positive_integer(first_page_number, "first_page_number")
+  set page(
+    margin: 0cm,
+  )
+  set text(
+    font: font_family_of_highlighted_text,
+  )
+
+  suppress_page_number_for_page(
+    [
+      #page()[
+        #exclude_content_from_page_count(
+          body,
+          first_page_number: first_page_number,
+        )
+      ]
     ],
   )
 }

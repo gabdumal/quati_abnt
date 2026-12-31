@@ -13,38 +13,42 @@
 )
 
 #let include_page_for_cover(
-  organization: none,
-  institution: none,
-  program: none,
-  authors: none,
-  metadata: none,
-  volume_number: none,
-  publication_address: none,
-  publication_year: none,
+  metadata,
   font_family_of_highlighted_text: none,
   print_on_both_sides: false,
 ) = context {
   require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
   require_boolean(print_on_both_sides, "print_on_both_sides")
-  require_array(authors, "authors", allow_empty: false)
-  require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
-  require_content(organization.name, "organization.name")
-  if "gender" in organization { require_optional_one_of(organization.gender, "organization.gender", ("m", "f")) }
   require_dictionary(metadata, "metadata")
   validate_metadata(metadata, profile: "academic_work")
-  require_content(publication_address, "publication_address")
-  require_content(publication_year, "publication_year")
+  let authors = metadata.authors
+  let organization = metadata.organization
+  let institution = metadata.institution
+  let program = metadata.program
+  let volume_number = metadata.volume_number
+  let publication_address = metadata.address
+  let publication_year = metadata.year
+  require_array(authors, "metadata.authors", allow_empty: false)
+  require_dictionary_fields(organization, "metadata.organization", ("name",), allowed_fields: ("name", "gender"))
+  require_content(organization.name, "metadata.organization.name")
+  if "gender" in organization {
+    require_optional_one_of(organization.gender, "metadata.organization.gender", ("m", "f"))
+  }
+  require_content(publication_address, "metadata.address")
+  require_content(publication_year, "metadata.year")
   if institution != none {
-    require_dictionary_fields(institution, "institution", ("name",), allowed_fields: ("name", "gender"))
-    require_content(institution.name, "institution.name")
-    if "gender" in institution { require_optional_one_of(institution.gender, "institution.gender", ("m", "f")) }
+    require_dictionary_fields(institution, "metadata.institution", ("name",), allowed_fields: ("name", "gender"))
+    require_content(institution.name, "metadata.institution.name")
+    if "gender" in institution {
+      require_optional_one_of(institution.gender, "metadata.institution.gender", ("m", "f"))
+    }
   }
   if program != none {
-    require_dictionary_fields(program, "program", ("name",), allowed_fields: ("name", "gender"))
-    require_content(program.name, "program.name")
-    if "gender" in program { require_optional_one_of(program.gender, "program.gender", ("m", "f")) }
+    require_dictionary_fields(program, "metadata.program", ("name",), allowed_fields: ("name", "gender"))
+    require_content(program.name, "metadata.program.name")
+    if "gender" in program { require_optional_one_of(program.gender, "metadata.program.gender", ("m", "f")) }
   }
-  if volume_number != none { require_content(volume_number, "volume_number") }
+  if volume_number != none { require_content(volume_number, "metadata.volume_number") }
 
   suppress_page_number_for_page(
     [
@@ -69,7 +73,7 @@
         #v(0.5fr)
 
         // Authors.
-        #strong[
+        #text(weight: "bold")[
           #print_people(authors)
         ]
 
@@ -89,7 +93,7 @@
         // Publication information.
         #if volume_number != none [
           Volume #volume_number
-          #parbreak()
+          #linebreak()
         ]
         #publication_address
         #linebreak()

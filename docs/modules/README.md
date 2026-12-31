@@ -1,9 +1,12 @@
 # Reusable modules
 
 The feature modules can be used without the `article` or `academic_work`
-template. Each `configure` function returns a document transformer or a set of
-constructors; apply the returned transformer with a Typst `show` rule where
-shown below.
+template. Each `configure()` function returns an immutable configuration
+dictionary.
+Modules that transform a document expose the transformer as `.apply`; modules
+that provide reusable functions expose them under `.components`. Use the
+relevant field rather than passing the configuration dictionary itself to a
+`show` rule.
 
 ## Document profile configuration
 
@@ -15,12 +18,22 @@ bound to the selected typefaces, pagination mode, and logical first-page
 number. The generated projects store this result in `profile.typ` and expose
 its configured functions through `components.typ`.
 
-Profile `style.typ` modules own their defaults for base font size, leading,
-and paragraph-spacing scales. The common style module contains shared font
-families, reusable scales, and component dimensions only. In a profile's
-`configure()` API, `line_leading_of_body` and `paragraph_spacing_of_body` are
-independent length overrides; `heading_emphasis` selects `"uppercase"` or
-`"larger"`, and `heading_font_scale` controls the latter treatment.
+`common/style.typ` owns the single default absolute text size
+(`base_font_size_by_default: 12pt`), shared font families, scales, and relative
+component dimensions. The `article` and `academic_work` profile styles do not
+define another base size; they derive their default leading and paragraph
+spacing from shared `em` dimensions. Their defaults are `0.65em` for the
+article and `0.975em` for academic work.
+
+In a profile's `configure()` API, `base_font_size` is the one absolute text-size
+setting, while `line_leading_of_body` and `paragraph_spacing_of_body` are
+independent length overrides. Prefer `em` values for those overrides so they
+follow the active text size. `heading_emphasis` selects `"uppercase"` or
+`"larger"`; after validating this option, `configure()` resolves the internal
+`font_scale_of_heading_text` to `1` or `1.083333`, respectively. The ratio is
+not a public option or a fixed value in `common/style.typ`. The
+`common_text` and `highlighted_text` roles select typeface/typographic role,
+not size: highlighted text may remain at the common text size.
 
 ## Bibliography
 
@@ -37,7 +50,9 @@ surrounding document's Typst layout.
 
 The `academic_work` and `article` templates scope simple leading and one blank
 simple-spaced line between consecutive references (NBR 6023:2025 §6.3;
-NBR 14724:2024 §5.2). They leave the bibliography's generated blocks untouched:
+NBR 14724:2024 §5.2). This gap uses the shared
+`spacing_equal_to_empty_line` definition. This is also used
+between an abstract's body and its keyword paragraph. The templates leave the bibliography's generated blocks untouched:
 block margin overrides also affect nested CSL layout blocks and can collapse or
 overlap reference content. The shared heading formatter supplies explicit
 margins relative to each heading's own font size. Since Typst collapses adjacent
@@ -46,9 +61,9 @@ into and out of the reference list whenever they are at least as large as the
 bibliography's automatic margins.
 
 ```typst
-#let (apply_bibliography, cite_in_prose) =
-  quati-abnt.bibliography.configure(title: "References")
-#show: apply_bibliography
+#let bibliography = quati-abnt.bibliography.configure(title: "References")
+#show: bibliography.apply
+#let cite_in_prose = bibliography.components.cite_in_prose
 
 #cite(<source_key>)
 #cite_in_prose(<source_key>, supplement: "p. 12")
@@ -77,8 +92,8 @@ separate from explanatory footnotes and can be hidden in a final document.
   visible: true,
 )
 
-#notes.editorial_note[Review this passage.]
-#notes.todo_note[Check the source before publication.]
+#notes.components.editorial_note[Review this passage.]
+#notes.components.todo_note[Check the source before publication.]
 ```
 
 `font_family` optionally changes only the note typeface; omit it or set it to
@@ -94,7 +109,8 @@ The footnotes module formats native Typst footnotes as explanatory notes at the
 bottom of the page:
 
 ```typst
-#show: quati-abnt.footnotes.configure()
+#let footnotes = quati-abnt.footnotes.configure()
+#show: footnotes.apply
 ```
 
 Package behavior is one continuous numbering sequence through headings and
@@ -102,14 +118,18 @@ pages; restarting at headings is explicitly unsupported and is not an option.
 NBR 10520:2023 §8.2 recommends restarting explanatory-note numbering by
 chapter or part, so this package behavior differs from that recommendation.
 The module does not provide reference notes, margin notes, or endnotes.
-Article-author annotations use a separate prefatory sequence.
+Article-author curriculum annotations use asterisks numbered directly from
+their authors' positions in the metadata array. The article profile derives the
+number of those annotations from `metadata.authors.len()` and offsets the
+displayed numbers of later native explanatory footnotes by that count. It does
+not maintain an auxiliary state or reset Typst's native footnote counter.
 
 Footnote entry sizing is proportional to the active text flow. Establish the flow's base text size before page content; the module does not assume the ABNT 12 pt default.
 Typst 0.15.1 applies an intrinsic 0.85em scale to footnote entries, which the module compensates for before applying the shared smaller text size.
 Typst uses `footnote.entry.gap` for the distance between separate
 entries, while `par.spacing` controls paragraph spacing inside each entry.
-Under NBR 14724:2024 §5.2.1, there is no additional blank line between notes; the entries should retain the ordinary spacing used inside a note. The module therefore sets `gap` to `paragraph_spacing_of_smaller_text` rather than zero.
-The note's `leading` and `spacing` settings remain distinct even when a profile assigns them the same value.
+Under NBR 14724:2024 §5.2.1, there is no additional blank line between notes; the entries should retain the ordinary spacing used inside a note. The module therefore sets `gap` to `paragraph_spacing_of_simple_text` rather than zero.
+The note uses the shared `line_leading_of_simple_text` and `paragraph_spacing_of_simple_text` dimensions. They remain distinct settings even though the project currently assigns both the same default value.
 
 ## Links
 
@@ -121,9 +141,10 @@ Its default color is
 The starter projects activate this default with:
 
 ```typst
-#show: quati-abnt.links.configure(
+#let links = quati-abnt.links.configure(
   color: quati-abnt.links.style.color_of_hyperlinks,
 )
+#show: links.apply
 ```
 
 This dark blue-violet color is an intentional project style, not a claim of strict conformity with NBR 14724:2024 §5.1's black-text recommendation.
@@ -132,15 +153,18 @@ Omit the module in a standalone document to leave links untouched, or pass
 different color, pass it explicitly:
 
 ```typst
-#show: quati-abnt.links.configure(
-  color: blue,
-)
+#let links = quati-abnt.links.configure(color: blue)
+#show: links.apply
 ```
 
 ## Equations
 
-The shared template uses Typst's `"(1.1)"` equation-numbering pattern by
-default. Typst displays a single component (for example, `(1)`) when there is
+The shared template applies `font_family_of_math_equations` to native Typst
+`math.equation` elements. The custom `equation` component instead uses
+`font_family_of_math_text`; the profile configuration binds that family to the
+component returned in `.components`. The shared template uses Typst's
+`"(1.1)"` equation-numbering pattern by default. Typst displays a single
+component (for example, `(1)`) when there is
 no sub-equation level; `(1.1)` appears when sub-equation numbering is active.
 This is a project default; NBR 14724:2024 §5.7 recommends numbering equations
 when necessary but does not prescribe this numbering pattern. A document that
@@ -157,7 +181,8 @@ formatting, so the epigraph's `smaller_font` option controls the final size once
 instead of inheriting or compounding the block-quotation reduction.
 
 ```typst
-#show: quati-abnt.quotes.configure()
+#let quotes = quati-abnt.quotes.configure()
+#show: quotes.apply
 
 #quote[An inline quotation.]
 #quote(block: true)[A longer quotation.]

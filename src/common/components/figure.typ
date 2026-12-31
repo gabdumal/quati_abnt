@@ -2,8 +2,8 @@
 // NBR 14724:2024 §5.8.
 
 #import "../style.typ": (
-  block_margin_of_common_text, font_size_of_common_text, font_size_of_smaller_text, line_leading_of_common_text,
-  line_leading_of_smaller_text, paragraph_spacing_of_common_text, paragraph_spacing_of_smaller_text,
+  font_size_of_common_text, font_size_of_smaller_text, line_leading_of_simple_text, margin_of_block_of_common_text,
+  paragraph_spacing_of_simple_text,
 )
 #import "figure_footer.typ": format_footer_of_figure
 #import "validation.typ": (
@@ -17,8 +17,8 @@
     size: font_size_of_common_text,
   )
   set par(
-    leading: line_leading_of_common_text,
-    spacing: paragraph_spacing_of_common_text,
+    leading: line_leading_of_simple_text,
+    spacing: paragraph_spacing_of_simple_text,
   )
   body
 }
@@ -28,13 +28,11 @@
   source: none,
 ) = context {
   // NBR 14724:2024 §5.1–5.2 and §5.8: sources and legends use smaller, uniform text and simple spacing.
+  set text(size: font_size_of_smaller_text)
   set par(
     first-line-indent: 0cm,
-    leading: line_leading_of_smaller_text,
-    spacing: paragraph_spacing_of_smaller_text,
-  )
-  set text(
-    size: font_size_of_smaller_text,
+    leading: line_leading_of_simple_text,
+    spacing: paragraph_spacing_of_simple_text,
   )
   // Source and notes should be aligned to the left.
   set align(start)
@@ -99,11 +97,14 @@
         breakable: true,
         sticky: sticky,
         width: 100%,
+        above: auto,
+        below: auto,
       )[
         // The caption of a figure should be on top of the figure.
         #block(
           sticky: true,
           width: width_of_figure_body,
+          above: auto,
           below: auto,
           format_caption_of_figure(
             it.caption,
@@ -162,8 +163,14 @@
   }
   require_content(body, "body")
 
-  set block(breakable: true)
-  set grid(gutter: block_margin_of_common_text)
+  set block(
+    breakable: true,
+    above: auto,
+    below: auto,
+  )
+  set grid(
+    gutter: margin_of_block_of_common_text,
+  )
 
   show figure: it => {
     let content_of_figure_for_output = format_figure_layout(
@@ -174,7 +181,11 @@
       it,
     )
 
-    set block(breakable: true)
+    set block(
+      breakable: true,
+      above: auto,
+      below: auto,
+    )
     if placement == none {
       wrap_figure_with_vertical_spacing(content_of_figure_for_output)
     } else {
@@ -187,7 +198,7 @@
       }
 
       place(
-        clearance: block_margin_of_common_text,
+        clearance: margin_of_block_of_common_text,
         float: true,
         alignment_of_floating_figure,
         content_of_figure_for_output,

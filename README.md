@@ -51,12 +51,13 @@ project also includes examples of chapters that you can keep, edit, or replace.
 
 ## Edit the document information
 
-In either template, edit `data/data.typ`. The `metadata_of_document` value
-contains one `main_language` entry and an ordered `foreign_languages` array.
-Each language entry keeps its title and abstract together:
+In either template, edit `data/data.typ`. The file first defines
+`metadata_of_document_by_language`, which groups the main language and ordered
+foreign-language entries. Each language entry keeps its title and abstract
+together:
 
 ```typst
-#let metadata_of_document = (
+#let metadata_of_document_by_language = (
   main_language: (
     language: "pt-BR",
     document_title: (
@@ -84,6 +85,23 @@ Each language entry keeps its title and abstract together:
   ),
 )
 ```
+
+The file then defines the other document values as separate variables. At its
+end, `metadata_of_document` combines the language bundle with every other
+variable defined in that file. The article profile uses this pattern:
+
+```typst
+#let metadata_of_document = (
+  ..metadata_of_document_by_language,
+  authors: authors,
+)
+```
+
+The academic-work profile adds advisors, the examination committee,
+institutional information, degree information, publication details, and the
+approval date to the same aggregate. The profile template and page components
+that need document-wide information receive this complete object; components
+that operate on one language continue to receive that language's bundle.
 
 Add, remove, or reorder complete entries in `foreign_languages` to manage
 translations. Do not keep translated titles and abstracts in separate lists.

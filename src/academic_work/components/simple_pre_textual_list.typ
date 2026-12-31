@@ -1,5 +1,5 @@
 // # Simple pre-textual lists. Listas pré-textuais simples.
-// NBR 14724:2024 §§4.2.1.11–12: abbreviations are alphabetical; symbols follow first appearance. The standard examples use an em dash between each label and meaning but do not prescribe its horizontal alignment. Quati aligns the dash column to the right as a typographic convention.
+// NBR 14724:2024 §§4.2.1.11–12: abbreviations are alphabetical; symbols follow first appearance. Quati uses a two-column layout and relies on alignment, without an inserted separator.
 
 #import "../../common/packages.typ": glossarium
 #import "../../common/components/validation.typ": require_array, require_boolean, require_content
@@ -36,7 +36,6 @@
       let cells_of_list = used_entries
         .map(entry => (
           entry.short,
-          sym.dash.em,
           entry.long,
         ))
         .flatten()
@@ -47,10 +46,10 @@
           #set par(first-line-indent: 0pt)
           #include_pre_textual_list_heading(title)
           #grid(
-            columns: (auto, 1.2em, 1fr),
-            column-gutter: 0.25em,
+            columns: (auto, 1fr),
+            column-gutter: 1em,
             row-gutter: par.spacing,
-            align: (left + top, right + top, left + top),
+            align: (left + top, left + top),
             ..cells_of_list,
           )
         ],

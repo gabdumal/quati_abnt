@@ -16,26 +16,26 @@
 #import "components/title.typ": content_for_title
 #import "components/validation.typ": (
   require_content, require_font_family, require_function, require_non_negative_length, require_non_negative_number,
-  require_one_of, require_positive_number, require_text_size,
+  require_one_of, require_text_size,
 )
 #import "style.typ": (
-  factor_of_heading_block_margin_by_default, first_line_indent_of_body_paragraphs, indentation_of_nested_list_items,
-  line_leading_of_bibliography_entries, paper_format_of_page, vertical_spacing_between_bibliography_entries,
+  base_font_size_by_default, first_line_indent_of_body_paragraphs, indentation_of_nested_list_items,
+  line_leading_of_bibliography_entries, line_leading_of_simple_text, paper_format_of_page,
+  paragraph_spacing_of_simple_text, spacing_equal_to_empty_line,
 )
 
 
 #let configure(
-  line_leading_of_body: none,
-  paragraph_spacing_of_body: none,
-  base_font_size: none,
+  line_leading_of_body: line_leading_of_simple_text,
+  paragraph_spacing_of_body: paragraph_spacing_of_simple_text,
+  base_font_size: base_font_size_by_default,
   font_family_of_common_text: none,
   font_family_of_highlighted_text: none,
   font_family_of_math_text: none,
   font_family_of_math_equations: none,
   font_family_of_monospaced_text: none,
-  heading_font_scale: none,
   heading_emphasis: "uppercase",
-  heading_block_margin_scale: factor_of_heading_block_margin_by_default,
+  scale_of_margin_of_heading_block: none,
   content_before_heading: none,
 ) = {
   require_text_size(base_font_size, "base_font_size")
@@ -47,8 +47,8 @@
   require_font_family(font_family_of_math_equations, "font_family_of_math_equations")
   require_font_family(font_family_of_monospaced_text, "font_family_of_monospaced_text")
   require_one_of(heading_emphasis, "heading_emphasis", ("uppercase", "larger"))
-  require_positive_number(heading_font_scale, "heading_font_scale")
-  require_non_negative_number(heading_block_margin_scale, "heading_block_margin_scale")
+  require_non_negative_number(scale_of_margin_of_heading_block, "scale_of_margin_of_heading_block")
+  let font_scale_of_heading_text = if heading_emphasis == "larger" { 1.083333 } else { 1 }
   if content_before_heading != none {
     require_function(content_before_heading, "content_before_heading")
   }
@@ -93,7 +93,7 @@
       set par(
         first-line-indent: 0pt,
         leading: line_leading_of_bibliography_entries,
-        spacing: vertical_spacing_between_bibliography_entries,
+        spacing: spacing_equal_to_empty_line,
         justify: false,
       )
       it
@@ -113,9 +113,8 @@
         heading_prefix
           + format_heading(
             font_family_of_highlighted_text: font_family_of_highlighted_text,
-            heading_font_scale: heading_font_scale,
-            heading_emphasis: heading_emphasis,
-            heading_block_margin_scale: heading_block_margin_scale,
+            font_scale_of_heading_text: font_scale_of_heading_text,
+            scale_of_margin_of_heading_block: scale_of_margin_of_heading_block,
             it,
           )
       )
@@ -139,8 +138,7 @@
     // ## Figures. Figuras.
     set figure.caption(position: top, separator: [ #sym.dash.em ])
 
-    // ## Quotes. Citações.
-    configure_quotes()(doc)
+    doc
   }
 
   let template = (
@@ -150,10 +148,19 @@
     metadata: metadata,
   )
 
-  let configured_components = (
+  let components = (
     capitalize_first_letter: capitalize_first_letter,
     ending_for_gender: ending_for_gender,
-    equation: equation,
+    equation: (
+      body,
+      placement: none,
+      width: auto,
+    ) => equation(
+      body,
+      placement: placement,
+      width: width,
+      font_family_of_math_text: font_family_of_math_text,
+    ),
     format_figure: format_figure,
     format_table: format_table,
     foreign_language: foreign_language,
@@ -165,6 +172,8 @@
 
   (
     template: template,
-    components: configured_components,
+    components: components,
+    // This resolved, profile-bound scale remains internal to the profile configurators.
+    font_scale_of_heading_text: font_scale_of_heading_text,
   )
 }

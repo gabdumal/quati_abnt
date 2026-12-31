@@ -1,9 +1,7 @@
 // # Headings. Títulos.
 
-#import "../style.typ": factor_of_heading_block_margin_by_default
 #import "validation.typ": (
-  require_content, require_font_family, require_non_negative_length, require_non_negative_number, require_one_of,
-  require_positive_number, require_text_size,
+  require_content, require_font_family, require_non_negative_number, require_one_of, require_positive_integer,
 )
 
 // Register a PDF bookmark without adding a visible heading or reserving layout space.
@@ -18,58 +16,55 @@
   )[#body]
 }
 
-#let style_heading(
-  it,
-  heading_font_scale: none,
-  heading_emphasis: "uppercase",
-  font_size_of_active_text: none,
-  line_leading_of_active_flow: none,
-  paragraph_spacing_of_active_flow: none,
+#let style_heading_for_level(
+  level,
+  font_scale_of_heading_text: 1,
 ) = {
-  require_content(it, "it")
-  require_one_of(heading_emphasis, "heading_emphasis", ("uppercase", "larger"))
-  require_positive_number(heading_font_scale, "heading_font_scale")
-  require_text_size(font_size_of_active_text, "font_size_of_active_text")
-  require_non_negative_length(line_leading_of_active_flow, "line_leading_of_active_flow")
-  require_non_negative_length(paragraph_spacing_of_active_flow, "paragraph_spacing_of_active_flow")
+  require_positive_integer(level, "level")
+  require_one_of(font_scale_of_heading_text, "font_scale_of_heading_text", (1, 1.083333))
 
-  // Resolve heading dimensions from the active text flow so custom base sizes remain proportional.
-  let font_size_of_heading = font_size_of_active_text
+  let scale_of_heading_size = 1
   let font_weight_of_heading = "regular"
   let text_style_of_heading = "normal"
   let should_capitalize_heading = false
   let should_underline_heading = false
 
-  if it.level == 1 {
+  if level == 1 {
     font_weight_of_heading = "bold"
-    if heading_emphasis == "larger" {
-      font_size_of_heading = font_size_of_active_text * heading_font_scale
+    if font_scale_of_heading_text > 1 {
+      scale_of_heading_size = font_scale_of_heading_text
     } else {
       should_capitalize_heading = true
     }
-  } else if it.level == 2 {
-    if heading_emphasis == "larger" {
-      font_size_of_heading = font_size_of_active_text * heading_font_scale
+  } else if level == 2 {
+    if font_scale_of_heading_text > 1 {
+      scale_of_heading_size = font_scale_of_heading_text
     } else {
       should_capitalize_heading = true
     }
-  } else if it.level == 3 {
+  } else if level == 3 {
     font_weight_of_heading = "bold"
-  } else if it.level >= 5 {
+  } else if level >= 5 {
     text_style_of_heading = "italic"
   }
 
-  let scale_of_heading_text_size = font_size_of_heading / font_size_of_active_text
-  let line_leading_of_heading = scale_of_heading_text_size * line_leading_of_active_flow
-  let paragraph_spacing_of_heading = scale_of_heading_text_size * paragraph_spacing_of_active_flow
   (
-    font_size_of_heading,
-    line_leading_of_heading,
-    paragraph_spacing_of_heading,
+    scale_of_heading_size,
     should_capitalize_heading,
     font_weight_of_heading,
     text_style_of_heading,
     should_underline_heading,
+  )
+}
+
+#let style_heading(
+  it,
+  font_scale_of_heading_text: 1,
+) = {
+  require_content(it, "it")
+  style_heading_for_level(
+    it.level,
+    font_scale_of_heading_text: font_scale_of_heading_text,
   )
 }
 
@@ -86,36 +81,57 @@
   body
 }
 
+// Apply the level-one heading style to a visible title that is not a semantic heading element.
+#let format_primary_heading_text(
+  body,
+  font_scale_of_heading_text: 1,
+) = {
+  require_content(body, "body")
+  let (
+    scale_of_heading_size,
+    should_capitalize_heading,
+    font_weight_of_heading,
+    text_style_of_heading,
+    should_underline_heading,
+  ) = style_heading_for_level(
+    1,
+    font_scale_of_heading_text: font_scale_of_heading_text,
+  )
+
+  text(
+    size: scale_of_heading_size * 1em,
+    weight: font_weight_of_heading,
+    style: text_style_of_heading,
+    format_content_of_heading(
+      should_capitalize_heading: should_capitalize_heading,
+      should_underline_heading: should_underline_heading,
+      body,
+    ),
+  )
+}
+
 #let format_heading(
   it,
   font_family_of_highlighted_text: none,
-  heading_font_scale: none,
-  heading_emphasis: "uppercase",
-  heading_block_margin_scale: factor_of_heading_block_margin_by_default,
+  font_scale_of_heading_text: 1,
+  scale_of_margin_of_heading_block: none,
 ) = context {
   // NBR 14724:2024 §5.2.2 and NBR 6024:2012 §4.1(j) guide heading hierarchy and continuation-line alignment; the level-to-style mapping is a project convention.
   require_content(it, "it")
   require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
-  require_positive_number(heading_font_scale, "heading_font_scale")
-  require_one_of(heading_emphasis, "heading_emphasis", ("uppercase", "larger"))
-  require_non_negative_number(heading_block_margin_scale, "heading_block_margin_scale")
+  require_one_of(font_scale_of_heading_text, "font_scale_of_heading_text", (1, 1.083333))
+  require_non_negative_number(scale_of_margin_of_heading_block, "scale_of_margin_of_heading_block")
 
   set text(font: font_family_of_highlighted_text)
 
   let (
-    font_size_of_heading,
-    line_leading_of_heading,
-    paragraph_spacing_of_heading,
+    scale_of_heading_size,
     should_capitalize_heading,
     font_weight_of_heading,
     text_style_of_heading,
     should_underline_heading,
   ) = style_heading(
-    heading_font_scale: heading_font_scale,
-    heading_emphasis: heading_emphasis,
-    font_size_of_active_text: text.size,
-    line_leading_of_active_flow: par.leading,
-    paragraph_spacing_of_active_flow: par.spacing,
+    font_scale_of_heading_text: font_scale_of_heading_text,
     it,
   )
 
@@ -135,20 +151,16 @@
     it.body,
   )
 
-  // Project convention: reserve a relative margin above and below each heading, based on its own font size.
-  let block_margin_of_heading = font_size_of_heading * heading_block_margin_scale
+  // Project convention: heading margins follow the heading's own relative text size.
+  let block_margin_of_heading = scale_of_heading_size * scale_of_margin_of_heading_block * 1em
   block(
     above: block_margin_of_heading,
     below: block_margin_of_heading,
     width: 100%,
   )[
-    #set par(
-      leading: line_leading_of_heading,
-      spacing: paragraph_spacing_of_heading,
-      first-line-indent: 0pt,
-    )
+    #set par(first-line-indent: 0pt)
     #set text(
-      size: font_size_of_heading,
+      size: scale_of_heading_size * 1em,
       weight: font_weight_of_heading,
       style: text_style_of_heading,
     )

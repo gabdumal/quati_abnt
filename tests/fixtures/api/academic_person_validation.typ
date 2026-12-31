@@ -24,7 +24,6 @@
 )
 #print_examiner(
   advisor,
-  paragraph_spacing: 0pt,
 )
 
 #print_nature(

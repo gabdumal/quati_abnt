@@ -5,26 +5,21 @@
 #import "../../components/heading.typ": include_pre_textual_list_heading
 #import "../../components/page.typ": include_page_for_pre_textual_list
 #import "../../../common/components/validation.typ": (
-  require_boolean, require_content, require_font_family, require_one_of, require_positive_number,
+  require_boolean, require_content, require_font_family, require_one_of,
 )
 
 #let include_page_for_outline(
   title: "Sumário",
   font_family_of_highlighted_text: none,
-  heading_emphasis: "uppercase",
-  heading_font_scale: 1.083333,
+  font_scale_of_heading_text: 1,
   print_on_both_sides: false,
 ) = context {
   require_content(title, "title")
   require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
-  require_one_of(heading_emphasis, "heading_emphasis", ("uppercase", "larger"))
-  require_positive_number(heading_font_scale, "heading_font_scale")
+  require_one_of(font_scale_of_heading_text, "font_scale_of_heading_text", (1, 1.083333))
   require_boolean(print_on_both_sides, "print_on_both_sides")
 
-  let font_size_of_active_text = text.size
-  let line_leading_of_active_flow = par.leading
-  let paragraph_spacing_of_active_flow = par.spacing
-
+  // Outline entries inherit the profile's paragraph rhythm; relative em values follow each entry's text size.
   set text(font: font_family_of_highlighted_text)
 
   let outlined_headings = query(heading).filter(
@@ -32,37 +27,31 @@
   )
 
   let style_of_heading = heading_element => style_heading(
-    heading_emphasis: heading_emphasis,
-    heading_font_scale: heading_font_scale,
-    font_size_of_active_text: font_size_of_active_text,
-    line_leading_of_active_flow: line_leading_of_active_flow,
-    paragraph_spacing_of_active_flow: paragraph_spacing_of_active_flow,
+    font_scale_of_heading_text: font_scale_of_heading_text,
     heading_element,
   )
 
   let style_entry = (heading_element, body) => {
     let (
-      font_size_of_heading,
-      line_leading_of_heading,
-      paragraph_spacing_of_heading,
-      _,
+      scale_of_heading_size,
+      should_capitalize_heading,
       font_weight_of_heading,
       text_style_of_heading,
-      _,
+      should_underline_heading,
     ) = style_of_heading(heading_element)
 
     text(
       font: font_family_of_highlighted_text,
-      size: font_size_of_heading,
+      size: scale_of_heading_size * 1em,
       weight: font_weight_of_heading,
       style: text_style_of_heading,
     )[
-      #set par(
-        leading: line_leading_of_heading,
-        spacing: paragraph_spacing_of_heading,
-        first-line-indent: 0pt,
+      #set par(first-line-indent: 0pt)
+      #format_content_of_heading(
+        should_capitalize_heading: should_capitalize_heading,
+        should_underline_heading: should_underline_heading,
+        body,
       )
-      #body
     ]
   }
 
@@ -77,8 +66,6 @@
         ..counter(heading).at(heading_element.location()),
       )
       let (
-        _,
-        _,
         _,
         should_capitalize_heading,
         _,
@@ -99,8 +86,6 @@
   show outline.entry: it => {
     let heading_element = it.element
     let (
-      _,
-      _,
       _,
       should_capitalize_heading,
       _,

@@ -15,11 +15,9 @@
 #let apply_bibliography = quati_abnt_bibliography.apply
 
 
-// ## Links. Ligações.
-#let quati_abnt_links = quati-abnt.links.configure(
-  color: quati-abnt.links.style.color_of_hyperlinks,
-)
-#let apply_links = quati_abnt_links.apply
+// ## Quotes. Citações.
+#let quati_abnt_quotes = quati-abnt.quotes.configure()
+#let apply_quotes = quati_abnt_quotes.apply
 
 
 // ## Footnotes. Notas de rodapé.
@@ -27,12 +25,17 @@
 #let apply_footnotes = quati_abnt_footnotes.apply
 
 
+// ## Links. Ligações.
+#let quati_abnt_links = quati-abnt.links.configure(
+  color: quati-abnt.links.style.color_of_hyperlinks,
+)
+#let apply_links = quati_abnt_links.apply
+
+
 // ## Profile. Perfil.
 #let profile = quati-abnt.article.configure(
   // Choose `uppercase` or `larger` for the main heading treatment.
   heading_emphasis: "uppercase",
-  // Increase this ratio when `heading_emphasis` is `larger`.
-  heading_font_scale: 1.083333,
   // Set this value to false to omit page numbers from the header.
   page_numbering_enabled: true,
   // Uncomment an option to override its profile default.
@@ -42,8 +45,8 @@
   // font_family_of_math_text: "New Computer Modern",
   // font_family_of_math_equations: "New Computer Modern Math",
   // font_family_of_monospaced_text: "Liberation Mono",
-  // line_leading_of_body: 7.8pt,
-  // paragraph_spacing_of_body: 7.8pt,
-  // heading_block_margin_scale: 1,
+  // line_leading_of_body: 0.65em,
+  // paragraph_spacing_of_body: 0.65em,
+  // scale_of_margin_of_heading_block: 1,
 )
 #let template = profile.template

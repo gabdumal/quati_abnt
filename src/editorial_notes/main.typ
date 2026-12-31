@@ -134,6 +134,7 @@
   none
 }
 
+
 // ## Layout. Leiaute.
 #let merge_stroke_properties(incoming_stroke, previous_stroke) = stroke(
   cap: if incoming_stroke.cap == auto { previous_stroke.cap } else { incoming_stroke.cap },
@@ -208,6 +209,8 @@
       fill: fill,
       radius: 0.5em,
       stroke: stroke,
+      above: auto,
+      below: auto,
       {
         set text(font: font_family) if font_family != none
 

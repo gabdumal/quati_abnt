@@ -37,7 +37,6 @@
   require_content(separator_for_output, "separator")
 
   [
-    // CDC UFJF 2023 recommends uppercase, although it is optional.
     #organization.name
     #if institution != none [#separator_for_output #institution.name]
     #if department != none [#separator_for_output #department.name]

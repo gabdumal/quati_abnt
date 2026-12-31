@@ -6,7 +6,7 @@
 
 
 #let include_abstracts(
-  metadata: none,
+  metadata,
 ) = {
   require_dictionary_fields(metadata, "metadata", ("main_language", "foreign_languages"))
   validate_metadata(metadata, profile: "article")
@@ -15,6 +15,7 @@
     metadata_of_language: metadata.main_language,
     language_tag_of_main_language: metadata.main_language.language,
   )
+
   for foreign_language in metadata.foreign_languages {
     include_abstract(
       metadata_of_language: foreign_language,

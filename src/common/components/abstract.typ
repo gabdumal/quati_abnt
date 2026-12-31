@@ -4,10 +4,12 @@
 #import "document_metadata.typ": apply_language_to_content, metadata_for_language_tag
 #import "foreign_language.typ": foreign_language
 #import "validation.typ": require_array, require_content, require_dictionary_fields, require_string
+#import "../style.typ": paragraph_spacing_of_simple_text, spacing_equal_to_empty_line
 
 #let include_abstract(
   metadata_of_language: none,
   language_tag_of_main_language: none,
+  spacing_to_keywords: spacing_equal_to_empty_line,
 ) = context {
   require_dictionary_fields(
     metadata_of_language,
@@ -42,24 +44,24 @@
     heading(
       numbering: none,
       outlined: false,
-    )[#metadata_of_abstract.element_title],
+      metadata_of_abstract.element_title,
+    ),
     language_tag: metadata_of_language.language,
   )
 
   let content_of_abstract_with_keywords = [
     // NBR 6028:2021 §4.1.2: supply the abstract as one concise paragraph, without topic enumeration.
     #metadata_of_abstract.body
-    // NBR 6028:2021 §4.1.2 specifies abstract structure, not its line spacing; inherit the active profile.
-    #block(
-      above: auto,
-      below: auto,
+
+    // NBR 6028:2021 §4.1.2 specifies the abstract as one paragraph; the shared empty-line spacing separates it from the keyword paragraph.
+    #par(
+      first-line-indent: 0pt,
+      spacing: spacing_to_keywords,
     )[
-      #par(first-line-indent: 0pt)[
-        // Project convention: bold the keyword label; NBR 6028:2021 §4.1.7 prescribes its wording and punctuation, not its weight.
-        #text(weight: "bold")[#metadata_of_abstract.keywords_title:]
-        // NBR 6028:2021 §4.1.7: semicolon-separated keywords, ending in a period. Initial lowercase (except proper nouns and scientific names) is supplied by the author.
-        #metadata_of_abstract.keywords.join("; ").
-      ]
+      // Project convention: bold the keyword label; NBR 6028:2021 §4.1.7 prescribes its wording and punctuation, not its weight.
+      #text(weight: "bold")[#metadata_of_abstract.keywords_title:]
+      // NBR 6028:2021 §4.1.7: semicolon-separated keywords, ending in a period. Initial lowercase (except proper nouns and scientific names) is supplied by the author.
+      #metadata_of_abstract.keywords.join("; ").
     ]
   ]
 

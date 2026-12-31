@@ -1,5 +1,5 @@
 // # Document metadata. Metadados do documento.
-// Shared metadata contract for the article and academic-work profiles.
+// Shared language and complete document-metadata contracts for both profiles.
 
 #import "validation.typ": (
   fail_validation, require_array, require_content, require_dictionary, require_dictionary_fields, require_one_of,
@@ -144,12 +144,44 @@
 #let validate_metadata(metadata, profile: none) = {
   require_dictionary(metadata, "metadata")
   if profile != none { require_one_of(profile, "profile", ("article", "academic_work")) }
+  // Profile metadata extends the shared language bundle. Keep profile-specific
+  // objects strict while allowing shared helpers to inspect the full aggregate.
+  let language_metadata_fields = ("main_language", "foreign_languages")
+  let profile_metadata_fields = if profile == "article" {
+    ("authors",)
+  } else if profile == "academic_work" {
+    (
+      "authors",
+      "advisors",
+      "examination_committee",
+      "organization",
+      "institution",
+      "department",
+      "program",
+      "type_of_work",
+      "degree",
+      "degree_topic",
+      "area_of_concentration",
+      "address",
+      "year",
+      "volume_number",
+      "approval_date",
+      "custom_nature",
+    )
+  } else {
+    ()
+  }
+  let required_metadata_fields = language_metadata_fields + profile_metadata_fields
   require_dictionary_fields(
     metadata,
     "metadata",
-    ("main_language", "foreign_languages"),
-    allowed_fields: ("main_language", "foreign_languages"),
+    required_metadata_fields,
+    allowed_fields: if profile == none { none } else { required_metadata_fields },
   )
+
+  if profile == "article" or profile == "academic_work" {
+    require_array(metadata.authors, "metadata.authors", allow_empty: false)
+  }
 
   let metadata_of_main_language = validate_metadata_for_language(
     metadata.main_language,

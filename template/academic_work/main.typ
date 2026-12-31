@@ -3,7 +3,7 @@
 
 #import "packages.typ": *
 #import "components.typ": *
-#import "profile.typ": apply_bibliography, apply_footnotes, apply_links, template
+#import "profile.typ": apply_bibliography, apply_footnotes, apply_links, apply_quotes, template
 #import "data/data.typ": metadata_of_document
 #import "data/glossary.typ": all_glossary_entries
 
@@ -16,6 +16,7 @@
 // ## Template. Modelo.
 #show: apply_bibliography
 #show: apply_footnotes
+#show: apply_quotes
 #show: apply_links
 #show: template(
   metadata: metadata_of_document,

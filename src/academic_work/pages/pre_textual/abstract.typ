@@ -4,6 +4,7 @@
 #import "../../../common/components/abstract.typ": include_abstract
 #import "../../components/page.typ": suppress_page_number_for_page
 #import "../../../common/components/validation.typ": require_boolean
+#import "../../../common/style.typ": spacing_equal_to_empty_line
 
 #let include_page_for_abstract(
   metadata_of_language: none,
@@ -18,6 +19,7 @@
         #include_abstract(
           metadata_of_language: metadata_of_language,
           language_tag_of_main_language: language_tag_of_main_language,
+          spacing_to_keywords: spacing_equal_to_empty_line * 2,
         )
       ]
 

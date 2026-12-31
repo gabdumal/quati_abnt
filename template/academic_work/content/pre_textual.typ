@@ -2,31 +2,14 @@
 // NBR 14724:2024 §4.2.1.
 
 #import "../components.typ": *
-#import "../data/data.typ": (
-  address, advisors, approval_date, area_of_concentration, authors, custom_nature, degree, degree_topic,
-  examination_committee, institution, metadata_of_document, organization, program, type_of_work, volume_number, year,
-)
+#import "../data/data.typ": metadata_of_document
 #import "../data/glossary.typ": abbreviation_entries, symbol_entries
 
 
 // ## Title page. Folha de rosto.
 // NBR 14724:2024 §4.2.1.1.1.
 
-#include_page_for_title(
-  publication_address: address,
-  advisors: advisors,
-  area_of_concentration: area_of_concentration,
-  authors: authors,
-  metadata: metadata_of_document,
-  custom_nature: custom_nature,
-  topic: degree_topic,
-  degree: degree,
-  organization: organization,
-  program: program,
-  type_of_work: type_of_work,
-  volume_number: volume_number,
-  publication_year: year,
-)
+#include_page_for_title(metadata_of_document)
 
 
 // ## Cataloging-in-publication. Ficha catalográfica.
@@ -34,19 +17,7 @@
 
 // This is just an example for the cataloging in publication. When your institution provides you with the final file, you must use the command `include_page_for_custom_cataloging_in_publication`, filling it with the command `image` and with the path to the file. Then, remove the command `include_page_for_cataloging_in_publication` below.
 
-#include_page_for_cataloging_in_publication(
-  publication_address: address,
-  advisors: advisors,
-  authors: authors,
-  degree: degree,
-  metadata: metadata_of_document,
-  institution: institution,
-  organization: organization,
-  program: program,
-  type_of_work: type_of_work,
-  volume_number: volume_number,
-  publication_year: year,
-)
+#include_page_for_cataloging_in_publication(metadata_of_document)
 
 // If you have a file to import, use the command below.
 
@@ -66,23 +37,7 @@
 // ## Approval page. Folha de aprovação.
 // NBR 14724:2024 §4.2.1.3.
 
-#include_page_for_approval(
-  publication_address: address,
-  advisors: advisors,
-  approval_date: approval_date,
-  area_of_concentration: area_of_concentration,
-  authors: authors,
-  custom_nature: custom_nature,
-  topic: degree_topic,
-  degree: degree,
-  examination_committee: examination_committee,
-  metadata: metadata_of_document,
-  organization: organization,
-  program: program,
-  type_of_work: type_of_work,
-  volume_number: volume_number,
-  publication_year: year,
-)
+#include_page_for_approval(metadata_of_document)
 
 
 // ## Dedication. Dedicatória.

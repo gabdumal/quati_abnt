@@ -7,7 +7,9 @@
 // This typography context verifies that note paragraphs inherit indentation and spacing.
 #set par(first-line-indent: 0.6cm, spacing: 0.8em)
 
-#let (editorial_note, todo_note) = quati-abnt.editorial_notes.configure()
+#let notes = quati-abnt.editorial_notes.configure()
+#let editorial_note = notes.components.editorial_note
+#let todo_note = notes.components.todo_note
 
 = Configuração padrão
 

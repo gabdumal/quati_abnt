@@ -2,15 +2,13 @@
 // NBR 14724:2024 §4.2.1.3.
 
 #import "../../common/components/text.typ": capitalize_first_letter
-#import "../../common/components/validation.typ": (
-  require_content, require_dictionary_fields, require_non_negative_length, require_optional_one_of,
-)
+#import "../../common/components/validation.typ": require_content, require_dictionary_fields, require_optional_one_of
 #import "../components/people.typ": name_fields_of_person, print_person
+#import "../style.typ": line_leading_of_simple_text, paragraph_spacing_of_simple_text
 
 #let print_examiner(
   examiner,
   role: none,
-  paragraph_spacing: none,
 ) = {
   require_dictionary_fields(
     examiner,
@@ -30,13 +28,15 @@
     require_optional_one_of(examiner.organization.gender, "examiner.organization.gender", ("m", "f"))
   }
   if role != none { require_content(role, "role") }
-  require_non_negative_length(paragraph_spacing, "paragraph_spacing")
 
   block(
-    above: 1.5cm,
+    above: 1.25cm,
   )[
-    #block(below: paragraph_spacing)[#line(length: 100%)]
-    #par()[
+    #block(below: auto)[#line(length: 100%)]
+    #par(
+      leading: line_leading_of_simple_text,
+      spacing: paragraph_spacing_of_simple_text,
+    )[
       #examiner.prefix
       #print_person(
         name_fields_of_person(

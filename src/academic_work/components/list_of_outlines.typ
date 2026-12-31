@@ -6,6 +6,7 @@
   require_any_type, require_boolean, require_content, require_font_family,
 )
 
+
 #let format_entry_of_outline(it) = {
   require_content(it, "it")
   block(above: auto, below: auto)[
@@ -18,6 +19,7 @@
     )
   ]
 }
+
 
 #let include_list_of_outlines(
   title: none,
@@ -45,3 +47,31 @@
 
   outline(title: none, target: target)
 }
+
+
+// ## List of figures. Lista de ilustrações.
+// NBR 14724:2024 §4.2.1.9: items follow document order and show the specific name, dash, title, and page.
+// The project keeps illustration kinds in one list unless separate lists are needed.
+
+#let include_list_of_figures(
+  title: "Lista de ilustrações",
+  font_family_of_common_text: none,
+) = include_list_of_outlines(
+  title: title,
+  target: figure,
+  exclude_tables: true,
+  font_family_of_common_text: font_family_of_common_text,
+)
+
+
+// # List of tables. Lista de tabelas.
+// NBR 14724:2024 §4.2.1.10: each item shows “Tabela”, its sequence number, a dash, title, and page.
+
+#let include_list_of_tables(
+  title: "Lista de tabelas",
+  font_family_of_common_text: none,
+) = include_list_of_outlines(
+  title: title,
+  target: figure.where(kind: table),
+  font_family_of_common_text: font_family_of_common_text,
+)

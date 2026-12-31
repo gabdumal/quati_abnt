@@ -70,7 +70,7 @@ footnotes, or typography. The smoke suite is only a compilation check.
 ## Typst source conventions
 
 Use object-first names for variables, parameters, and public functions, adding
-qualifiers after prepositions (for example, `font_size_of_heading`,
+qualifiers after prepositions (for example, `font_size_of_smaller_text`,
 `metadata_for_language_tag`, and `format_figure`). Prefer this
 order when renaming existing identifiers. Do not repeat a component's context
 in its parameters when it is already clear from the function name. Prefer
@@ -168,9 +168,8 @@ basic sequence: put `#show: make-glossary` before any `@key` reference, call
 component owns the visible layout, `print-glossary(entries, invisible: true)`
 creates Glossarium's reference targets without displaying its glossary entries.
 The academic-work abbreviation and symbol lists use that invisible mode and
-then render their rows with a three-column grid: label, right-aligned em dash,
-and meaning. The ABNT examples prescribe the dash as separator but not its
-horizontal alignment; right alignment is a Quati typographic convention.
+then render their rows with a two-column grid: label and meaning. The columns
+align directly; the renderer does not insert an em dash or another separator.
 
 ## Language-aware text and titles
 

@@ -1,19 +1,18 @@
 // # Academic-work profile configuration. Configuração do perfil de trabalho acadêmico.
 
 #import "../common/style.typ": (
-  bottom_margin_of_page, factor_of_heading_block_margin_by_default, font_family_of_math_equations,
-  font_family_of_math_text, font_family_of_monospaced_text, font_family_of_sans_serif_text, font_family_of_serif_text,
-  inner_margin_of_page, outer_margin_of_page, paper_format_of_page, top_margin_of_page,
+  base_font_size_by_default, bottom_margin_of_page, font_family_of_math_equations, font_family_of_math_text,
+  font_family_of_monospaced_text, font_family_of_sans_serif_text, font_family_of_serif_text, inner_margin_of_page,
+  outer_margin_of_page, paper_format_of_page, top_margin_of_page,
 )
 #import "../common/template.typ": configure as configure_common
 #import "../common/components/document_metadata.typ": validate_metadata
 #import "../common/components/validation.typ": (
   require_boolean, require_content, require_font_family, require_non_negative_length, require_non_negative_number,
-  require_one_of, require_positive_integer, require_positive_number, require_text_size,
+  require_one_of, require_positive_integer, require_text_size,
 )
 #import "style.typ": (
-  base_font_size_by_default, factor_of_line_leading_of_body_by_default, factor_of_paragraph_spacing_of_body_by_default,
-  font_scale_of_larger_text,
+  line_leading_of_body_by_default, paragraph_spacing_of_body_by_default, scale_of_margin_of_heading_block_by_default,
 )
 #import "components/epigraph.typ": include_epigraph
 #import "components/examiner.typ" as examiner_component
@@ -25,8 +24,9 @@
 #import "pages/pre_textual/abstract.typ": include_page_for_abstract
 #import "pages/pre_textual/acknowledgments.typ": include_page_for_acknowledgments
 #import "pages/pre_textual/approval_page.typ": include_page_for_approval
-#import "pages/pre_textual/cataloging_in_publication.typ": include_page_for_cataloging_in_publication
-#import "pages/pre_textual/custom_cataloging_in_publication.typ": include_page_for_custom_cataloging_in_publication
+#import "pages/pre_textual/cataloging_in_publication.typ": (
+  include_page_for_cataloging_in_publication, include_page_for_custom_cataloging_in_publication,
+)
 #import "pages/pre_textual/dedication.typ": include_page_for_dedication
 #import "pages/pre_textual/epigraph.typ": include_page_for_epigraph
 #import "pages/pre_textual/errata.typ": include_page_for_errata
@@ -45,11 +45,10 @@
   font_family_of_math_text: font_family_of_math_text,
   font_family_of_math_equations: font_family_of_math_equations,
   font_family_of_monospaced_text: font_family_of_monospaced_text,
-  line_leading_of_body: none,
-  paragraph_spacing_of_body: none,
+  line_leading_of_body: line_leading_of_body_by_default,
+  paragraph_spacing_of_body: paragraph_spacing_of_body_by_default,
   heading_emphasis: "uppercase",
-  heading_font_scale: font_scale_of_larger_text,
-  heading_block_margin_scale: factor_of_heading_block_margin_by_default,
+  scale_of_margin_of_heading_block: scale_of_margin_of_heading_block_by_default,
   print_on_both_sides: false,
   first_page_number: 1,
   page_numbering_enabled: false,
@@ -64,22 +63,10 @@
   require_boolean(print_on_both_sides, "print_on_both_sides")
   require_positive_integer(first_page_number, "first_page_number")
   require_boolean(page_numbering_enabled, "page_numbering_enabled")
-  require_positive_number(heading_font_scale, "heading_font_scale")
-  require_non_negative_number(heading_block_margin_scale, "heading_block_margin_scale")
+  require_non_negative_number(scale_of_margin_of_heading_block, "scale_of_margin_of_heading_block")
 
-  if line_leading_of_body == none {
-    line_leading_of_body = base_font_size * factor_of_line_leading_of_body_by_default
-  }
-  if paragraph_spacing_of_body == none {
-    paragraph_spacing_of_body = base_font_size * factor_of_paragraph_spacing_of_body_by_default
-  }
   require_non_negative_length(line_leading_of_body, "line_leading_of_body")
   require_non_negative_length(paragraph_spacing_of_body, "paragraph_spacing_of_body")
-
-  let font_size_of_larger_text = base_font_size * heading_font_scale
-  let scale_of_larger_text = font_size_of_larger_text / base_font_size
-  let line_leading_of_larger_text = line_leading_of_body * scale_of_larger_text
-  let paragraph_spacing_of_larger_text = paragraph_spacing_of_body * scale_of_larger_text
 
   let common_configuration = configure_common(
     line_leading_of_body: line_leading_of_body,
@@ -90,14 +77,14 @@
     font_family_of_math_text: font_family_of_math_text,
     font_family_of_math_equations: font_family_of_math_equations,
     font_family_of_monospaced_text: font_family_of_monospaced_text,
-    heading_font_scale: heading_font_scale,
     heading_emphasis: heading_emphasis,
-    heading_block_margin_scale: heading_block_margin_scale,
+    scale_of_margin_of_heading_block: scale_of_margin_of_heading_block,
     content_before_heading: pagebreak_before_primary_heading.with(
       print_on_both_sides: print_on_both_sides,
     ),
   )
   let common_configuration_template = common_configuration.template
+  let font_scale_of_heading_text = common_configuration.font_scale_of_heading_text
 
   let template = (metadata: none) => doc => {
     require_content(doc, "doc")
@@ -155,17 +142,12 @@
     ),
     include_page_for_approval: include_page_for_approval.with(
       font_family_of_highlighted_text: font_family_of_highlighted_text,
-      heading_emphasis: heading_emphasis,
-      font_size_of_larger_text: font_size_of_larger_text,
-      line_leading_of_larger_text: line_leading_of_larger_text,
-      paragraph_spacing_of_larger_text: paragraph_spacing_of_larger_text,
-      paragraph_spacing_of_body: paragraph_spacing_of_body,
+      font_scale_of_heading_text: font_scale_of_heading_text,
       print_on_both_sides: print_on_both_sides,
     ),
     include_page_for_outline: include_page_for_outline.with(
       font_family_of_highlighted_text: font_family_of_highlighted_text,
-      heading_emphasis: heading_emphasis,
-      heading_font_scale: heading_font_scale,
+      font_scale_of_heading_text: font_scale_of_heading_text,
       print_on_both_sides: print_on_both_sides,
     ),
     include_page_for_list_of_figures: include_page_for_list_of_figures.with(
@@ -206,8 +188,12 @@
     common_configuration.components
       + (
         include_epigraph: include_epigraph,
-        print_examiner: examiner_component.print_examiner.with(
-          paragraph_spacing: paragraph_spacing_of_body,
+        print_examiner: (
+          examiner,
+          role: none,
+        ) => examiner_component.print_examiner(
+          examiner,
+          role: role,
         ),
         print_people: print_people,
         print_person: print_person,

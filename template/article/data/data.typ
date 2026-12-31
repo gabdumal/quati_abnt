@@ -1,6 +1,8 @@
-// # Academic Work Metadata. Metadados para Trabalho Acadêmico.
+// # Article Metadata. Metadados para Artigo.
+
+
 // Language tags use the supported language[-Script][-REGION] form, e.g. pt-BR or en-US.
-#let metadata_of_document = (
+#let metadata_of_document_by_language = (
   main_language: (
     language: "pt-BR",
     document_title: (
@@ -59,4 +61,10 @@
       E-mail: #link("mailto:alice@email.com").
     ],
   ),
+)
+
+// Complete document metadata.
+#let metadata_of_document = (
+  ..metadata_of_document_by_language,
+  authors: authors,
 )

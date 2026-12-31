@@ -3,9 +3,11 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 // The configuration order matches the article and academic-work profiles: the links module is configured first, followed by the bibliography transformer.
-#show: quati-abnt.links.configure()
-#let (apply_bibliography, cite_in_prose) = quati-abnt.bibliography.configure()
-#show: apply_bibliography
+#let links = quati-abnt.links.configure()
+#show: links.apply
+#let bibliography = quati-abnt.bibliography.configure()
+#show: bibliography.apply
+#let cite_in_prose = bibliography.components.cite_in_prose
 
 #set page(paper: "a4", margin: 1cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")

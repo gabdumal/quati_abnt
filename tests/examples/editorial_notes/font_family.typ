@@ -7,12 +7,14 @@
 // This explicit typographic context verifies that changing the note font family does not alter paragraph indentation or spacing.
 #set par(first-line-indent: 0.6cm, spacing: 0.8em)
 
-#let (editorial_note: sans_editorial_note) = quati-abnt.editorial_notes.configure(
+#let sans_notes = quati-abnt.editorial_notes.configure(
   font_family: "Liberation Sans",
 )
-#let (editorial_note: mono_editorial_note) = quati-abnt.editorial_notes.configure(
+#let sans_editorial_note = sans_notes.components.editorial_note
+#let mono_notes = quati-abnt.editorial_notes.configure(
   font_family: "Liberation Mono",
 )
+#let mono_editorial_note = mono_notes.components.editorial_note
 
 = Configuração independente da família tipográfica
 

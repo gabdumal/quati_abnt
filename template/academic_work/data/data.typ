@@ -1,6 +1,8 @@
 // # Academic Work Metadata. Metadados para Trabalho Acadêmico.
+
+
 // Language tags use the supported language[-Script][-REGION] form, e.g. pt-BR or en-US.
-#let metadata_of_document = (
+#let metadata_of_document_by_language = (
   main_language: (
     language: "pt-BR",
     document_title: (
@@ -283,3 +285,24 @@
   //   Trabalho apresentado ao Bacharelado em Sistemas de Informação da Universidade Federal de Juiz de Fora como requisito parcial para a aprovação na disciplina de Sistemas de Apoio à Decisão.
   // ]
 }
+
+// Complete document metadata.
+#let metadata_of_document = (
+  ..metadata_of_document_by_language,
+  authors: authors,
+  advisors: advisors,
+  examination_committee: examination_committee,
+  organization: organization,
+  institution: institution,
+  department: department,
+  program: program,
+  type_of_work: type_of_work,
+  degree: degree,
+  degree_topic: degree_topic,
+  area_of_concentration: area_of_concentration,
+  address: address,
+  year: year,
+  volume_number: volume_number,
+  approval_date: approval_date,
+  custom_nature: custom_nature,
+)

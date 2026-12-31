@@ -5,6 +5,7 @@
 #set page(paper: "a4", margin: 1cm)
 #set text(font: "Liberation Serif", size: 14pt, lang: "pt", region: "BR")
 
+#let notes = quati-abnt.editorial_notes.configure()
 #let (
   editorial_note,
   create_status_note,
@@ -13,7 +14,7 @@
   done_note,
   open_discussion_note,
   closed_discussion_note,
-) = quati-abnt.editorial_notes.configure()
+) = notes.components
 
 #let review_note = (
   prefixes: none,

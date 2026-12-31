@@ -3,7 +3,9 @@
 
 #import "../../../common/components/gender.typ": ending_for_gender
 #import "../../../common/components/title.typ": print_title
-#import "../../../common/style.typ": font_size_of_smaller_text, line_leading_of_smaller_text
+#import "../../../common/style.typ": (
+  font_size_of_smaller_text, line_leading_of_simple_text, paragraph_spacing_of_simple_text,
+)
 #import "../../components/advisors.typ": role_of_advisor
 #import "../../components/examiner.typ": print_examiner
 #import "../../components/nature.typ": print_nature
@@ -12,91 +14,86 @@
 #import "../../../common/components/document_metadata.typ": validate_metadata
 #import "../../../common/components/validation.typ": (
   require_array, require_boolean, require_content, require_dictionary, require_dictionary_fields, require_font_family,
-  require_non_negative_length, require_one_of, require_optional_content, require_optional_one_of, require_text_size,
+  require_one_of, require_optional_content, require_optional_one_of,
 )
 
 #let include_page_for_approval(
-  authors: none,
-  metadata: none,
-  volume_number: none,
-  organization: none,
-  program: none,
-  type_of_work: none,
-  degree: none,
-  topic: none,
-  area_of_concentration: none,
-  advisors: none,
-  examination_committee: none,
-  publication_address: none,
-  publication_year: none,
-  custom_nature: none,
-  approval_date: none,
+  metadata,
   font_family_of_highlighted_text: none,
-  heading_emphasis: "uppercase",
-  font_size_of_larger_text: none,
-  line_leading_of_larger_text: none,
-  paragraph_spacing_of_larger_text: none,
-  paragraph_spacing_of_body: none,
+  font_scale_of_heading_text: 1,
   print_on_both_sides: false,
 ) = context {
   require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
-  require_one_of(heading_emphasis, "heading_emphasis", ("uppercase", "larger"))
-  require_text_size(font_size_of_larger_text, "font_size_of_larger_text")
-  require_non_negative_length(line_leading_of_larger_text, "line_leading_of_larger_text")
-  require_non_negative_length(paragraph_spacing_of_larger_text, "paragraph_spacing_of_larger_text")
-  require_non_negative_length(paragraph_spacing_of_body, "paragraph_spacing_of_body")
+  require_one_of(font_scale_of_heading_text, "font_scale_of_heading_text", (1, 1.083333))
   require_boolean(print_on_both_sides, "print_on_both_sides")
-  require_array(authors, "authors", allow_empty: false)
+  let paragraph_spacing_of_body = par.spacing
   require_dictionary(metadata, "metadata")
   validate_metadata(metadata, profile: "academic_work")
-  require_dictionary_fields(organization, "organization", ("name",), allowed_fields: ("name", "gender"))
-  require_content(organization.name, "organization.name")
+
+  let authors = metadata.authors
+  let volume_number = metadata.volume_number
+  let organization = metadata.organization
+  let program = metadata.program
+  let type_of_work = metadata.type_of_work
+  let degree = metadata.degree
+  let topic = metadata.degree_topic
+  let area_of_concentration = metadata.area_of_concentration
+  let advisors = metadata.advisors
+  let examination_committee = metadata.examination_committee
+  let publication_address = metadata.address
+  let publication_year = metadata.year
+  let custom_nature = metadata.custom_nature
+  let approval_date = metadata.approval_date
+
+  require_array(authors, "metadata.authors", allow_empty: false)
+  require_dictionary_fields(organization, "metadata.organization", ("name",), allowed_fields: ("name", "gender"))
+  require_content(organization.name, "metadata.organization.name")
   if custom_nature == none {
-    require_one_of(organization.at("gender", default: none), "organization.gender", ("m", "f"))
+    require_one_of(organization.at("gender", default: none), "metadata.organization.gender", ("m", "f"))
   } else if "gender" in organization {
-    require_optional_one_of(organization.gender, "organization.gender", ("m", "f"))
+    require_optional_one_of(organization.gender, "metadata.organization.gender", ("m", "f"))
   }
-  require_dictionary_fields(type_of_work, "type_of_work", ("gender",), allowed_fields: ("name", "gender"))
-  require_one_of(type_of_work.gender, "type_of_work.gender", ("m", "f"))
-  if "name" in type_of_work { require_optional_content(type_of_work.name, "type_of_work.name") }
-  require_array(advisors, "advisors", allow_empty: false)
-  require_array(examination_committee, "examination_committee")
-  require_content(publication_address, "publication_address")
-  require_content(publication_year, "publication_year")
+  require_dictionary_fields(type_of_work, "metadata.type_of_work", ("gender",), allowed_fields: ("name", "gender"))
+  require_one_of(type_of_work.gender, "metadata.type_of_work.gender", ("m", "f"))
+  if "name" in type_of_work { require_optional_content(type_of_work.name, "metadata.type_of_work.name") }
+  require_array(advisors, "metadata.advisors", allow_empty: false)
+  require_array(examination_committee, "metadata.examination_committee")
+  require_content(publication_address, "metadata.address")
+  require_content(publication_year, "metadata.year")
   require_dictionary_fields(
     approval_date,
-    "approval_date",
+    "metadata.approval_date",
     ("day", "month", "year"),
     allowed_fields: ("day", "month", "year"),
   )
   for date_field_name in ("day", "month", "year") {
-    require_content(approval_date.at(date_field_name, default: none), "approval_date." + date_field_name)
+    require_content(approval_date.at(date_field_name, default: none), "metadata.approval_date." + date_field_name)
   }
-  if volume_number != none { require_content(volume_number, "volume_number") }
-  if area_of_concentration != none { require_content(area_of_concentration, "area_of_concentration") }
-  if custom_nature != none { require_content(custom_nature, "custom_nature") }
+  if volume_number != none { require_content(volume_number, "metadata.volume_number") }
+  if area_of_concentration != none { require_content(area_of_concentration, "metadata.area_of_concentration") }
+  if custom_nature != none { require_content(custom_nature, "metadata.custom_nature") }
   if program != none {
-    require_dictionary_fields(program, "program", ("name", "gender"), allowed_fields: ("name", "gender"))
-    require_content(program.name, "program.name")
-    require_one_of(program.gender, "program.gender", ("m", "f"))
+    require_dictionary_fields(program, "metadata.program", ("name", "gender"), allowed_fields: ("name", "gender"))
+    require_content(program.name, "metadata.program.name")
+    require_one_of(program.gender, "metadata.program.gender", ("m", "f"))
   }
   if degree != none {
-    require_dictionary_fields(degree, "degree", ("name", "title"), allowed_fields: ("name", "title"))
-    require_content(degree.name, "degree.name")
+    require_dictionary_fields(degree, "metadata.degree", ("name", "title"), allowed_fields: ("name", "title"))
+    require_content(degree.name, "metadata.degree.name")
     require_dictionary_fields(
       degree.title,
-      "degree.title",
+      "metadata.degree.title",
       ("masculine", "feminine"),
       allowed_fields: ("masculine", "feminine"),
     )
-    require_content(degree.title.masculine, "degree.title.masculine")
-    require_content(degree.title.feminine, "degree.title.feminine")
+    require_content(degree.title.masculine, "metadata.degree.title.masculine")
+    require_content(degree.title.feminine, "metadata.degree.title.feminine")
   }
-  if topic != none { require_content(topic, "topic") }
+  if topic != none { require_content(topic, "metadata.degree_topic") }
   if custom_nature == none {
-    require_dictionary_fields(program, "program", ("name", "gender"), allowed_fields: ("name", "gender"))
-    require_dictionary_fields(degree, "degree", ("name", "title"), allowed_fields: ("name", "title"))
-    require_content(topic, "topic")
+    require_dictionary_fields(program, "metadata.program", ("name", "gender"), allowed_fields: ("name", "gender"))
+    require_dictionary_fields(degree, "metadata.degree", ("name", "title"), allowed_fields: ("name", "title"))
+    require_content(topic, "metadata.degree_topic")
   }
 
   suppress_page_number_for_page(
@@ -104,13 +101,12 @@
       #page()[
         // The approval page has no title or section numbering.
         #set align(center)
-        #set par(spacing: 0pt)
         #set text(
           font: font_family_of_highlighted_text,
         )
 
         // Authors.
-        #strong[
+        #text(weight: "bold")[
           #print_people(authors)
         ]
 
@@ -136,8 +132,8 @@
               size: font_size_of_smaller_text,
             )
             #set par(
-              leading: line_leading_of_smaller_text,
-              spacing: 0pt,
+              leading: line_leading_of_simple_text,
+              spacing: paragraph_spacing_of_simple_text,
             )
             #if custom_nature != none [
               #custom_nature
@@ -168,24 +164,21 @@
         #v(0.25fr)
 
         // Examination committee.
-        #[
-          #set text(weight: "bold")
-          #let examination_committee_heading = [Banca examinadora]
+        #set par(spacing: paragraph_spacing_of_body)
+        #let examination_committee_heading = [Banca examinadora]
 
-          #if heading_emphasis == "larger" {
-            set par(
-              leading: line_leading_of_larger_text,
-              spacing: paragraph_spacing_of_larger_text,
-            )
-            text(
-              size: font_size_of_larger_text,
-              examination_committee_heading,
-            )
-          } else {
-            upper(examination_committee_heading)
-          }
-
-        ]
+        #if font_scale_of_heading_text > 1 {
+          text(
+            size: font_scale_of_heading_text * 1em,
+            weight: "bold",
+            examination_committee_heading,
+          )
+        } else {
+          text(
+            weight: "bold",
+            upper(examination_committee_heading),
+          )
+        }
 
         #let advisor_is_first_in_committee = true
         #for advisor_record in advisors {
@@ -195,7 +188,6 @@
               gender: advisor_record.gender,
               co_advisor: not advisor_is_first_in_committee,
             ),
-            paragraph_spacing: paragraph_spacing_of_body,
           )
           advisor_is_first_in_committee = false
         }
@@ -203,7 +195,6 @@
           print_examiner(
             examiner_record,
             role: none,
-            paragraph_spacing: paragraph_spacing_of_body,
           )
         }
       ]

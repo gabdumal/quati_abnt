@@ -3,8 +3,10 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 // The configuration order matches both document profiles.
-#show: quati-abnt.links.configure(color: red)
-#show: quati-abnt.footnotes.configure()
+#let links = quati-abnt.links.configure(color: red)
+#show: links.apply
+#let footnotes = quati-abnt.footnotes.configure()
+#show: footnotes.apply
 
 #set page(paper: "a4", margin: 1cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")

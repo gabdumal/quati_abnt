@@ -1,8 +1,9 @@
 # Templates and document metadata
 
-The package provides two independent templates. Both use the same structured
-language metadata; the academic-work template adds the institutional and
-examination information required for its front matter.
+The package provides two independent templates. Both use the same complete
+`metadata_of_document` object. The article profile combines language metadata
+and its author array; the academic-work profile also combines the institutional,
+examination, degree, and publication information required by its front matter.
 
 ## Create and organize a document
 
@@ -40,13 +41,13 @@ article/
 The academic-work project follows the same pattern with additional
 pre-textual pages. Remove the template directory you do not use.
 
-## Shared language metadata
+## Document metadata
 
-Define `metadata_of_document` in `data/data.typ`. Each language entry groups its
-title and abstract so translations cannot become misaligned:
+Define `metadata_of_document_by_language` in `data/data.typ`. Each language
+entry groups its title and abstract so translations cannot become misaligned:
 
 ```typst
-#let metadata_of_document = (
+#let metadata_of_document_by_language = (
   main_language: (
     language: "pt-BR",
     document_title: (
@@ -82,6 +83,44 @@ Each language bundle has exactly three top-level fields: `language`,
 `document_title`, and `abstract`. The title has `text` and optional `subtitle`;
 the abstract has `element_title`, `body`, `keywords_title`, and a non-empty
 `keywords` array. Use `foreign_languages: ()` when no translation is required.
+
+After defining the individual data variables, finish the file by creating
+`metadata_of_document`. It combines `metadata_of_document_by_language` with
+all other variables from that file. For the article profile, the aggregate
+includes `authors`. For academic work, it also includes `advisors`,
+`examination_committee`, `organization`, `institution`, `department`,
+`program`, `type_of_work`, `degree`, `degree_topic`, `area_of_concentration`,
+`address`, `year`, `volume_number`, `approval_date`, and `custom_nature`.
+
+Pass this same complete object to the profile template and to page components
+that need document-wide information. Those pages read the fields they need from
+`metadata`; callers no longer need to import and pass each author,
+institutional, or publication variable separately. Components that operate on
+one language continue to receive that language's bundle. The article aggregate
+ends with `authors: authors`; the academic-work aggregate adds the other
+variables in its data file, for example:
+
+```typst
+#let metadata_of_document = (
+  ..metadata_of_document_by_language,
+  authors: authors,
+  advisors: advisors,
+  examination_committee: examination_committee,
+  organization: organization,
+  institution: institution,
+  department: department,
+  program: program,
+  type_of_work: type_of_work,
+  degree: degree,
+  degree_topic: degree_topic,
+  area_of_concentration: area_of_concentration,
+  address: address,
+  year: year,
+  volume_number: volume_number,
+  approval_date: approval_date,
+  custom_nature: custom_nature,
+)
+```
 
 Language tags use the supported subset
 `language[-Script][-REGION]`, such as `pt-BR`, `en`, and `zh-Hant-TW`. Tags are
@@ -129,28 +168,43 @@ abstract; translated title-and-abstract bundles are optional. The generated
 settings:
 
 - `base_font_size`: document text size, 12 pt by default.
-- `font_family_of_common_text`, `font_family_of_highlighted_text`,
-  `font_family_of_math_text`, and `font_family_of_monospaced_text`: typefaces
-  for each text context.
+- `font_family_of_common_text`: the typeface for body copy and most content.
+- `font_family_of_highlighted_text`: the typeface for the main title, author
+  list, and headings. In `academic_work`, it also styles the cover, title page,
+  cataloging-in-publication page, and approval page.
+- `font_family_of_math_equations`: the typeface for native Typst
+  `math.equation` elements.
+- `font_family_of_math_text`: the typeface for the package's custom
+  `equation` component.
+- `font_family_of_monospaced_text`: the typeface for code and raw text.
 - `line_leading_of_body` and `paragraph_spacing_of_body`: independent lengths
   for the gap between lines within a paragraph and between paragraphs. Their
-  defaults scale with `base_font_size` and use the profile's simple-spacing
-  convention.
+  defaults are relative to the active text size: `0.65em` in `article` and
+  `0.975em` in `academic_work`. Use `em` for overrides when the rhythm should
+  scale with `base_font_size` (12 pt by default).
 - `heading_emphasis`: `"uppercase"` or `"larger"`.
-- `heading_font_scale`: relative size used when `heading_emphasis` is
-  `"larger"`.
-- `heading_block_margin_scale`: heading block margin as a multiple of the
+- `scale_of_margin_of_heading_block`: heading block margin as a multiple of the
   heading's own font size.
 - `page_numbering_enabled`: show page numbers in the header.
 
-For example, choose larger headings with:
+After validating `heading_emphasis`, the profile resolves the internal
+`font_scale_of_heading_text`: it is `1` for the default `"uppercase"` treatment
+and `1.083333` for `"larger"`. This calculated ratio is kept in the internal
+configuration; it is not a public numeric option or a fixed constant in
+`common/style.typ`. `font_scale_of_smaller_text` remains an independent shared
+ratio. The `highlighted_text` role also remains independent of heading size.
+The article's visible main- and translated-language titles are ordinary text
+rather than semantic section headings, but use the same level-one heading
+typography: bold uppercase at scale `1`, or bold at scale `1.083333` when
+`heading_emphasis: "larger"`. The `authors` array is part of
+`metadata_of_document`; the opening component reads it from that object.
+Choose larger headings without supplying a numeric scale:
 
 ```typst
 #import "packages.typ": quati-abnt
 
 #let profile = quati-abnt.article.configure(
   heading_emphasis: "larger",
-  heading_font_scale: 1.12,
 )
 ```
 

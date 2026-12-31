@@ -4,7 +4,8 @@
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
-#show: quati-abnt.quotes.configure()
+#let quotes = quati-abnt.quotes.configure()
+#show: quotes.apply
 
 #let profile = quati-abnt.academic_work.configure()
 #let include_epigraph = profile.components.include_epigraph
