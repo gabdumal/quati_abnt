@@ -83,13 +83,12 @@
         #if (counter(figure.where(kind: image)).final().first() > 0) [: il.]
         #parbreak()#linebreak()
 
-        #let advisor_is_first_in_list = true
         #for advisor_record in advisors {
           [
             #capitalize_first_letter(
               role_of_advisor(
                 gender: advisor_record.gender,
-                co_advisor: not advisor_is_first_in_list,
+                is_co_advisor: advisor_record.is_co_advisor,
               ),
             ):
             #print_person(
@@ -100,7 +99,6 @@
             )
             #parbreak()
           ]
-          advisor_is_first_in_list = false
         }
 
         #type_of_work.name
@@ -129,7 +127,7 @@
               name_fields_of_person(advisor_record, validation_path: "metadata.advisors"),
               surname_first: true,
             ),
-            #if cataloging_note_number > 1 { "co" }orient.
+            #if advisor_record.is_co_advisor { "co" }orient.
           ]
           cataloging_note_number += 1
         }

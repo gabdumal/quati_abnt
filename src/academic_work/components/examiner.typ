@@ -14,7 +14,7 @@
     examiner,
     "examiner",
     ("first_name", "last_name", "prefix", "organization"),
-    allowed_fields: ("first_name", "middle_name", "last_name", "prefix", "organization", "gender"),
+    allowed_fields: ("first_name", "middle_name", "last_name", "prefix", "organization", "gender", "is_co_advisor"),
   )
   require_content(examiner.prefix, "examiner.prefix")
   require_dictionary_fields(

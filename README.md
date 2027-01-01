@@ -88,19 +88,25 @@ together:
 
 The file then defines the other document values as separate variables. At its
 end, `metadata_of_document` combines the language bundle with every other
-variable defined in that file. The article profile uses this pattern:
+variable defined in that file. Both profiles require a publication `year`; the
+article profile uses this pattern:
 
 ```typst
+#let year = [2026]
+
 #let metadata_of_document = (
   ..metadata_of_document_by_language,
   authors: authors,
+  year: year,
 )
 ```
 
 The academic-work profile adds advisors, the examination committee,
 institutional information, degree information, publication details, and the
-approval date to the same aggregate. The profile template and page components
-that need document-wide information receive this complete object; components
+approval date to the same aggregate. Each advisor record must include the
+`is_co_advisor` boolean; its role is independent of its position in the array.
+The profile template and page components that need document-wide information
+receive this complete object; components
 that operate on one language continue to receive that language's bundle.
 
 Add, remove, or reorder complete entries in `foreign_languages` to manage

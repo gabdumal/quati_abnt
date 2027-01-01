@@ -36,17 +36,18 @@ Esta é a @seção:introdução, de introdução.
   [
     #figure(
       caption: [
-        Quadrado preto
+        Retângulo preto
       ],
       image(
-        width: 4.57cm,
+        height: 2cm,
+        width: 5.25cm,
         "../../assets/images/black_square.png",
       ),
-    )<figura:quadrado_preto>
+    )<figura:retângulo_preto>
   ],
 )
 
-Esta é a @figura:quadrado_preto.
+Esta é a @figura:retângulo_preto.
 
 == Nota de rodapé
 

@@ -15,9 +15,10 @@ typst init @preview/quati-abnt:0.3.0
 
 The generated project contains `article/main.typ` and
 `academic_work/main.typ`. Each is the entry point for one document profile.
-Each profile also has a `profile.typ` module that calls the public
-`configure()` function and stores the resulting immutable configuration. The
-main file applies `profile.template`, while `components.typ` exposes the
+Each profile also has a `profile.typ` module that imports the complete
+`metadata_of_document` object and passes it to the public `configure()`
+function. Configuration validates and binds the metadata-aware components
+once. The main file applies `profile.apply`, while `components.typ` exposes the
 configured components and, for academic work, configured page functions.
 The usual project structure separates profile configuration, data,
 components, and content:
@@ -39,7 +40,11 @@ article/
 ```
 
 The academic-work project follows the same pattern with additional
-pre-textual pages. Remove the template directory you do not use.
+pre-textual pages. Both profile-specific `components.typ` files obtain
+`source_for_author_created_content` and `format_figure` directly from
+`profile.components`; the common configuration has already bound their default
+source year and figure source to the complete metadata object. Remove the
+template directory you do not use.
 
 ## Document metadata
 
@@ -87,18 +92,20 @@ the abstract has `element_title`, `body`, `keywords_title`, and a non-empty
 After defining the individual data variables, finish the file by creating
 `metadata_of_document`. It combines `metadata_of_document_by_language` with
 all other variables from that file. For the article profile, the aggregate
-includes `authors`. For academic work, it also includes `advisors`,
-`examination_committee`, `organization`, `institution`, `department`,
-`program`, `type_of_work`, `degree`, `degree_topic`, `area_of_concentration`,
-`address`, `year`, `volume_number`, `approval_date`, and `custom_nature`.
+includes `authors` and the required publication `year`. For academic work,
+it also includes `advisors`, `examination_committee`, `organization`,
+`institution`, `department`, `program`, `type_of_work`, `degree`,
+`degree_topic`, `area_of_concentration`, `address`, `year`, `volume_number`,
+`approval_date`, and `custom_nature`.
 
-Pass this same complete object to the profile template and to page components
-that need document-wide information. Those pages read the fields they need from
-`metadata`; callers no longer need to import and pass each author,
-institutional, or publication variable separately. Components that operate on
-one language continue to receive that language's bundle. The article aggregate
-ends with `authors: authors`; the academic-work aggregate adds the other
-variables in its data file, for example:
+Pass this same complete object to the profile's `configure(metadata: ...)`
+call. Configuration binds it to the document transformation and metadata-aware
+components. Page components that need document-wide information read the fields
+they need from `metadata`; callers no longer need to import and pass each
+author, institutional, or publication variable separately. Components that
+operate on one language continue to receive that language's bundle. The article
+aggregate includes `authors: authors` and `year: year`. The academic-work
+aggregate adds the other variables in its data file, for example:
 
 ```typst
 #let metadata_of_document = (
@@ -138,21 +145,31 @@ or `foreign_language`.
 Both public templates expose a functional configuration API. Call
 `quati-abnt.article.configure(...)` or
 `quati-abnt.academic_work.configure(...)` once in `profile.typ`. Each call
-returns a dictionary of functions bound to the selected options; it does not
-mutate package-wide settings.
+receives the complete required `metadata_of_document` object and returns a
+dictionary of functions bound to that metadata and the selected options; it
+does not mutate package-wide settings.
 
-The article profile returns `template` and `components`. The academic-work
-profile returns `template`, `components`, and `pages`. The page functions are
+The article profile returns `apply` and `components`. The academic-work
+profile returns `apply`, `components`, and `pages`. The page functions are
 preconfigured with the font families, duplex-printing mode, logical first-page
 number, and heading settings selected by `configure()`.
 
-The generated main file applies the configured document template:
+The generated `profile.typ` passes the metadata to `configure()` and exports
+the configured transformation as `apply`. The main file applies it directly:
 
 ```typst
-#import "profile.typ": profile
+// profile.typ
+#import "packages.typ": quati-abnt
 #import "data/data.typ": metadata_of_document
 
-#show: profile.template(metadata: metadata_of_document)
+#let profile = quati-abnt.article.configure(
+  metadata: metadata_of_document,
+)
+#let apply = profile.apply
+
+// main.typ
+#import "profile.typ": apply
+#show: apply
 ```
 
 Use `profile.components` in `components.typ`; for the academic-work profile,
@@ -164,8 +181,9 @@ and pages use the same profile configuration.
 
 Use `article` for scientific papers. Its template requires a main-language
 abstract; translated title-and-abstract bundles are optional. The generated
-`profile.typ` calls `quati-abnt.article.configure()` and provides these
-settings:
+`profile.typ` calls
+`quati-abnt.article.configure(metadata: metadata_of_document)` and provides
+these settings:
 
 - `base_font_size`: document text size, 12 pt by default.
 - `font_family_of_common_text`: the typeface for body copy and most content.
@@ -183,8 +201,9 @@ settings:
   `0.975em` in `academic_work`. Use `em` for overrides when the rhythm should
   scale with `base_font_size` (12 pt by default).
 - `heading_emphasis`: `"uppercase"` or `"larger"`.
-- `scale_of_margin_of_heading_block`: heading block margin as a multiple of the
-  heading's own font size.
+- `scale_of_margin_of_heading_block`: vertical margin above and below each
+  heading block, as a multiple of the heading's own font size; the article
+  default is `1`.
 - `page_numbering_enabled`: show page numbers in the header.
 
 After validating `heading_emphasis`, the profile resolves the internal
@@ -203,12 +222,15 @@ Choose larger headings without supplying a numeric scale:
 ```typst
 #import "packages.typ": quati-abnt
 
+#import "data/data.typ": metadata_of_document
+
 #let profile = quati-abnt.article.configure(
+  metadata: metadata_of_document,
   heading_emphasis: "larger",
 )
 ```
 
-The main file applies `profile.template(metadata: metadata_of_document)`.
+The main file applies `profile.apply`.
 The generated `/content/pre_textual.typ` composes the opening, foreign-language
 titles, and abstracts from `metadata_of_document`. Write the paper in
 `/content/textual/main.typ`; split it into additional files with `#include` as
@@ -222,7 +244,8 @@ same main-language metadata and at least one foreign-language title-and-abstract
 bundle. In addition to the shared metadata, supply the information used by the
 cover, title page, cataloging record, and approval page:
 
-- authors and advisor(s);
+- authors and advisor(s); each advisor record must define `is_co_advisor` as
+  `true` or `false`; the role is explicit and does not depend on array order;
 - examination committee members;
 - organization (university), with optional institution (faculty) and department;
 - program or course, type of work, degree, and topic of the degree;
@@ -233,8 +256,11 @@ cover, title page, cataloging record, and approval page:
 Use `custom_nature` to provide a custom statement describing the nature of the
 work; when present, the `program` and `degree` fields are ignored.
 
-The generated `profile.typ` calls `quati-abnt.academic_work.configure()`.
-Its settings include all article typography options, plus:
+The generated `profile.typ` calls
+`quati-abnt.academic_work.configure(metadata: metadata_of_document)`.
+Its settings include all article typography options, with
+`scale_of_margin_of_heading_block` defaulting to `1.5` for academic work (the
+article default is `1`), plus:
 
 - `print_on_both_sides`: select mirrored margins, alternate page-number
   alignment, and start primary sections on odd physical pages.
@@ -243,7 +269,7 @@ Its settings include all article typography options, plus:
   final logical page number of the preceding volume plus one.
 - `page_numbering_enabled`: print page numbers in the header.
 
-The academic-work configuration returns `template`, `components`, and
+The academic-work configuration returns `apply`, `components`, and
 `pages`. Content files should import the configured page functions exposed by
 the generated `components.typ`; they should not call raw module page functions.
 

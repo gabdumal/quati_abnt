@@ -39,6 +39,7 @@
 
 
 #let configure(
+  metadata: none,
   base_font_size: base_font_size_by_default,
   font_family_of_common_text: font_family_of_serif_text,
   font_family_of_highlighted_text: font_family_of_sans_serif_text,
@@ -53,6 +54,8 @@
   first_page_number: 1,
   page_numbering_enabled: false,
 ) = {
+  validate_metadata(metadata, profile: "academic_work")
+
   require_text_size(base_font_size, "base_font_size")
   require_font_family(font_family_of_common_text, "font_family_of_common_text")
   require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
@@ -69,6 +72,7 @@
   require_non_negative_length(paragraph_spacing_of_body, "paragraph_spacing_of_body")
 
   let common_configuration = configure_common(
+    metadata: metadata,
     line_leading_of_body: line_leading_of_body,
     paragraph_spacing_of_body: paragraph_spacing_of_body,
     base_font_size: base_font_size,
@@ -83,12 +87,11 @@
       print_on_both_sides: print_on_both_sides,
     ),
   )
-  let common_configuration_template = common_configuration.template
+  let common_configuration_apply_template = common_configuration.apply
   let font_scale_of_heading_text = common_configuration.font_scale_of_heading_text
 
-  let template = (metadata: none) => doc => {
+  let apply_template = doc => {
     require_content(doc, "doc")
-    validate_metadata(metadata, profile: "academic_work")
 
     // NBR 14724:2024 §5.1. Mirrored inner and outer margins apply to work presented on the anverso and verso.
     let margins_of_document = if print_on_both_sides {
@@ -119,7 +122,7 @@
       footer: none,
     )
 
-    common_configuration_template(metadata: metadata)(doc)
+    common_configuration_apply_template(doc)
   }
 
   // Page functions are partially applied to immutable profile settings; only page-number visibility remains stateful because it changes while pages are composed.
@@ -201,7 +204,7 @@
   )
 
   (
-    template: template,
+    apply: apply_template,
     components: components,
     pages: pages,
   )

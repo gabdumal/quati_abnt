@@ -4,8 +4,9 @@
 #import "../../../template/article/data/data.typ": metadata_of_document
 
 #let profile = quati-abnt.article.configure(
+  metadata: metadata_of_document,
 )
-#show: profile.template(metadata: metadata_of_document)
+#show: profile.apply
 
 = Conteúdo principal
 

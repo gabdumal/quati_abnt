@@ -24,16 +24,20 @@
   ),
 )
 
+#let year = [2026]
+
 #let metadata_of_document = (
   ..metadata_of_document_by_language,
   authors: authors,
+  year: year,
 )
 
 #let profile = quati-abnt.article.configure(
+  metadata: metadata_of_document,
   heading_emphasis: "larger",
   page_numbering_enabled: false,
 )
-#show: profile.template(metadata: metadata_of_document)
+#show: profile.apply
 
 #set page(paper: "a4")
 

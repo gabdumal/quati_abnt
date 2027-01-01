@@ -55,14 +55,15 @@
   ),
 )
 
-// Advisors — required.
-// Orientadores — obrigatório.
+// Advisors — required. Each record declares whether it is a co-advisor; list order does not determine the role.
+// Orientadores — obrigatório. Cada registro declara se é coorientador; a ordem da lista não determina a função.
 #let advisors = (
   (
     first_name: [Maria],
     middle_name: [de],
     last_name: [Medeiros],
     gender: "f",
+    is_co_advisor: false,
     prefix: [Prof.ª Dr.ª],
     organization: (
       name: [Universidade Federal de Juiz de Fora],
@@ -74,6 +75,7 @@
     middle_name: none,
     last_name: [Jimenez],
     gender: "m",
+    is_co_advisor: true,
     prefix: [Prof. Dr.],
     organization: (
       name: [Universidade Federal de Juiz de Fora],
@@ -85,6 +87,7 @@
     middle_name: none,
     last_name: [Andrade],
     gender: "f",
+    is_co_advisor: true,
     prefix: [Prof.ª Dr.ª],
     organization: (
       name: [Instituto Federal de Educação, Ciência e Tecnologia do Sudeste de Minas Gerais],

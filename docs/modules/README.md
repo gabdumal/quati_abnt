@@ -11,12 +11,14 @@ relevant field rather than passing the configuration dictionary itself to a
 ## Document profile configuration
 
 The `article` and `academic_work` modules expose public `configure()`
-functions. Each call returns functions bound to immutable settings rather
-than updating package-wide state. Both profiles return a configured `template`
-and `components`; `academic_work` also returns `pages`, whose functions are
-bound to the selected typefaces, pagination mode, and logical first-page
-number. The generated projects store this result in `profile.typ` and expose
-its configured functions through `components.typ`.
+functions. Each call requires the complete document metadata through
+`metadata: metadata_of_document` and returns functions bound to those metadata
+and the immutable settings rather than updating package-wide state. Both
+profiles return a configured `apply` function and `components`;
+`academic_work` also returns `pages`, whose functions are bound to the selected
+typefaces, pagination mode, and logical first-page number. The generated
+projects store this result in `profile.typ` and expose its configured functions
+through `components.typ`.
 
 `common/style.typ` owns the single default absolute text size
 (`base_font_size_by_default: 12pt`), shared font families, scales, and relative
@@ -212,7 +214,7 @@ convention, not an IBGE requirement.
   internal_vertical_rules: true,
 )
 
-Fonte: elaboração própria.
+Fonte: elaboração própria (2026).
 ```
 
 `internal_vertical_rules` defaults to `false`; enable it only when vertical
@@ -220,8 +222,33 @@ separators help distinguish header/data groups (IBGE 1993 §4.3.2). The table
 formatter does not generate titles, sources, units, general notes, specific
 notes, or numeric alignment. NBR 14724:2024 §5.9 and IBGE 1993 §§4.2, 4.4–4.12
 require those items when applicable. A source line is required; the example
-uses `elaboração própria` for an author-produced table (NBR 14724:2024 §5.9
-and IBGE 1993 §4.10).
+uses `elaboração própria (2026)` for an author-produced table (NBR 14724:2024 §5.9
+and IBGE 1993 §4.10). The generated source helper appends the document year
+by default; pass `year: none` to omit it or a content value to override it.
+
+
+### Author-created source statements
+
+The profile's `configure(metadata: metadata_of_document)` call binds the
+common `source_for_author_created_content` and `format_figure` components to
+the complete document metadata. The generated `components.typ` exposes
+`source_for_author_created_content()` for source lines such as those required
+for author-produced figures and tables. Its `year` parameter defaults to
+`auto`, which appends the publication year from `metadata_of_document` in
+parentheses after `elaboração própria`. Set `year: none` to omit the year, or
+supply content/string explicitly to override the document year:
+
+```typst
+#source_for_author_created_content()
+#source_for_author_created_content(year: none)
+#source_for_author_created_content(year: [2024])
+```
+
+When `format_figure` is used through the generated template `components.typ`
+and `source` is omitted, its default author-created source line uses the same
+metadata year. Provide an explicit `source` to replace that line, or
+`source: false` to opt out. The year is required in both profiles' complete
+document metadata.
 
 ## Supplementary material
 

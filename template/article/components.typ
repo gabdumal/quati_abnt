@@ -1,7 +1,7 @@
 // # Components. Componentes.
 
 #import "packages.typ": quati-abnt
-#import "profile.typ": profile, quati_abnt_bibliography, quati_abnt_editorial_notes
+#import "profile.typ": quati_abnt_bibliography, quati_abnt_editorial_notes, template
 #import "data/terms.typ": term
 
 
@@ -38,7 +38,7 @@
   print_person,
   source_for_author_created_content,
   term_from_list,
-) = profile.components
+) = template.components
 
 
 // ## Custom. Customizados.

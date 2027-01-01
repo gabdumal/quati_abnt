@@ -1,8 +1,8 @@
 // # Terms. Termos.
 
-#import "../profile.typ": profile
+#import "../profile.typ": template
 
-#let (foreign_language, term_from_list) = profile.components
+#let (foreign_language, term_from_list) = template.components
 
 
 // ## Definition. Definição.

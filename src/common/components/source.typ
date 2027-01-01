@@ -1,13 +1,22 @@
 // # Source. Fonte.
 // NBR 14724:2024 §5.8, NBR 14724:2024 §5.9.
 
-#import "validation.typ": require_boolean
+#import "validation.typ": require_boolean, require_content
 
 #let source_for_author_created_content(
-  capitalize_label: false,
+  year: auto,
+  capitalize: false,
+  metadata_year: none,
 ) = {
   // NBR 14724:2024 §5.8–5.9: author-created illustrations/tables identify their source as `elaboração própria` or equivalent.
-  require_boolean(capitalize_label, "capitalize_label")
+  require_boolean(capitalize, "capitalize")
 
-  [#if capitalize_label { "E" } else { "e" }laboração própria]
+  if year == auto {
+    if metadata_year != none { require_content(metadata_year, "metadata_year") }
+  } else if year != none {
+    require_content(year, "year")
+  }
+  let resolved_year = if year == auto { metadata_year } else { year }
+
+  [#if capitalize { "E" } else { "e" }laboração própria#if resolved_year != none { [ (#resolved_year)] }]
 }

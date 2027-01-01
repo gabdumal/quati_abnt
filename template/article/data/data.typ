@@ -63,8 +63,15 @@
   ),
 )
 
+// Publication year — required. The year used in author-created source statements.
+// Ano de publicação — obrigatório. O ano usado nas indicações de fonte de conteúdo autoral.
+#let year = {
+  [2026]
+}
+
 // Complete document metadata.
 #let metadata_of_document = (
   ..metadata_of_document_by_language,
   authors: authors,
+  year: year,
 )

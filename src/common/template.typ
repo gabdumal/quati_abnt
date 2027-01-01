@@ -1,22 +1,21 @@
 // # Template configuration. Configuração do modelo.
 
-#import "../quotes/main.typ": configure as configure_quotes
 #import "components/abstract.typ": include_abstract
 #import "components/document_metadata.typ": metadata_for_language_tag, validate_metadata
 #import "components/equation.typ": equation
-#import "components/figure.typ": format_figure
+#import "components/figure.typ": format_figure as format_figure_component
 #import "components/foreign_language.typ": foreign_language
 #import "components/gender.typ": ending_for_gender
 #import "components/glossary.typ": include_glossary
 #import "components/heading.typ": format_heading
-#import "components/source.typ": source_for_author_created_content
+#import "components/source.typ": source_for_author_created_content as source_for_author_created_content_component
 #import "components/table.typ": format_table
 #import "components/terms.typ": term_from_list
 #import "components/text.typ": capitalize_first_letter
 #import "components/title.typ": content_for_title
 #import "components/validation.typ": (
-  require_content, require_font_family, require_function, require_non_negative_length, require_non_negative_number,
-  require_one_of, require_text_size,
+  require_content, require_dictionary_fields, require_font_family, require_function, require_non_negative_length,
+  require_non_negative_number, require_one_of, require_text_size,
 )
 #import "style.typ": (
   base_font_size_by_default, first_line_indent_of_body_paragraphs, indentation_of_nested_list_items,
@@ -26,6 +25,7 @@
 
 
 #let configure(
+  metadata: none,
   line_leading_of_body: line_leading_of_simple_text,
   paragraph_spacing_of_body: paragraph_spacing_of_simple_text,
   base_font_size: base_font_size_by_default,
@@ -38,6 +38,10 @@
   scale_of_margin_of_heading_block: none,
   content_before_heading: none,
 ) = {
+  validate_metadata(metadata)
+  require_dictionary_fields(metadata, "metadata", ("year",))
+  require_content(metadata.year, "metadata.year")
+
   require_text_size(base_font_size, "base_font_size")
   require_non_negative_length(line_leading_of_body, "line_leading_of_body")
   require_non_negative_length(paragraph_spacing_of_body, "paragraph_spacing_of_body")
@@ -53,9 +57,8 @@
     require_function(content_before_heading, "content_before_heading")
   }
 
-  let apply_template = (doc, metadata: none) => {
+  let apply_template = doc => {
     require_content(doc, "doc")
-    validate_metadata(metadata)
 
     // ## Document metadata and language. Metadados e idioma do documento.
     let settings_of_main_language = metadata_for_language_tag(metadata.main_language.language)
@@ -141,11 +144,28 @@
     doc
   }
 
-  let template = (
-    metadata: none,
-  ) => doc => apply_template(
-    doc,
-    metadata: metadata,
+  // ## Metadata-bound components. Componentes vinculados aos metadados.
+  let source_for_author_created_content = (
+    year: auto,
+    capitalize: false,
+  ) => source_for_author_created_content_component(
+    year: year,
+    capitalize: capitalize,
+    metadata_year: metadata.year,
+  )
+
+  let format_figure = (
+    body,
+    note: none,
+    placement: none,
+    source: none,
+    sticky: false,
+  ) => format_figure_component(
+    body,
+    note: note,
+    placement: placement,
+    source: if source == none { source_for_author_created_content() } else { source },
+    sticky: sticky,
   )
 
   let components = (
@@ -171,7 +191,7 @@
   )
 
   (
-    template: template,
+    apply: apply_template,
     components: components,
     // This resolved, profile-bound scale remains internal to the profile configurators.
     font_scale_of_heading_text: font_scale_of_heading_text,

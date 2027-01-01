@@ -1,6 +1,7 @@
 // # Academic-work profile configuration. Configuração do perfil de trabalho acadêmico.
 
 #import "packages.typ": quati-abnt
+#import "data/data.typ": metadata_of_document
 
 
 // ## Editorial notes. Notas editoriais.
@@ -32,8 +33,9 @@
 #let apply_links = quati_abnt_links.apply
 
 
-// ## Profile. Perfil.
-#let profile = quati-abnt.academic_work.configure(
+// ## Template. Modelo.
+#let template = quati-abnt.academic_work.configure(
+  metadata: metadata_of_document,
   // Choose `uppercase` or `larger` for the main heading treatment.
   heading_emphasis: "uppercase",
   // Set this option to true when the document is prepared for printing on both sides.
@@ -53,4 +55,4 @@
   // paragraph_spacing_of_body: 0.975em,
   // scale_of_margin_of_heading_block: 1.5,
 )
-#let template = profile.template
+#let apply_template = template.apply

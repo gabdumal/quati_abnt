@@ -152,7 +152,7 @@ Esse comando recebe como parâmetros opcionais:
 + `source`: a fonte da ilustração; e
 + `note`: uma nota sobre a ilustração.
 
-Caso a fonte não seja informada, ela será automaticamente preenchida com o texto "#source_for_author_created_content()".
+Caso a fonte não seja informada, ela será automaticamente preenchida com o texto "#source_for_author_created_content()", que inclui o ano de publicação definido nos metadados do documento.
 
 A @figura:quadrado_vermelho_com_fonte_implícita mostra o uso desses parâmetros.
 
@@ -164,8 +164,8 @@ A @figura:quadrado_vermelho_com_fonte_implícita mostra o uso desses parâmetros
       ],
       rect(
         fill: red,
-        height: 5cm,
-        width: 5cm,
+        height: 5.25cm,
+        width: 5.25cm,
       ),
     )<figura:quadrado_vermelho_com_fonte_implícita>
   ],

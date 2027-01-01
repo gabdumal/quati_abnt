@@ -148,7 +148,7 @@
   // objects strict while allowing shared helpers to inspect the full aggregate.
   let language_metadata_fields = ("main_language", "foreign_languages")
   let profile_metadata_fields = if profile == "article" {
-    ("authors",)
+    ("authors", "year")
   } else if profile == "academic_work" {
     (
       "authors",
@@ -181,6 +181,7 @@
 
   if profile == "article" or profile == "academic_work" {
     require_array(metadata.authors, "metadata.authors", allow_empty: false)
+    require_content(metadata.year, "metadata.year")
   }
 
   let metadata_of_main_language = validate_metadata_for_language(

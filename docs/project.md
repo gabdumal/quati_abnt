@@ -12,9 +12,15 @@ feature modules.
 | Shared components | Reusable font families, scales, headings, figures, tables, equations, and glossary |
 | Reusable modules | Supplementary material, bibliography, footnotes, quotes, links, and editorial notes |
 
-Templates compose the shared components and feature modules. Feature modules
-can also be used in other Typst documents, but they do not apply either
-complete document profile or make the surrounding document ABNT-compliant.
+Templates compose the shared components and feature modules. Each profile's
+`configure()` receives the complete document metadata once, validates it, and
+passes it to the common configuration. The common configuration binds
+metadata-aware components and returns the document transformation as `apply`,
+so the configured profile exposes one `apply` function and one set of
+components without a second metadata argument or profile-specific adapters.
+Feature modules can also be used in other Typst documents, but they do not apply
+either complete document profile or make the surrounding document
+ABNT-compliant.
 The bibliography module currently supports author–date citations; numeric
 citations and numeric reference ordering are outside the project scope.
 

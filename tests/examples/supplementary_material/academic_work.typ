@@ -4,9 +4,10 @@
 #import "../../../template/academic_work/data/data.typ": metadata_of_document
 
 #let profile = quati-abnt.academic_work.configure(
+  metadata: metadata_of_document,
   print_on_both_sides: true,
 )
-#show: profile.template(metadata: metadata_of_document)
+#show: profile.apply
 
 = Conteúdo principal
 

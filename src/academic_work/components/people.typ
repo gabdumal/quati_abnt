@@ -15,7 +15,7 @@
     person,
     validation_path,
     ("first_name", "last_name"),
-    allowed_fields: ("first_name", "middle_name", "last_name", "gender", "prefix", "organization"),
+    allowed_fields: ("first_name", "middle_name", "last_name", "gender", "prefix", "organization", "is_co_advisor"),
   )
   require_content(person.first_name, validation_path + ".first_name")
   require_content(person.last_name, validation_path + ".last_name")
@@ -24,6 +24,12 @@
   }
   if "gender" in person {
     require_optional_one_of(person.gender, validation_path + ".gender", ("m", "f"))
+  }
+  if "is_co_advisor" in person {
+    require_boolean(person.is_co_advisor, validation_path + ".is_co_advisor")
+  }
+
+  if "gender" in person {
     (
       first_name: person.first_name,
       middle_name: person.at("middle_name", default: none),

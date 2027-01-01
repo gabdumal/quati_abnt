@@ -1,6 +1,7 @@
 // # Article profile configuration. Configuração do perfil de artigo.
 
 #import "packages.typ": quati-abnt
+#import "data/data.typ": metadata_of_document
 
 
 // ## Editorial notes. Notas editoriais.
@@ -32,8 +33,9 @@
 #let apply_links = quati_abnt_links.apply
 
 
-// ## Profile. Perfil.
-#let profile = quati-abnt.article.configure(
+// ## Template. Modelo.
+#let template = quati-abnt.article.configure(
+  metadata: metadata_of_document,
   // Choose `uppercase` or `larger` for the main heading treatment.
   heading_emphasis: "uppercase",
   // Set this value to false to omit page numbers from the header.
@@ -49,4 +51,4 @@
   // paragraph_spacing_of_body: 0.65em,
   // scale_of_margin_of_heading_block: 1,
 )
-#let template = profile.template
+#let apply_template = template.apply

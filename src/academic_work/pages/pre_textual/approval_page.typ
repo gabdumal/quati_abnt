@@ -6,7 +6,7 @@
 #import "../../../common/style.typ": (
   font_size_of_smaller_text, line_leading_of_simple_text, paragraph_spacing_of_simple_text,
 )
-#import "../../components/advisors.typ": role_of_advisor
+#import "../../components/advisors.typ": role_of_advisor, validate_advisor
 #import "../../components/examiner.typ": print_examiner
 #import "../../components/nature.typ": print_nature
 #import "../../components/page.typ": suppress_page_number_for_page
@@ -57,6 +57,9 @@
   require_one_of(type_of_work.gender, "metadata.type_of_work.gender", ("m", "f"))
   if "name" in type_of_work { require_optional_content(type_of_work.name, "metadata.type_of_work.name") }
   require_array(advisors, "metadata.advisors", allow_empty: false)
+  for advisor_index in range(advisors.len()) {
+    validate_advisor(advisors.at(advisor_index), validation_path: "metadata.advisors[" + str(advisor_index) + "]")
+  }
   require_array(examination_committee, "metadata.examination_committee")
   require_content(publication_address, "metadata.address")
   require_content(publication_year, "metadata.year")
@@ -180,16 +183,14 @@
           )
         }
 
-        #let advisor_is_first_in_committee = true
         #for advisor_record in advisors {
           print_examiner(
             advisor_record,
             role: role_of_advisor(
               gender: advisor_record.gender,
-              co_advisor: not advisor_is_first_in_committee,
+              is_co_advisor: advisor_record.is_co_advisor,
             ),
           )
-          advisor_is_first_in_committee = false
         }
         #for examiner_record in examination_committee {
           print_examiner(

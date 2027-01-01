@@ -12,6 +12,7 @@
   middle_name: none,
   last_name: [Souza],
   gender: "f",
+  is_co_advisor: false,
   prefix: [Prof.ª Dr.ª],
   organization: (
     name: [Universidade de Exemplo],

@@ -9,12 +9,12 @@
 
 #let role_of_advisor(
   gender: none,
-  co_advisor: false,
+  is_co_advisor: false,
 ) = {
   require_one_of(gender, "gender", ("m", "f"))
-  require_boolean(co_advisor, "co_advisor")
+  require_boolean(is_co_advisor, "is_co_advisor")
 
-  if co_advisor { "co" }
+  if is_co_advisor { "co" }
   "orientador"
   if gender == "f" { "a" }
 }
@@ -24,10 +24,11 @@
   require_dictionary_fields(
     advisor_record,
     validation_path,
-    ("gender", "prefix", "first_name", "last_name"),
-    allowed_fields: ("gender", "prefix", "first_name", "middle_name", "last_name", "organization"),
+    ("gender", "is_co_advisor", "prefix", "first_name", "last_name"),
+    allowed_fields: ("gender", "is_co_advisor", "prefix", "first_name", "middle_name", "last_name", "organization"),
   )
   require_one_of(advisor_record.gender, validation_path + ".gender", ("m", "f"))
+  require_boolean(advisor_record.is_co_advisor, validation_path + ".is_co_advisor")
   require_content(advisor_record.prefix, validation_path + ".prefix")
   if "organization" in advisor_record and advisor_record.organization != none {
     require_dictionary_fields(
@@ -47,7 +48,6 @@
 #let print_advisors = advisors => {
   require_array(advisors, "advisors", allow_empty: false)
 
-  let advisor_is_first_in_list = true
   for advisor_index in range(advisors.len()) {
     let advisor_record = advisors.at(advisor_index)
     let validation_path = "advisors[" + str(advisor_index) + "]"
@@ -57,7 +57,7 @@
       #capitalize_first_letter(
         role_of_advisor(
           gender: advisor_record.gender,
-          co_advisor: not advisor_is_first_in_list,
+          is_co_advisor: advisor_record.is_co_advisor,
         ),
       ):
       #advisor_record.prefix
@@ -69,6 +69,5 @@
       )
       #linebreak()
     ]
-    advisor_is_first_in_list = false
   }
 }

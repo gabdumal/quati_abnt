@@ -2,8 +2,7 @@
 
 #import "components.typ": *
 #import "packages.typ": *
-#import "profile.typ": apply_bibliography, apply_footnotes, apply_links, apply_quotes, template
-#import "data/data.typ": metadata_of_document
+#import "profile.typ": apply_bibliography, apply_footnotes, apply_links, apply_quotes, apply_template
 #import "data/glossary.typ": all_glossary_entries
 
 
@@ -17,9 +16,7 @@
 #show: apply_quotes
 #show: apply_footnotes
 #show: apply_links
-#show: template(
-  metadata: metadata_of_document,
-)
+#show: apply_template
 
 
 // ## Content. Conteúdo.
