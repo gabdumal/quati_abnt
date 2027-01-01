@@ -116,7 +116,7 @@
   font_scale_of_heading_text: 1,
   scale_of_margin_of_heading_block: none,
 ) = context {
-  // NBR 14724:2024 §5.2.2 and NBR 6024:2012 §4.1(j) guide heading hierarchy and continuation-line alignment; the level-to-style mapping is a project convention.
+  // NBR 14724:2024 §5.2.2 and NBR 6024:2012 §4.1 define heading hierarchy and continuation alignment; Quati's level-to-style mapping is a project convention.
   require_content(it, "it")
   require_font_family(font_family_of_highlighted_text, "font_family_of_highlighted_text")
   require_one_of(font_scale_of_heading_text, "font_scale_of_heading_text", (1, 1.083333))
@@ -151,7 +151,7 @@
     it.body,
   )
 
-  // Project convention: heading margins follow the heading's own relative text size.
+  // NBR 14724:2024 §5.2.2 governs heading-to-text spacing; Quati uses factors 1 (article) and 1.5 (academic work). They scale heading margins, not paragraph leading.
   let block_margin_of_heading = scale_of_heading_size * scale_of_margin_of_heading_block * 1em
   block(
     above: block_margin_of_heading,

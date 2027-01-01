@@ -106,21 +106,13 @@
 // ## List of figures. Lista de ilustrações.
 // NBR 14724:2024 §4.2.1.9.
 
-#context {
-  if counter(figure).final().first() > 0 {
-    include_page_for_list_of_figures()
-  }
-}
+#include_page_for_list_of_figures()
 
 
 // ## List of tables. Lista de tabelas.
 // NBR 14724:2024 §4.2.1.10.
 
-#context {
-  if counter(table).final().first() > 0 {
-    include_page_for_list_of_tables()
-  }
-}
+#include_page_for_list_of_tables()
 
 
 // ## Abbreviations. Lista de abreviaturas e siglas.

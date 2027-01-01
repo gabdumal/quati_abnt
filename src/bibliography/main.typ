@@ -19,7 +19,7 @@
     )
 
     // Render the title as an independent, unnumbered level-one heading.
-    // The common template scopes reference spacing to the bibliography element; emitting the heading beside it keeps the profile's heading margins out of the reference-list rhythm.
+    // The common template scopes reference spacing to the bibliography. Its separate title keeps profile heading margins out of the reference-list rhythm.
     show bibliography: it => {
       heading(
         level: 1,
@@ -49,7 +49,7 @@
       style: "bibliography_style_prose.csl",
     )
 
-    // Hayagriva 0.10.1 renders prose citations through an author-only path, which bypasses CSL substitutes for authorless entries (issue #536). NBR 10520:2023 §6.1.1.4 uses the title as the in-text entry element; allow callers to supply it explicitly before the parenthesized date.
+    // Hayagriva 0.10.1 may bypass CSL title substitutes for authorless prose citations (issue #536). NBR 10520:2023 §6.1.1.4 uses the title as the in-text entry; expose this override to callers.
     if title_of_authorless_citation == none {
       generated_citation
     } else {

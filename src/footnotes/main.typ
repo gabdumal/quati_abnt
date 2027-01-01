@@ -1,5 +1,5 @@
 // # Footnotes. Notas de rodapé.
-// NBR 10520:2023 §§8 and 8.2; NBR 14724:2024 §5.2.1. Package contract: explanatory-note numbering remains continuous across headings and pages. NBR 10520:2023 §8.2 recommends restarting by chapter or part; Quati does not implement that behavior.
+// NBR 10520:2023 §§8 and 8.2; NBR 14724:2024 §5.2.1. Quati keeps explanatory-note numbering continuous; it does not implement the chapter/part restart recommended by §8.2.
 
 #import "../common/style.typ": (
   font_size_of_smaller_text, line_leading_of_simple_text, paragraph_spacing_of_simple_text,
@@ -20,7 +20,7 @@
     require_content(doc, "doc")
 
     set footnote.entry(
-      // NBR 14724:2024 §5.2.1 forbids an additional blank line between notes. Typst uses `footnote.entry.gap` for the ordinary distance between entries, so match it to the note paragraph's `spacing` instead of setting it to zero.
+      // NBR 14724:2024 §5.2.1: keep notes single-spaced without an extra blank line between entries.
       gap: paragraph_spacing_of_simple_text,
       indent: 0pt,
       // NBR 14724:2024 §5.2.1: the separator is 5 cm long and starts at the left margin.
@@ -33,7 +33,7 @@
       h(0.1em, weak: true) + [\u{2060}] + it
     }
 
-    // Do not reset counter(footnote) at heading boundaries: continuous numbering is an explicit package constraint.
+    // Keep Typst's native footnote counter continuous; Quati does not restart it at headings.
     show footnote.entry: it => context {
       let location_of_footnote_call = it.note.location()
       let content_of_footnote_number = numbering(it.note.numbering, ..counter(footnote).at(location_of_footnote_call))

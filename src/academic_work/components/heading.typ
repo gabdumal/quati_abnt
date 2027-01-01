@@ -19,7 +19,7 @@
   }
 }
 
-// NBR 6024:2012 §4.1(h): pre-textual list titles are centered, unnumbered, and use the primary-section typographic emphasis. NBR 6027:2012 §6.1 applies the same title treatment to the summary. The exact font scale is a project convention.
+// NBR 6024:2012 §4.1(h) and NBR 6027:2012 §6.1 define centered, unnumbered primary titles. The exact font scale is a Quati convention.
 #let include_pre_textual_list_heading(title) = {
   require_content(title, "title")
   heading(

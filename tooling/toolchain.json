@@ -3,20 +3,13 @@
   "typst_version": "0.15.1",
   "python_minimum": "3.9",
   "packages": {
-    "@preview/equate": "0.3.3",
+    "@preview/equate": "0.3.4",
     "@preview/glossarium": "0.5.10",
     "@preview/quati-abnt": "0.3.0",
     "@preview/subpar": "0.2.2"
   },
   "fonts": {
-    "required_system": [
-      "Liberation Serif",
-      "Liberation Sans",
-      "Liberation Mono"
-    ],
-    "provided_by_typst_cli": [
-      "New Computer Modern",
-      "New Computer Modern Math"
-    ]
+    "required_system": ["Liberation Serif", "Liberation Sans", "Liberation Mono"],
+    "provided_by_typst_cli": ["New Computer Modern", "New Computer Modern Math"]
   }
 }

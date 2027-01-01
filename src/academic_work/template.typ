@@ -93,7 +93,7 @@
   let apply_template = doc => {
     require_content(doc, "doc")
 
-    // NBR 14724:2024 §5.1. Mirrored inner and outer margins apply to work presented on the anverso and verso.
+    // NBR 14724:2024 §§5.1 and 5.3: duplex output mirrors margins and alternates the page-number side.
     let margins_of_document = if print_on_both_sides {
       (
         top: top_margin_of_page,

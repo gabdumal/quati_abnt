@@ -55,8 +55,8 @@
   ),
 )
 
-// Advisors — required. Each record declares whether it is a co-advisor; list order does not determine the role.
-// Orientadores — obrigatório. Cada registro declara se é coorientador; a ordem da lista não determina a função.
+// Advisors — required.
+// Orientadores — obrigatório.
 #let advisors = (
   (
     first_name: [Maria],

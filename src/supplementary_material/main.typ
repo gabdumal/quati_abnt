@@ -4,7 +4,8 @@
   require_boolean, require_content, require_label_or_none, require_string, require_type,
 )
 
-// NBR 14724:2024 §4.2.3.3–4 and NBR 15287:2025 §4.2.3.3–4 define the designation, consecutive uppercase letters, dash, and title. Both require the same typographic emphasis as a primary section. NBR 6022:2018 §5.3.3–4 additionally requires centering. These presentation rules belong to the active profile's heading style, not to this semantic component. NBR 6029:2023 §4.2.3.4–5 adds letters only when there is more than one appendix or annex; `lettered: false` supports its single-item form.
+// NBR 14724:2024 §§4.2.3.3–4 and NBR 15287:2025 §§4.2.3.3–4 define appendix/annex labels, letter sequences, dashes, titles, and primary-section emphasis.
+// NBR 6022:2018 §§5.3.3–5.3.4 also require centering. NBR 6029:2023 §§4.2.3.4–5 allows the single-item form; `lettered: false` selects it.
 #let counter_of_appendices = counter("quati_abnt_appendices")
 #let counter_of_annexes = counter("quati_abnt_annexes")
 

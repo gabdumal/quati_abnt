@@ -5,11 +5,11 @@
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
-#let quotes = quati-abnt.quotes.configure()
-#show: quotes.apply
+#let quati_abnt_quotes = quati-abnt.quotes.configure()
+#show: quati_abnt_quotes.apply
 
-#let profile = quati-abnt.academic_work.configure(metadata: metadata_of_document)
-#let include_epigraph = profile.components.include_epigraph
+#let article_template = quati-abnt.academic_work.configure(metadata: metadata_of_document)
+#let include_epigraph = article_template.components.include_epigraph
 
 = Formatação de Epígrafes
 

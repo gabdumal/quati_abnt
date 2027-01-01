@@ -8,7 +8,7 @@
   capitalize: false,
   metadata_year: none,
 ) = {
-  // NBR 14724:2024 §5.8–5.9: author-created illustrations/tables identify their source as `elaboração própria` or equivalent.
+  // NBR 14724:2024 §§5.8–5.9: identify the source of illustrations and tables. Appending the metadata year is a Quati convention.
   require_boolean(capitalize, "capitalize")
 
   if year == auto {

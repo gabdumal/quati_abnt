@@ -1,5 +1,5 @@
 // # Glossary. Glossário.
-// NBR 14724:2024 §4.2.3.2 requires alphabetical order and illustrates a colon. The standard does not state a mandatory separator; Quati uses a period as an editorial convention.
+// NBR 14724:2024 §4.2.3.2 requires alphabetical order and illustrates a colon; Quati uses a period as an editorial convention.
 
 #import "../packages.typ": glossarium
 #import "validation.typ": require_array, require_boolean, require_content

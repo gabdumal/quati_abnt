@@ -21,7 +21,7 @@
   }
 
   [
-    // NBR 14724:2024 §5.8: identify the source; use author-created wording when no external source is supplied. `source: false` is a project opt-out for intentionally omitting this required element.
+    // NBR 14724:2024 §5.8 requires a source even for author-created illustrations. `source: false` is an explicit project opt-out.
     #if not source == false [
       Fonte:
       #if source == none {

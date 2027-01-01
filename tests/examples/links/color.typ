@@ -2,8 +2,8 @@
 
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let links = quati-abnt.links.configure(color: red)
-#show: links.apply
+#let quati_abnt_links = quati-abnt.links.configure(color: red)
+#show: quati_abnt_links.apply
 #set text(lang: "pt", region: "BR")
 #set heading(numbering: "1")
 

@@ -4,10 +4,10 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
 // The reversed configuration order and explicit color verify that the transformations are independent.
-#let footnotes = quati-abnt.footnotes.configure()
-#show: footnotes.apply
-#let links = quati-abnt.links.configure(color: red)
-#show: links.apply
+#let quati_abnt_footnotes = quati-abnt.footnotes.configure()
+#show: quati_abnt_footnotes.apply
+#let quati_abnt_links = quati-abnt.links.configure(color: red)
+#show: quati_abnt_links.apply
 
 #set page(paper: "presentation-16-9", margin: 0.8in)
 #set text(font: "Liberation Sans", size: 24pt, lang: "pt", region: "BR")

@@ -53,14 +53,14 @@
     // NBR 6028:2021 §4.1.2: supply the abstract as one concise paragraph, without topic enumeration.
     #metadata_of_abstract.body
 
-    // NBR 6028:2021 §4.1.2 specifies the abstract as one paragraph; the shared empty-line spacing separates it from the keyword paragraph.
+    // NBR 6028:2021 §§4.1.2 and 4.1.7: keep the abstract in one paragraph and place keywords below it. The 1em gap is a project convention.
     #par(
       first-line-indent: 0pt,
       spacing: spacing_to_keywords,
     )[
       // Project convention: bold the keyword label; NBR 6028:2021 §4.1.7 prescribes its wording and punctuation, not its weight.
       #text(weight: "bold")[#metadata_of_abstract.keywords_title:]
-      // NBR 6028:2021 §4.1.7: semicolon-separated keywords, ending in a period. Initial lowercase (except proper nouns and scientific names) is supplied by the author.
+      // NBR 6028:2021 §4.1.7: separate keywords with semicolons and end with a period; the author supplies lowercase initials except for proper nouns and scientific names.
       #metadata_of_abstract.keywords.join("; ").
     ]
   ]

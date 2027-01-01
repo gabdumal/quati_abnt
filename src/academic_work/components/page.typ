@@ -65,7 +65,7 @@
 }
 
 
-// NBR 14724:2024 §5.3: pre-textual pages are counted but not numbered. Each nonempty list starts on a new page as a project convention; the optional odd-page break follows the profile configuration.
+// NBR 14724:2024 §5.3: pre-textual pages are counted but not numbered. Starting each nonempty list on a new page is a project choice; duplex mode may move it to an odd page.
 #let include_page_for_pre_textual_list(
   body,
   invisible: false,

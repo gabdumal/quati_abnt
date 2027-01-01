@@ -1,5 +1,5 @@
 // # Outline lists. Listas de ilustrações e tabelas.
-// NBR 14724:2024 §§4.2.1.9–10: entries follow source order and use a specific label, em dash, title, and page. Entry text uses the body typeface as a project convention; the dotted leader and right-aligned page number are project conventions. Row spacing inherits the active profile.
+// NBR 14724:2024 §§4.2.1.9–10: figure and table entries follow document order and show designation, number, em dash, title, and page. Dotted leaders and right-aligned page numbers are Quati conventions.
 
 #import "heading.typ": include_pre_textual_list_heading
 #import "../../common/components/validation.typ": (
@@ -7,11 +7,25 @@
 )
 
 
+// Mirror Typst 0.15.1's figure outlining rule for page-presence checks.
+#let is_figure_in_outline = (figure_element, exclude_tables: false) => {
+  (
+    figure_element.outlined
+      and (figure_element.caption != none or figure_element.numbering != none)
+      and (not exclude_tables or figure_element.kind != table)
+  )
+}
+
+#let link_outline_entry(it, body) = link(
+  it.element.location(),
+  body,
+)
+
 #let format_entry_of_outline(it) = {
   require_content(it, "it")
   block(above: auto, below: auto)[
-    #link(
-      it.element.location(),
+    #link_outline_entry(
+      it,
       it.indented(
         it.prefix(),
         sym.dash.em + sym.space + it.inner(),
@@ -19,7 +33,6 @@
     )
   ]
 }
-
 
 #let include_list_of_outlines(
   title: none,
@@ -40,7 +53,7 @@
   include_pre_textual_list_heading(title)
 
   show outline.entry: it => {
-    if (not exclude_tables) or it.element.kind != table {
+    if is_figure_in_outline(it.element, exclude_tables: exclude_tables) {
       format_entry_of_outline(it)
     }
   }

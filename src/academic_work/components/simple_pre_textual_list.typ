@@ -1,5 +1,5 @@
 // # Simple pre-textual lists. Listas pré-textuais simples.
-// NBR 14724:2024 §§4.2.1.11–12: abbreviations are alphabetical; symbols follow first appearance. Quati uses a two-column layout and relies on alignment, without an inserted separator.
+// NBR 14724:2024 §§4.2.1.11–12: abbreviations are alphabetical and symbols follow first appearance. Quati aligns labels and meanings in two columns without a separator.
 
 #import "../../common/packages.typ": glossarium
 #import "../../common/components/validation.typ": require_array, require_boolean, require_content

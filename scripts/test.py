@@ -155,6 +155,14 @@ def main() -> int:
             ("bibliography_element_title", ROOT / "tests" / "examples" / "bibliography" / "element_title.typ"),
             ("article", ROOT / "template" / "article" / "main.typ"),
             ("academic_work", ROOT / "template" / "academic_work" / "main.typ"),
+            (
+                "academic_work_lists_no_outlined_entries",
+                ROOT / "tests" / "examples" / "academic_work_lists" / "no_outlined_entries.typ",
+            ),
+            (
+                "academic_work_outline_grid",
+                ROOT / "tests" / "examples" / "academic_work_lists" / "outline_grid.typ",
+            ),
         )
 
         with tempfile.TemporaryDirectory(prefix="quati-abnt-smoke-") as temporary:

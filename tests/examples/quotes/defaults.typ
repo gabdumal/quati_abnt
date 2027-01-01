@@ -2,8 +2,8 @@
 
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-#let quotes = quati-abnt.quotes.configure()
-#show: quotes.apply
+#let quati_abnt_quotes = quati-abnt.quotes.configure()
+#show: quati_abnt_quotes.apply
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")

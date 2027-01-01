@@ -68,7 +68,7 @@
   let apply_template = doc => {
     require_content(doc, "doc")
 
-    // Author curricula use array-index asterisk markers. Offset later native footnotes by the known author count.
+    // NBR 6022:2018 §5.1.2 recommends author curricula in notes. Quati marks them by array index and offsets native explanatory notes by the author count.
     let number_of_author_curriculum_footnotes = metadata.authors.len()
     set footnote(
       numbering: note_number => numbering("1", note_number - number_of_author_curriculum_footnotes),

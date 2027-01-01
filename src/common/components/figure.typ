@@ -12,7 +12,7 @@
 
 #let format_caption_of_figure(body) = context {
   require_content(body, "body")
-  // NBR 14724:2024 §5.1–5.2 and §5.8: illustration titles use simple spacing, but common font size. The 12 pt body size is recommended by 5.1; the active base size remains configurable.
+  // NBR 14724:2024 §§5.1–5.2 and 5.8: illustration identification uses body-size text and simple spacing.
   set text(
     size: font_size_of_common_text,
   )
@@ -27,7 +27,7 @@
   note: none,
   source: none,
 ) = context {
-  // NBR 14724:2024 §5.1–5.2 and §5.8: sources and legends use smaller, uniform text and simple spacing.
+  // NBR 14724:2024 §§5.1–5.2 and 5.8: sources, legends, and notes use smaller uniform text and simple spacing.
   set text(size: font_size_of_smaller_text)
   set par(
     first-line-indent: 0cm,

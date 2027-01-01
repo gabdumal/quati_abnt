@@ -127,9 +127,9 @@ id = "file:tests/examples/bibliography/citation_rules.typ"
 priority = 256
 
 [[route]]
-id = "file:template/academic_work/main.typ"
+id = "file:template/article/main.typ"
 priority = 256
 
 [[route]]
-id = "file:template/article/main.typ"
+id = "file:template/academic_work/main.typ"
 priority = 256

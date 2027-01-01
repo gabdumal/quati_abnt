@@ -1,8 +1,9 @@
 // # Outline. Sumário.
-// NBR 6027:2012 §§4.1, 5.1–5.4, 5.7, 6.1–6.3; NBR 14724:2024 §§4.2.1.13, 5.2.3. Pre-textual headings stay out of this outline; all entry titles, including post-textual elements, share the margin after the widest section indicator.
+// NBR 6027:2012 §§4.1, 5.1–5.4, 5.7, 6.1–6.3; NBR 14724:2024 §§4.2.1.13, 5.2.3. Exclude pre-textual headings and use one grid column sized to the widest section indicator.
 
 #import "../../../common/components/heading.typ": format_content_of_heading, style_heading
 #import "../../components/heading.typ": include_pre_textual_list_heading
+#import "../../components/list_of_outlines.typ": link_outline_entry
 #import "../../components/page.typ": include_page_for_pre_textual_list
 #import "../../../common/components/validation.typ": (
   require_boolean, require_content, require_font_family, require_one_of,
@@ -40,19 +41,18 @@
       should_underline_heading,
     ) = style_of_heading(heading_element)
 
+    // Keep the entry as inline text so `measure` reads the actual glyph width, not a paragraph's layout box.
     text(
+      format_content_of_heading(
+        should_capitalize_heading: should_capitalize_heading,
+        should_underline_heading: should_underline_heading,
+        body,
+      ),
       font: font_family_of_highlighted_text,
       size: scale_of_heading_size * 1em,
       weight: font_weight_of_heading,
       style: text_style_of_heading,
-    )[
-      #set par(first-line-indent: 0pt)
-      #format_content_of_heading(
-        should_capitalize_heading: should_capitalize_heading,
-        should_underline_heading: should_underline_heading,
-        body,
-      )
-    ]
+    )
   }
 
   // NBR 6027:2012 §5.2 recommends one shared title margin rather than a progressively indented hierarchy.
@@ -82,7 +82,7 @@
     }
   })
 
-  // Typst's `indented` helper aligns wrapped continuation lines, and its native `fill` uses a fractional box so leaders stay on the title's line.
+  // A grid gives every title one shared start position; `indented` cannot express a document-wide prefix column.
   show outline.entry: it => {
     let heading_element = it.element
     let (
@@ -101,17 +101,11 @@
         it.prefix(),
       )
     }
-    let prefix = box(
-      width: width_of_largest_section_indicator,
-      if heading_element.numbering == none {
-        []
-      } else {
-        align(
-          right,
-          style_entry(heading_element, formatted_prefix),
-        )
-      },
-    )
+    let prefix = if heading_element.numbering == none {
+      []
+    } else {
+      style_entry(heading_element, formatted_prefix)
+    }
     let body = format_content_of_heading(
       should_capitalize_heading: should_capitalize_heading,
       should_underline_heading: should_underline_heading,
@@ -122,9 +116,20 @@
       body + h(0.25em) + box(width: 1fr, it.fill) + h(0.25em) + text("\u{2060}") + it.page(),
     )
 
-    link(
-      heading_element.location(),
-      it.indented(prefix, inner, gap: 0.5em),
+    link_outline_entry(
+      it,
+      {
+        set par(first-line-indent: 0pt)
+        grid(
+          columns: (width_of_largest_section_indicator, 1fr),
+          rows: auto,
+          column-gutter: 0.5em,
+          inset: 0pt,
+          align: left + top,
+          grid.cell(breakable: true)[#prefix],
+          grid.cell(breakable: true)[#inner],
+        )
+      },
     )
   }
 

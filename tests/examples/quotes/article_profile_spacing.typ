@@ -32,12 +32,14 @@
   year: year,
 )
 
-#let profile = quati-abnt.article.configure(
+#let quati_abnt_quotes = quati-abnt.quotes.configure()
+#show: quati_abnt_quotes.apply
+#let article_template = quati-abnt.article.configure(
   metadata: metadata_of_document,
   heading_emphasis: "larger",
   page_numbering_enabled: false,
 )
-#show: profile.apply
+#show: article_template.apply
 
 #set page(paper: "a4")
 

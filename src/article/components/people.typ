@@ -5,6 +5,7 @@
   require_positive_integer,
 )
 
+// NBR 6022:2018 §5.1.2 recommends author-specific notes with a call system distinct from citation calls.
 #let author_curriculum_footnote(body, author_number) = {
   require_content(body, "body")
   require_positive_integer(author_number, "author_number")

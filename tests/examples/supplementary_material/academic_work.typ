@@ -3,11 +3,11 @@
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 #import "../../../template/academic_work/data/data.typ": metadata_of_document
 
-#let profile = quati-abnt.academic_work.configure(
+#let academic_work_template = quati-abnt.academic_work.configure(
   metadata: metadata_of_document,
   print_on_both_sides: true,
 )
-#show: profile.apply
+#show: academic_work_template.apply
 
 = Conteúdo principal
 

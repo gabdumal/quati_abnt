@@ -22,8 +22,13 @@
   set text(font: font_family_of_highlighted_text)
   set par(first-line-indent: 0pt, spacing: spacing_equal_to_empty_line)
 
-  // NBR 6022:2018 §6.1: the title-to-author transition follows the article's simple spacing.
-  block(below: auto, width: 100%)[
+  // NBR 6022:2018 §§5.1.1–5.1.2 cover title differentiation and author placement.
+  // Quati styles the ordinary-text title like a level-one heading and uses a 1em gap before the authors.
+  block(
+    above: auto,
+    below: auto,
+    width: 100%,
+  )[
     #align(center)[
       #register_pdf_bookmark(
         content_for_title(metadata_of_title: metadata.main_language),

@@ -19,8 +19,7 @@
 )
 #import "style.typ": (
   base_font_size_by_default, first_line_indent_of_body_paragraphs, indentation_of_nested_list_items,
-  line_leading_of_bibliography_entries, line_leading_of_simple_text, paper_format_of_page,
-  paragraph_spacing_of_simple_text, spacing_equal_to_empty_line,
+  line_leading_of_simple_text, paper_format_of_page, paragraph_spacing_of_simple_text, spacing_equal_to_empty_line,
 )
 
 
@@ -52,6 +51,7 @@
   require_font_family(font_family_of_monospaced_text, "font_family_of_monospaced_text")
   require_one_of(heading_emphasis, "heading_emphasis", ("uppercase", "larger"))
   require_non_negative_number(scale_of_margin_of_heading_block, "scale_of_margin_of_heading_block")
+  // Resolve the heading size only after validating the user's emphasis choice; this scale is internal.
   let font_scale_of_heading_text = if heading_emphasis == "larger" { 1.083333 } else { 1 }
   if content_before_heading != none {
     require_function(content_before_heading, "content_before_heading")
@@ -95,7 +95,7 @@
     show bibliography: it => {
       set par(
         first-line-indent: 0pt,
-        leading: line_leading_of_bibliography_entries,
+        leading: line_leading_of_simple_text,
         spacing: spacing_equal_to_empty_line,
         justify: false,
       )
@@ -193,7 +193,7 @@
   (
     apply: apply_template,
     components: components,
-    // This resolved, profile-bound scale remains internal to the profile configurators.
+    // Keep the resolved scale internal; callers choose `heading_emphasis`, not a numeric multiplier.
     font_scale_of_heading_text: font_scale_of_heading_text,
   )
 }

@@ -1,7 +1,7 @@
 // # Style. Estilo.
 
 // ## Paper format and margins. Formato de papel e margens.
-// NBR 14724:2024 §5.1: A4; 3 cm top/left and 2 cm bottom/right on the front, mirrored for the reverse.
+// NBR 14724:2024 §5.1: A4 with 3 cm top/inner and 2 cm bottom/outer margins; mirror them for verso pages.
 #let paper_format_of_page = "a4"
 #let top_margin_of_page = 3.0cm
 #let bottom_margin_of_page = 2.0cm
@@ -10,7 +10,7 @@
 
 
 // ## Base typography. Tipografia-base.
-// NBR 14724:2024 §5.1 recommends 12 pt for the text. This is the package's only default absolute text size; all shared text dimensions below are relative to the active text size.
+// NBR 14724:2024 §5.1 recommends 12 pt. This is the only default absolute text size; related dimensions use `em`.
 #let base_font_size_by_default = 12pt
 
 // ## Indentation. Recuos.
@@ -30,23 +30,19 @@
 
 // ## Shared font scale. Escala de fonte compartilhada.
 #let font_size_of_common_text = 1em
-// NBR 14724:2024 §5.1 requires smaller, uniform text for specified elements, but gives no exact point size. The 0.916667 scale is the package convention for that relative size.
+// NBR 14724:2024 §5.1 calls for smaller, uniform text in specified elements; the 0.916667 scale is a project choice.
 #let font_scale_of_smaller_text = 0.916667
 #let font_size_of_smaller_text = font_scale_of_smaller_text * 1em
 
 
 // ## Simple text rhythm. Ritmo de texto simples.
-// Typst's default `par.leading` is 0.65 em. The project uses the same relative value for paragraph spacing; both dimensions follow the active text size.
+
+// Typst's default `par.leading` is 0.65em. Quati uses the same default for paragraph spacing; both remain independently configurable.
 #let line_leading_of_simple_text = 0.65em
 #let paragraph_spacing_of_simple_text = 0.65em
 
-// One nominal line advance.
+// NBR 6023:2025 §6.3 requires one blank single-spaced line between references. Quati uses 1em and does not add leading.
 #let spacing_equal_to_empty_line = 1em
-
-
-// ## Bibliography spacing. Espaçamento da bibliografia.
-// NBR 6023:2025 §6.3: references use simple line spacing and one blank simple-spaced line between entries.
-#let line_leading_of_bibliography_entries = line_leading_of_simple_text
 
 
 // ## Block margins. Margens de blocos.
