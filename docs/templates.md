@@ -145,29 +145,77 @@ document order and use an em dash between each designation and title.
 
 ## Figures, tables, and author-created sources
 
-Use the configured helpers exposed by `components.typ`:
+Wrap each native `figure()` in `illustration()` to add the source and optional
+notes required by the ABNT presentation. The `width` argument is mandatory
+and sets the shared width of the caption, visual content, source, and notes.
+Use a length (`5cm`) or a relative width (`100%`); set images or other visual
+content to `width: 100%` when they should fill that space.
 
 ```typst
-#format_figure(
-  image("figure.png", width: 80%),
+#illustration(
+  width: 80%,
   source: [Fonte consultada.],
   note: [Nota explicativa.],
-)
-
-#format_table(
-  table(
-    columns: 2,
-    table.header([Ano], [Quantidade]),
-    [2025], [18],
-  ),
-  internal_vertical_rules: false,
-)
+)[
+  #figure(
+    image("figure.png", width: 100%),
+    caption: [Legenda da ilustração.],
+  )
+]
 ```
 
-`format_figure` supplies `elaboração própria (year)` when `source` is omitted.
-Use `source: false` only when intentionally omitting a source. The helper
-`source_for_author_created_content()` uses the document year by default;
-`year: none` omits it, and `year: [2024]` supplies an explicit year.
+When `source` is omitted or set to `auto`, the configured profile inserts
+`elaboração própria` with the document year. Pass explicit content to identify
+another source, or use `source: none` to omit the source line (although the
+standard normally requires source identification). Notes are independent and
+remain visible when the source is omitted. The profile's
+`source_for_author_created_content()` helper accepts `year: none` to omit the
+year or an explicit year to override the document metadata.
+
+Figures are indivisible by default. To allow a long table, text, or multiline
+code block to continue across pages, wrap the complete `illustration()` call
+in `breakable()`:
+
+```typst
+#breakable[
+  #illustration(width: 100%, source: [Fonte consultada.])[
+    #figure(
+      table(
+        columns: 2,
+        table.header([Ano], [Quantidade]),
+        [2025], [18],
+        [2026], [24],
+      ),
+      caption: [Dados por ano.],
+    )
+  ]
+]
+```
+
+`breakable` makes principal figures in its scope breakable and keeps captions
+above them with the first fragment. The content must provide natural page-break
+opportunities: a single image or another indivisible object cannot be split.
+The source and notes follow the final fragment and may continue onto the next
+page when necessary.
+
+To float a one-page composition, put `place` around the entire
+`illustration()` call:
+
+```typst
+#place(auto, float: true)[
+  #illustration(width: 80%, source: [Fonte consultada.])[
+    #figure(
+      image("figure.png", width: 100%),
+      caption: [Legenda da ilustração.],
+    )
+  ]
+]
+```
+
+`place` moves the caption, content, source, and notes together. Floating and
+multi-page pagination are different choices; do not combine `place` with
+`breakable` for the same illustration. The profile sets `place.clearance` to
+match the active paragraph spacing.
 
 ## References and supporting data
 

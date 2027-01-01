@@ -23,10 +23,11 @@
 #let (cite_in_prose,) = quati_abnt_bibliography.components
 
 #let (
+  breakable,
   capitalize_first_letter,
   ending_for_gender,
   equation,
-  format_figure,
+  illustration,
   format_table,
   foreign_language,
   include_abstract,

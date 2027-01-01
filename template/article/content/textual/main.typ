@@ -31,21 +31,15 @@ Esta é a @seção:introdução, de introdução.
 
 == Ilustração
 
-#format_figure(
-  sticky: true,
-  [
-    #figure(
-      caption: [
-        Retângulo preto
-      ],
-      image(
-        height: 2cm,
-        width: 5.25cm,
-        "../../assets/images/black_square.png",
-      ),
-    )<figura:retângulo_preto>
-  ],
-)
+#illustration(width: 5.25cm)[
+  #figure(
+    caption: "Retângulo preto",
+    image(
+      height: 2cm,
+      "../../assets/images/black_square.png",
+    ),
+  )<figura:retângulo_preto>
+]
 
 Esta é a @figura:retângulo_preto.
 
@@ -76,20 +70,20 @@ aliquam quaerat voluptatem.
 
 == Equações
 
-#format_figure(
-  // placement: auto,
-)[
-  #figure(
-    supplement: "Esquema",
-    kind: "scheme",
-    caption: [
-      Soma entre dois números.
-    ],
-  )[
-    #equation(
-      width: 41.82%,
+#align(center)[
+  #illustration(width: 41.82%)[
+    #figure(
+      supplement: "Esquema",
+      kind: "scheme",
+      caption: [
+        Soma entre dois números.
+      ],
     )[
-      $ 1 + 1 = 2 $ <equação:soma>
+      #equation(
+        width: 100%,
+      )[
+        $ 1 + 1 = 2 $ <equação:soma>
+      ]
     ]
   ]
 ]

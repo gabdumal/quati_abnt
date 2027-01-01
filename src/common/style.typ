@@ -43,8 +43,3 @@
 
 // NBR 6023:2025 §6.3 requires one blank single-spaced line between references. Quati uses 1em and does not add leading.
 #let spacing_equal_to_empty_line = 1em
-
-
-// ## Block margins. Margens de blocos.
-#let scale_of_margin_of_common_block_by_default = 0.65
-#let margin_of_block_of_common_text = scale_of_margin_of_common_block_by_default * 1em

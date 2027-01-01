@@ -1,9 +1,10 @@
 // # Template configuration. Configuração do modelo.
 
 #import "components/abstract.typ": include_abstract
+#import "components/breakable.typ": breakable as breakable_component
 #import "components/document_metadata.typ": metadata_for_language_tag, validate_metadata
 #import "components/equation.typ": equation
-#import "components/figure.typ": format_figure as format_figure_component
+#import "components/illustration.typ": illustration as illustration_component
 #import "components/foreign_language.typ": foreign_language
 #import "components/gender.typ": ending_for_gender
 #import "components/glossary.typ": include_glossary
@@ -82,6 +83,8 @@
 
     // ## Page. Página.
     set page(paper: paper_format_of_page)
+    // Keep native figure and equation floats at the document's effective paragraph rhythm.
+    set place(clearance: paragraph_spacing_of_body)
 
     // ## Paragraphs. Parágrafos.
     set par(
@@ -138,9 +141,6 @@
     // ## Equations. Equações.
     set math.equation(numbering: "(1.1)", supplement: "Equação")
 
-    // ## Figures. Figuras.
-    set figure.caption(position: top, separator: [ #sym.dash.em ])
-
     doc
   }
 
@@ -154,21 +154,30 @@
     metadata_year: metadata.year,
   )
 
-  let format_figure = (
+  // Resolve `auto` here, where document metadata is available. The renderer
+  // receives either source content or `none`; it never invents a source itself.
+  let resolve_illustration_source = source => {
+    if source == auto {
+      source_for_author_created_content() + sym.dot.basic
+    } else {
+      source
+    }
+  }
+
+  let illustration = (
     body,
+    width: none,
     note: none,
-    placement: none,
-    source: none,
-    sticky: false,
-  ) => format_figure_component(
+    source: auto,
+  ) => illustration_component(
     body,
+    width: width,
     note: note,
-    placement: placement,
-    source: if source == none { source_for_author_created_content() } else { source },
-    sticky: sticky,
+    source: resolve_illustration_source(source),
   )
 
   let components = (
+    breakable: breakable_component,
     capitalize_first_letter: capitalize_first_letter,
     ending_for_gender: ending_for_gender,
     equation: (
@@ -181,7 +190,7 @@
       width: width,
       font_family_of_math_text: font_family_of_math_text,
     ),
-    format_figure: format_figure,
+    illustration: illustration,
     format_table: format_table,
     foreign_language: foreign_language,
     include_abstract: include_abstract,

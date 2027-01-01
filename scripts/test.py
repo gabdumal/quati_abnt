@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke-compile the main document templates and bibliography examples."""
+"""Smoke-compile the main templates and focused regression examples."""
 
 from __future__ import annotations
 
@@ -126,7 +126,7 @@ def compile_document(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Smoke-compile the core templates and bibliography examples."
+        description="Smoke-compile the core templates and focused regression examples."
     )
     parser.add_argument(
         "--output-dir",
@@ -162,6 +162,18 @@ def main() -> int:
             (
                 "academic_work_outline_grid",
                 ROOT / "tests" / "examples" / "academic_work_lists" / "outline_grid.typ",
+            ),
+            (
+                "illustration_standalone_source",
+                ROOT / "tests" / "examples" / "illustration" / "standalone_source.typ",
+            ),
+            (
+                "illustration_show_rule_recursion",
+                ROOT / "tests" / "examples" / "illustration" / "show_rule_recursion.typ",
+            ),
+            (
+                "breakable_scoped_figures",
+                ROOT / "tests" / "examples" / "breakable" / "scoped_figures.typ",
             ),
         )
 

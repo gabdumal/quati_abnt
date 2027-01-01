@@ -21,8 +21,10 @@ python3 scripts/test.py
 ```
 
 The smoke suite checks the generated CSL, compiler version, required fonts,
-and compiles four representative documents. It checks successful compilation
-and non-empty PDFs only; it does not verify layout, pagination, PDF structure,
+and compiles the main templates plus focused regression examples, including
+illustration footer/show-rule behavior and scoped breakable pagination. The
+suite checks successful compilation and non-empty PDFs only; it does not
+verify layout, pagination, PDF structure,
 or full ABNT compliance. Use the remaining examples in `tests/examples/` for
 manual compilation and PDF inspection. After changes to typography,
 pagination, headings, figures, tables, or notes, inspect the resulting PDFs.
