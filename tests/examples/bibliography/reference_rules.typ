@@ -1,4 +1,6 @@
-w// # Reference Rules — ABNT NBR 6023:2025. Regras de referências — ABNT NBR 6023:2025.
+// Bibliography review document for the first implemented models of ABNT NBR 6023:2025.
+// The current BibLaTeX records are synthetic, not transcriptions of the
+// examples printed in the standard.
 
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
@@ -8,60 +10,76 @@ w// # Reference Rules — ABNT NBR 6023:2025. Regras de referências — ABNT NB
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
 
-= Exemplos de referências conforme a ABNT NBR 6023:2025
+= Referências — primeira tranche da ABNT NBR 6023:2025
 
-Este arquivo reúne registros didáticos para testar os principais elementos da
-lista de referências.
-Os registros são mantidos em YAML no formato nativo do
-Hayagriva, que permite representar a relação entre um item e a publicação que
-o contém (por exemplo, artigo e periódico, ou capítulo e livro).
+Os registros abaixo são dados sintéticos em BibLaTeX. O usuário fornece os
+metadados; o CSL seleciona e ordena os elementos que estão disponíveis e que
+pertencem ao modelo documental. Elementos complementares são tratados por
+registro, sem aplicar a exigência de uniformidade da seção 6.8.
 
-A norma determina alinhamento à margem esquerda, espaçamento simples e uma
-linha em branco entre referências.
-Os perfis do template aplicam esse ritmo à
-lista.
-O destaque tipográfico do título deve ser uniforme ao longo do documento;
-este estilo usa negrito para títulos de obras com autoria ou responsabilidade.
-Quando a entrada começa pelo título por ausência de autoria/responsabilidade,
-o título não recebe negrito e o primeiro vocábulo deve vir em maiúsculas no
-próprio metadado, como em “GUIA de preservação...”.
+== 7.1.1 — Livro e/ou folheto
 
-== Livros e responsabilidade autoral
-
-Livro com autoria individual: #cite(<book_basic>).
+Livro com autoria, tradutor, edição, extensão, ISBN e DOI:
+#cite(<book_basic>).
 
 Livro com quatro autores: #cite(<book_four_authors>).
-A lista de referências
-mostra todos os quatro autores, seguindo a recomendação da edição de 2025.
 
-Livro sem autoria indicada: #cite(<book_without_author>).
+Livro com indicação de volume: #cite(<book_volume>).
 
-== Capítulo e artigo de periódico
+Livro sem indicação de autoria. O primeiro vocábulo e o artigo subsequente já
+estão em maiúsculas no dado sintético, pois CSL 1.0.2 não transforma exatamente
+as duas primeiras palavras: #cite(<book_without_author>).
 
-Capítulo de livro organizado: #cite(<chapter_in_edited_book>).
+Local e editora não informados: #cite(<book_missing_publication_data>).
+Somente o local não informado: #cite(<book_missing_place>).
+Somente a editora não informada: #cite(<book_missing_publisher>).
+O CSL aplica os substitutos previstos nos itens 8.4.4 e 8.5.5.
 
-Artigo de periódico com volume, número, páginas e ISSN: #cite(<journal_article>).
+== 7.2.1 e 7.2.2 — Monografia em meio eletrônico
 
-Artigo eletrônico com DOI, URL, data de acesso, e-localização e suplemento:
+Livro eletrônico com descrição do suporte, sem URL: #cite(<book_electronic_support>).
+
+Livro eletrônico com URL e data de acesso: #cite(<book_online>).
+URL sem data de acesso disponível: #cite(<book_online_without_access_date>).
+
+== 7.1.2 — Trabalho acadêmico
+
+Dissertação com instituição, local, ano e extensão. A entrada BibLaTeX fornece
+uma única data, que não é duplicada como se fossem, separadamente, ano de
+depósito e data de defesa: #cite(<academic_thesis>).
+
+Trabalho acadêmico sem local informado: #cite(<academic_thesis_missing_place>).
+
+== 7.3 — Parte de monografia
+
+Parte de obra organizada, com editores do contêiner: #cite(<chapter_in_edited_book>).
+
+Parte de obra com autoria própria no contêiner: #cite(<chapter_in_book_by_author>).
+
+Parte de obra com organizadores: #cite(<chapter_in_organized_book>).
+
+== 7.4 — Parte de monografia em meio eletrônico
+
+Parte eletrônica com DOI, URL e data de acesso: #cite(<chapter_online>).
+
+== 7.7.5 e 7.7.6 — Artigo de publicação periódica
+
+Artigo com periódico, volume, número e paginação: #cite(<journal_article>).
+
+Artigo eletrônico com DOI, URL e data de acesso:
 #cite(<journal_article_electronic>).
 
-Referência da coleção de periódico, com ISSN como elemento complementar:
-#cite(<periodical_collection>).
+== 7.20 — Documento de acesso exclusivo em meio eletrônico
 
-== Trabalhos acadêmicos e recursos online
+Registro de recurso eletrônico com versão, descrição e informações de acesso:
+#cite(<online_resource>).
 
-Tese disponibilizada online: #cite(<academic_thesis>).
+== Modelos ainda não implementados
 
-Recurso disponível na internet: #cite(<online_resource>).
+Eventos e contribuições em anais, publicações periódicas no todo, jornais,
+correspondência, documentos jurídicos, patentes, documentos audiovisuais,
+iconográficos, cartográficos, tridimensionais e demais modelos da seção 7
+permanecem fora desta primeira tranche. Suas limitações de representação no
+Hayagriva estão documentadas em `docs/bibliography.md`.
 
-== Evento, legislação e jurisprudência
-
-Anais de evento, com o registro de anais ligado ao evento para recuperar nome,
-edição, ano e cidade de realização:
-#cite(<conference_event>).
-
-Legislação disponibilizada online: #cite(<legislation>).
-
-Decisão judicial com data de julgamento indicada em nota: #cite(<court_decision>).
-
-#bibliography("../../fixtures/bibliography/reference_rules.yml")
+#bibliography("../../fixtures/bibliography/reference_rules.bib")

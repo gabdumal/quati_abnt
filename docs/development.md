@@ -12,28 +12,28 @@ The templates use Liberation Serif, Liberation Sans, and Liberation Mono.
 Fonts are not bundled. Install them or set `TYPST_FONT_PATHS` when running
 tests.
 
-Run from the repository root:
+For bibliography work, run this single end-to-end compilation from the
+repository root:
 
 ```bash
-python3 scripts/gen_prose_csl.py --check
-python3 scripts/check_dependencies.py
+python3 scripts/test.py --only bibliography
+```
+
+It compiles the BibLaTeX bibliography example through the project's actual
+Typst/CSL path and writes `.build/smoke/reference_rules.pdf`. Inspect that PDF
+against the corresponding examples in NBR 6023:2025. A successful compile
+confirms the pipeline runs; normative correctness comes from comparing the
+rendered entries with the standard, not from a unit or regression test suite.
+
+The broader template smoke compilation remains available when changes affect
+other package components:
+
+```bash
 python3 scripts/test.py
 ```
 
-The smoke suite checks the generated CSL, compiler version, required fonts,
-and compiles the main templates plus focused regression examples, including
-illustration footer/show-rule behavior and scoped breakable pagination. The
-suite checks successful compilation and non-empty PDFs only; it does not
-verify layout, pagination, PDF structure,
-or full ABNT compliance. Use the remaining examples in `tests/examples/` for
-manual compilation and PDF inspection. After changes to typography,
-pagination, headings, figures, tables, or notes, inspect the resulting PDFs.
-
-To choose an output directory:
-
-```bash
-python3 scripts/test.py --output-dir /path/to/output
-```
+To choose an output directory, append `--output-dir /path/to/output` to either
+command.
 
 ## Typst source and comments
 
@@ -135,9 +135,6 @@ creates a minimal Typst integration preview:
 
 ```bash
 python3 scripts/haya.py pipeline tests/fixtures/bibliography/hayagriva_mapping.bib
-python3 -m unittest discover -s scripts -p 'test_haya.py' -v
-cargo test --manifest-path scripts/haya-csl-runner/Cargo.toml
-cargo fmt --manifest-path scripts/haya-csl-runner/Cargo.toml -- --check
 ```
 
 The pipeline output is written under `.build/haya/` by default. The direct
@@ -170,9 +167,10 @@ corresponding stage as skipped when Cargo or Typst is unavailable. See
 [`bibliography.md`](bibliography.md) for artifact interpretation and technical
 limitations.
 
-For the NBR 6023:2025 element matrix, project policy (including the intentional
-§6.8 deviation), conversion mappings, technical limitations, and artifact
-interpretation, see [`bibliography.md`](bibliography.md).
+For the NBR 6023:2025 element matrix, the per-entry optional-element policy,
+conversion mappings, technical limitations, and artifact interpretation, see
+[`bibliography.md`](bibliography.md). The diagnostic pipeline is not an
+additional required test for bibliography changes.
 
 ## Repository guides
 

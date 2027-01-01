@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Smoke-compile the main templates and focused regression examples."""
+"""Compile project Typst documents, optionally only the bibliography PDF."""
 
 from __future__ import annotations
 
@@ -126,7 +126,13 @@ def compile_document(
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Smoke-compile the core templates and focused regression examples."
+        description="Compile project Typst documents, optionally only the bibliography PDF."
+    )
+    parser.add_argument(
+        "--only",
+        choices=("all", "bibliography"),
+        default="all",
+        help="compile all smoke documents or only the BibLaTeX bibliography example",
     )
     parser.add_argument(
         "--output-dir",
@@ -150,8 +156,9 @@ def main() -> int:
         )
         creation_timestamp = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
         package_version = manifest["packages"]["@preview/quati-abnt"]
-        documents = (
+        all_documents = (
             ("citation_rules", ROOT / "tests" / "examples" / "bibliography" / "citation_rules.typ"),
+            ("reference_rules", ROOT / "tests" / "examples" / "bibliography" / "reference_rules.typ"),
             ("bibliography_element_title", ROOT / "tests" / "examples" / "bibliography" / "element_title.typ"),
             ("article", ROOT / "template" / "article" / "main.typ"),
             ("academic_work", ROOT / "template" / "academic_work" / "main.typ"),
@@ -176,6 +183,9 @@ def main() -> int:
                 ROOT / "tests" / "examples" / "breakable" / "scoped_figures.typ",
             ),
         )
+        documents = (
+            ("reference_rules", ROOT / "tests" / "examples" / "bibliography" / "reference_rules.typ"),
+        ) if args.only == "bibliography" else all_documents
 
         with tempfile.TemporaryDirectory(prefix="quati-abnt-smoke-") as temporary:
             package_path = Path(temporary) / "package-path"
@@ -189,8 +199,9 @@ def main() -> int:
                 )
 
         print(
-            "\nSmoke compilation passed. Inspect generated PDFs manually after changes "
-            "to typography, spacing, or pagination."
+            "\nPDF compilation passed. Inspect the generated PDF against the "
+            "corresponding ABNT examples; successful compilation alone does not "
+            "establish normative conformity."
         )
         return 0
     except (SmokeTestFailure, KeyError, ValueError) as error:
