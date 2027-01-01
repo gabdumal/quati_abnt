@@ -127,10 +127,52 @@ Never edit `bibliography_style_prose.csl` by hand. For dependency updates,
 change `tooling/toolchain.json` and exact package pins together, run the
 dependency audit and smoke suite, then inspect PDFs.
 
-`scripts/haya.py` can inspect, audit, and render BibTeX/BibLaTeX records with
-Hayagriva `0.10.1`; it is a diagnostic aid, not a complete parser or ABNT
-validator. Its `render` command supports `--kind reference|citation`, and
-`all` is valid only for reference lists.
+`scripts/haya.py` is a diagnostic aid, not a complete BibLaTeX parser or ABNT
+validator. Its `pipeline` preserves the source inventory and actual
+BibLaTeX-to-YAML conversion, runs the built-in APA sanity renderer, renders the
+project CSL directly through Hayagriva's pinned Rust API (without a PDF), and
+creates a minimal Typst integration preview:
+
+```bash
+python3 scripts/haya.py pipeline tests/fixtures/bibliography/hayagriva_mapping.bib
+python3 -m unittest discover -s scripts -p 'test_haya.py' -v
+cargo test --manifest-path scripts/haya-csl-runner/Cargo.toml
+cargo fmt --manifest-path scripts/haya-csl-runner/Cargo.toml -- --check
+```
+
+The pipeline output is written under `.build/haya/` by default. The direct
+runner lives in `scripts/haya-csl-runner/`, pins Hayagriva `=0.10.1`, and
+requires Cargo plus Rust `1.85.0` or newer. Cargo's build cache is placed in
+`.build/haya-csl-runner-target/`. The generated `.json`, `.txt`, and `.html`
+artifacts provide the CSL output associated with each bibliography key. The
+HTML view preserves safe inline CSL formatting and removes active markup and
+unsafe links from bibliography data. The JSON retains Hayagriva's raw HTML
+serialization for diagnostics; treat it as data, not as a web page. The
+plain-text view is convenient for diffs and automated assertions. Hayagriva's
+`Markup` nodes are intended for Typst processing; where a style emits such
+nodes, the direct serialization is diagnostic and the Typst preview remains
+the integration reference.
+
+The Hayagriva CLI conversion and Typst's embedded Hayagriva are separate
+executions; compare their versions in `run.json`. If the CLI is missing,
+install the version embedded by the pinned Typst compiler:
+
+```bash
+cargo install hayagriva --version 0.10.1 --features cli
+```
+
+The Typst preview additionally requires Typst `0.15.1`; `pdftotext` is
+optional. `hayagriva-reference.txt` uses Hayagriva's built-in APA style
+(`reference --style apa`), not the project CSL. The direct Rust runner isolates
+the CSL engine; only the Typst preview confirms the project's Typst integration
+and layout path. The pipeline keeps the conversion artifacts and marks the
+corresponding stage as skipped when Cargo or Typst is unavailable. See
+[`bibliography.md`](bibliography.md) for artifact interpretation and technical
+limitations.
+
+For the NBR 6023:2025 element matrix, project policy (including the intentional
+§6.8 deviation), conversion mappings, technical limitations, and artifact
+interpretation, see [`bibliography.md`](bibliography.md).
 
 ## Repository guides
 
