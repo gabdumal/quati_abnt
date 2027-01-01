@@ -1,4 +1,4 @@
-//! Direct BibLaTeX-to-CSL rendering for Quati's bibliography diagnostics.
+//! Direct BibLaTeX-to-CSL rendering for Quati bibliography examples.
 
 use hayagriva::citationberg::IndependentStyle;
 use hayagriva::{
@@ -11,9 +11,9 @@ pub const HAYAGRIVA_VERSION: &str = "0.10.1";
 
 /// Parse BibLaTeX and render every entry with the supplied independent CSL style.
 ///
-/// Each entry is registered as a visible citation, matching the generated Typst
-/// probe in `scripts/haya.py`. The style's default locale is used, and the same
-/// embedded locale archive used by Typst is made available to citeproc.
+/// Each entry is registered as a visible citation so it appears in the
+/// bibliography result. The style's default locale is used, and Hayagriva
+/// locale data are made available to citeproc.
 pub fn render_bibliography(biblatex: &str, csl_xml: &str) -> Result<Value, String> {
     let library = hayagriva::io::from_biblatex_str(biblatex).map_err(|errors| {
         let details = errors

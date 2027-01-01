@@ -7,7 +7,7 @@
 
 #set page(paper: "a4", margin: 2cm)
 #set text(font: "Liberation Serif", size: 12pt, lang: "pt", region: "BR")
-// These context values intentionally differ from the ABNT profile to verify that block quotations do not change the formatting of surrounding paragraphs.
+// These context values intentionally differ from the ABNT profile to illustrate that block quotations do not change the formatting of surrounding paragraphs.
 #set par(first-line-indent: 1.25cm, leading: 0.75em, spacing: 0.75em)
 
 = Citações Diretas

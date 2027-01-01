@@ -1,20 +1,35 @@
 # Maintenance scripts
 
-The bibliography acceptance command compiles the BibLaTeX example through
-Quati's actual Typst/CSL pipeline and creates one PDF for comparison with the
-corresponding NBR 6023:2025 examples:
+## Direct bibliography rendering
+
+`scripts/haya.py` renders a BibLaTeX file with the canonical Quati CSL through
+the pinned Hayagriva Rust API:
 
 ```bash
-python3 scripts/test.py --only bibliography
+python3 scripts/haya.py csl tests/examples/bibliography/reference_rules.bib
 ```
 
-The output is `.build/smoke/reference_rules.pdf`. This is an end-to-end
-compilation, not a unit or regression test. The broader package smoke build is
-available with `python3 scripts/test.py`.
+By default, the output is written to
+`.build/haya/<bibliography-name>/`. The command generates exactly these
+renderings:
 
-`haya.py` provides optional diagnostics (`csl`, `audit`, `inspect`, and
-`pipeline`) for investigating BibLaTeX → Hayagriva → CSL conversion. These
-commands are not required for the bibliography acceptance workflow.
+- `hayagriva-project-csl.json`: structured output, including plain and HTML
+  rendering for every bibliography entry and CSL layout metadata.
+- `hayagriva-project-csl.txt`: readable plain-text rendering in CSL order,
+  preserving each BibLaTeX key.
+- `hayagriva-project-csl.html`: browser-readable rendering with safe formatting
+  markup and absolute HTTP(S) links.
 
-The generated `src/bibliography/bibliography_style_prose.csl` is derived from
-the canonical `bibliography_style.csl`; do not edit the generated file by hand.
+The renderer requires Cargo and Rust 1.85 or newer. Hayagriva is pinned to
+`0.10.1` by `scripts/haya-csl-runner/Cargo.toml`.
+
+## CSL prose variant
+
+`src/bibliography/bibliography_style_prose.csl` is generated from the canonical
+`bibliography_style.csl`. Regenerate it after editing the canonical style:
+
+```bash
+python3 scripts/gen_prose_csl.py
+```
+
+Do not edit the generated prose style by hand.

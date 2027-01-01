@@ -218,11 +218,6 @@ def transform(source: str) -> str:
     return _serialize(prose)
 
 
-def check(source_path: Path = DEFAULT_SOURCE, output_path: Path = DEFAULT_OUTPUT) -> bool:
-    expected = transform(source_path.read_text(encoding="utf-8"))
-    return output_path.exists() and output_path.read_text(encoding="utf-8") == expected
-
-
 def write(source_path: Path = DEFAULT_SOURCE, output_path: Path = DEFAULT_OUTPUT) -> None:
     generated = transform(source_path.read_text(encoding="utf-8"))
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -238,16 +233,9 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--check", action="store_true", help="fail if the generated file is stale")
     args = parser.parse_args()
 
     try:
-        if args.check:
-            if not check(args.source, args.output):
-                print(f"Generated CSL is stale: {args.output}", file=sys.stderr)
-                return 1
-            print(f"Generated CSL is current: {args.output}")
-            return 0
         write(args.source, args.output)
         print(f"Generated {args.output}")
         return 0

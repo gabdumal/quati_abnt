@@ -16,7 +16,7 @@
 == Fundamentação teórica
 === Organização dos conceitos
 ==== Organização interna dos conceitos e das suas relações
-===== Um título deliberadamente extenso para testar a quebra de linha e garantir que a continuação permaneça alinhada à primeira letra do título, sem recuar para a coluna dos indicativos
+===== Um título deliberadamente extenso para demonstrar a quebra de linha e garantir que a continuação permaneça alinhada à primeira letra do título, sem recuar para a coluna dos indicativos
 
 = Resultados
 == Discussão

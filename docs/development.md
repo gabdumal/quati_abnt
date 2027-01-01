@@ -1,39 +1,34 @@
 # Development guide
 
-## Toolchain and checks
+## Toolchain and manual examples
 
 Pinned versions are listed in [`tooling/toolchain.json`](../tooling/toolchain.json):
 Typst `0.15.1`, Python `3.9+`, `glossarium` `0.5.10`, `subpar` `0.2.2`,
 `equate` `0.3.4`, and package self-import `0.3.0`. Pin every package import
-in `src/`, `template/`, and `tests/`. `tinymist.lock`, when present, is
-editor-generated data.
+in `src/`, `template/`, and `tests/examples/`. `tinymist.lock`, when present,
+is editor-generated data.
 
 The templates use Liberation Serif, Liberation Sans, and Liberation Mono.
-Fonts are not bundled. Install them or set `TYPST_FONT_PATHS` when running
-tests.
+Fonts are not bundled. Install them or set `TYPST_FONT_PATHS` when compiling
+examples manually.
 
-For bibliography work, run this single end-to-end compilation from the
-repository root:
-
-```bash
-python3 scripts/test.py --only bibliography
-```
-
-It compiles the BibLaTeX bibliography example through the project's actual
-Typst/CSL path and writes `.build/smoke/reference_rules.pdf`. Inspect that PDF
-against the corresponding examples in NBR 6023:2025. A successful compile
-confirms the pipeline runs; normative correctness comes from comparing the
-rendered entries with the standard, not from a unit or regression test suite.
-
-The broader template smoke compilation remains available when changes affect
-other package components:
+Examples live in `tests/examples/` and are compiled manually with Typst. For
+example:
 
 ```bash
-python3 scripts/test.py
+typst compile --root . tests/examples/bibliography/reference_rules.typ .build/reference_rules.pdf
 ```
 
-To choose an output directory, append `--output-dir /path/to/output` to either
-command.
+Bibliography `.bib` files are stored beside the Typst bibliography examples.
+To inspect the CSL output of a BibLaTeX file independently from Typst, run:
+
+```bash
+python3 scripts/haya.py csl tests/examples/bibliography/reference_rules.bib
+```
+
+This writes `hayagriva-project-csl.json`, `hayagriva-project-csl.txt`, and
+`hayagriva-project-csl.html` under `.build/haya/reference_rules/`. This direct
+rendering is a CSL inspection artifact; it does not compile a PDF.
 
 ## Typst source and comments
 
@@ -93,8 +88,8 @@ layout.
 
 A new reusable module in `src/` needs a matching
 `tests/examples/<module>/` directory, a short README, and standalone Typst
-examples for defaults and meaningful options. Add an example to the smoke
-suite only when it covers a central workflow.
+examples for defaults and meaningful options. Compile the examples manually when reviewing a module change. Keep them as
+standalone documents that demonstrate the public behavior.
 
 Document transformations expose `.apply`; reusable functions are exposed
 through `.components`. Profile `configure(metadata: ...)` binds the complete
@@ -120,57 +115,38 @@ variant after editing it:
 
 ```bash
 python3 scripts/gen_prose_csl.py
-python3 scripts/gen_prose_csl.py --check
 ```
 
 Never edit `bibliography_style_prose.csl` by hand. For dependency updates,
-change `tooling/toolchain.json` and exact package pins together, run the
-dependency audit and smoke suite, then inspect PDFs.
+change `tooling/toolchain.json` and exact package pins together, then manually
+compile the affected examples and inspect their PDFs.
 
-`scripts/haya.py` is a diagnostic aid, not a complete BibLaTeX parser or ABNT
-validator. Its `pipeline` preserves the source inventory and actual
-BibLaTeX-to-YAML conversion, runs the built-in APA sanity renderer, renders the
-project CSL directly through Hayagriva's pinned Rust API (without a PDF), and
-creates a minimal Typst integration preview:
+`scripts/haya.py` renders a BibLaTeX file directly through Hayagriva's pinned
+Rust API and Quati's canonical CSL. It does not compile Typst or create a
+preview PDF:
 
 ```bash
-python3 scripts/haya.py pipeline tests/fixtures/bibliography/hayagriva_mapping.bib
+python3 scripts/haya.py csl tests/examples/bibliography/reference_rules.bib
 ```
 
-The pipeline output is written under `.build/haya/` by default. The direct
-runner lives in `scripts/haya-csl-runner/`, pins Hayagriva `=0.10.1`, and
-requires Cargo plus Rust `1.85.0` or newer. Cargo's build cache is placed in
-`.build/haya-csl-runner-target/`. The generated `.json`, `.txt`, and `.html`
-artifacts provide the CSL output associated with each bibliography key. The
-HTML view preserves safe inline CSL formatting and removes active markup and
-unsafe links from bibliography data. The JSON retains Hayagriva's raw HTML
-serialization for diagnostics; treat it as data, not as a web page. The
-plain-text view is convenient for diffs and automated assertions. Hayagriva's
-`Markup` nodes are intended for Typst processing; where a style emits such
-nodes, the direct serialization is diagnostic and the Typst preview remains
-the integration reference.
+The direct runner lives in `scripts/haya-csl-runner/`, pins Hayagriva `=0.10.1`,
+and requires Cargo plus Rust `1.85.0` or newer. Its build cache is placed in
+`.build/haya-csl-runner-target/`. The generated
+`hayagriva-project-csl.json`, `.txt`, and `.html` files contain the CSL output
+for each bibliography key. The HTML view preserves safe inline CSL formatting
+and removes active markup and unsafe links from bibliography data. The JSON
+retains Hayagriva's raw HTML serialization for inspection; treat it as data,
+not as a web page. Hayagriva's `Markup` nodes are intended for Typst processing,
+so the direct serialization is an inspection aid rather than a replacement for
+manually compiling the relevant example.
 
-The Hayagriva CLI conversion and Typst's embedded Hayagriva are separate
-executions; compare their versions in `run.json`. If the CLI is missing,
-install the version embedded by the pinned Typst compiler:
+To regenerate the narrative-citation CSL after editing the canonical style,
+run `python3 scripts/gen_prose_csl.py`. The generated
+`bibliography_style_prose.csl` must not be edited by hand.
 
-```bash
-cargo install hayagriva --version 0.10.1 --features cli
-```
-
-The Typst preview additionally requires Typst `0.15.1`; `pdftotext` is
-optional. `hayagriva-reference.txt` uses Hayagriva's built-in APA style
-(`reference --style apa`), not the project CSL. The direct Rust runner isolates
-the CSL engine; only the Typst preview confirms the project's Typst integration
-and layout path. The pipeline keeps the conversion artifacts and marks the
-corresponding stage as skipped when Cargo or Typst is unavailable. See
-[`bibliography.md`](bibliography.md) for artifact interpretation and technical
-limitations.
-
-For the NBR 6023:2025 element matrix, the per-entry optional-element policy,
-conversion mappings, technical limitations, and artifact interpretation, see
-[`bibliography.md`](bibliography.md). The diagnostic pipeline is not an
-additional required test for bibliography changes.
+For the NBR 6023:2025 element matrix, per-entry optional-element policy,
+conversion mappings, and technical limitations, see
+[`bibliography.md`](bibliography.md).
 
 ## Repository guides
 

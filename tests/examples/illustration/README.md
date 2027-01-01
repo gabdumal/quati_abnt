@@ -1,6 +1,10 @@
 # Illustration examples
 
-- `standalone_source.typ` exercises the low-level source defaults without a configured template.
-- `show_rule_recursion.typ` exercises multiple figures with source/note footers in one illustration scope, including an explicit `source: none` case, references, a figure-outline check, a `place` wrapper around the complete composition, and nested blocks with relative widths.
+- `standalone_source.typ` demonstrates the low-level source defaults without a configured template.
+- `show_rule_recursion.typ` demonstrates multiple figures with source/note footers in one illustration scope, including an explicit `source: none` case, references, a figure outline, a `place` wrapper around the complete composition, and nested blocks with relative widths.
 
-Compile these examples from the repository root with the pinned Typst toolchain. The smoke suite compiles both files.
+Compile either example manually from the repository root, for example:
+
+```bash
+typst compile --root . tests/examples/illustration/show_rule_recursion.typ .build/show_rule_recursion.pdf
+```

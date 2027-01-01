@@ -10,7 +10,7 @@
 
 = Conteúdo principal
 
-Este exemplo verifica a apresentação de material suplementar sob o perfil de artigo.
+Este exemplo apresenta material suplementar sob o perfil de artigo.
 
 #quati-abnt.supplementary_material.include_appendix(
   title: [Instrumento de coleta],

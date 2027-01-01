@@ -18,4 +18,4 @@ Referência cruzada: @links-section.
 A chamada da nota de rodapé também usa a cor configurada para os hiperlinks.
 #footnote[Conteúdo da nota de rodapé.]
 
-#bibliography("../../fixtures/references.bib")
+#bibliography("../bibliography/references.bib")

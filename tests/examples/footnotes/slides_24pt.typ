@@ -3,7 +3,7 @@
 //
 #import "@preview/quati-abnt:0.3.0" as quati-abnt
 
-// The reversed configuration order and explicit color verify that the transformations are independent.
+// The reversed configuration order and explicit color illustrate that the transformations are independent.
 #let quati_abnt_footnotes = quati-abnt.footnotes.configure()
 #show: quati_abnt_footnotes.apply
 #let quati_abnt_links = quati-abnt.links.configure(color: red)
@@ -19,7 +19,7 @@
 Esta apresentação define o corpo do texto em 24 pt.
 A nota de rodapé deve
 ter aproximadamente 22 pt, usando o fator de 0,916667 em do módulo.
-#footnote[VERIFICAÇÃO_TAMANHO_NOTA_24PT: Esta nota deve ser composta em 22 pt, proporcionalmente ao corpo de 24 pt da apresentação, e não com base fixa de 12 pt do padrão ABNT.
+#footnote[Nota em 22 pt: composição proporcional ao corpo de 24 pt da apresentação, sem usar como base fixa os 12 pt do padrão ABNT.
   Ela também contém um #link("https://typst.app/")[hiperlink] para exercitar o módulo de links.]
 
 #pagebreak()
@@ -29,4 +29,4 @@ ter aproximadamente 22 pt, usando o fator de 0,916667 em do módulo.
 ]
 
 O segundo slide mantém o mesmo estilo global de apresentação, com corpo de 24 pt.
-#footnote[VERIFICAÇÃO_TAMANHO_NOTA_24PT_SEGUNDA: Esta segunda nota de rodapé também deve ser composta em 22 pt e manter a chamada vinculada.]
+#footnote[Segunda nota em 22 pt, com a chamada correspondente.]

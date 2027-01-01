@@ -21,8 +21,8 @@ Uma citação: #cite(<typst:2026:documentation>).
 Uma referência cruzada a esta seção: @links-and-footnotes.
 
 A chamada da nota de rodapé deve usar a cor configurada pelo módulo de links.
-#footnote[VERIFICAÇÃO_TAMANHO_NOTA_COM_LINK_12PT: Esta nota de rodapé, em um fluxo de 12 pt, deve ser composta em 11 pt.
+#footnote[Nota de rodapé em 11 pt para um fluxo de texto de 12 pt.
   O link de retorno deve usar a cor configurada pelo módulo de links.
   A nota também pode conter um #link("https://typst.app/docs/")[hiperlink] comum sem interferir na numeração das notas.]
 
-#bibliography("../../fixtures/references.bib")
+#bibliography("../bibliography/references.bib")

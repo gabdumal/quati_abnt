@@ -1,10 +1,10 @@
-# Bibliography: NBR 6023:2025 and the BibLaTeX pipeline
+# Bibliography: NBR 6023:2025 and BibLaTeX conversion
 
 This guide records the normative decisions and implementation constraints for
-Quati's bibliography formatter. The first implementation tranche is exercised
-by `reference_rules.typ`, `reference_rules.bib`, and
-`src/bibliography/bibliography_style.csl`. It is not a substitute for the
-standard or a declaration of complete ABNT compliance.
+Quati's bibliography formatter. The first implementation tranche is
+illustrated by `tests/examples/bibliography/reference_rules.typ`, its adjacent
+`reference_rules.bib`, and `src/bibliography/bibliography_style.csl`. It is not
+a substitute for the standard or a declaration of complete ABNT compliance.
 
 ## Normative source and project policy
 
@@ -53,11 +53,11 @@ The project uses the following interpretation policy:
 | 6.3 | References are left-aligned, single-spaced, with one blank single-spaced line between entries. | Typst (`show bibliography` and active profile), not CSL. |
 | 6.4 | Punctuation must be uniform. | CSL delimiters and conditional groups. |
 | 6.5 | Essential elements must reflect the document. | Source-data responsibility; formatter must not fabricate them. |
-| 6.6 | Online references include the availability statement and access date, subject to the clause's stated exceptions. | CSL when `URL` and `accessed` are available; the access date is rendered as day, abbreviated month, and year separated by spaces. Missing-date behavior is tested separately. |
+| 6.6 | Online references include the availability statement and access date, subject to the clause's stated exceptions. | CSL when `URL` and `accessed` are available; the access date is rendered as day, abbreviated month, and year separated by spaces. Missing-date behavior is handled by conditional CSL output. |
 | 6.7 | Use uniform typographic emphasis for titles. When responsibility is unknown and the title becomes the entry, the special capitalization rules in §§6.7 and 8.2.1 apply. | CSL can apply uniform emphasis and conditionally remove title emphasis for title-led entries. The exact initial-article capitalization in §8.2.1 is a separate technical limitation documented below. |
 | 6.8 | When complementary elements are adopted, include them in every reference of the same document type. | Quati deliberately leaves the choice of optional fields to the user per entry. Every supplied field allowed by the model is rendered when available; no collection-wide consistency validation or suppression is performed. This product policy means the output does not claim conformity with §6.8's cross-entry uniformity condition. |
 | 6.9 | Omitted cases are resolved using the current cataloguing code. | Not encoded as a universal CSL fallback; a specific cataloguing decision must be documented when relevant. |
-| 6.10 | Abbreviations follow Annex B and are exclusive to references. | CSL terms and abbreviations; test locale-sensitive output. |
+| 6.10 | Abbreviations follow Annex B and are exclusive to references. | CSL terms and abbreviations; preserve locale-sensitive output. |
 | 9.1 | Alphabetical ordering. | CSL sort configuration, subject to processor behavior. |
 | 9.2 | Numeric ordering by first citation. | Not implemented by the current project. |
 
@@ -144,7 +144,7 @@ is present:
 
 | Clause | Rule to account for | Implementation concern |
 | --- | --- | --- |
-| 8.1.1 | Personal names are entered by surname; up to three authors are all given; for four or more, all are recommended and first + `et al.` is permitted. Roles (organizer, editor, translator, etc.) may affect presentation. | Name-part handling, role mapping, locale terms, and truncation need separate tests. |
+| 8.1.1 | Personal names are entered by surname; up to three authors are all given; for four or more, all are recommended and first + `et al.` is permitted. Roles (organizer, editor, translator, etc.) may affect presentation. | Name-part handling, role mapping, locale terms, and truncation require distinct example cases. |
 | 8.1.2 | Corporate authors use the recognized or document-displayed form. Government entities may require jurisdiction hierarchy. | Hayagriva must preserve literal/corporate names and CSL must not split them as personal names. |
 | 8.1.3 | Event responsibility has its own entry behavior. | Event parent/container data need inspection. |
 | 8.1.4 | Unknown authorship is entered by title; do not print “Author unknown”. | CSL must detect absent responsibility and make the title the leading element; capitalization must follow §§6.7 and 8.2.1. |
@@ -156,7 +156,7 @@ is present:
 | 8.7–8.10 | Physical description, illustrations, dimensions, series/collections. | Some data are not represented by standard CSL variables or may require structured `note`/genre data. |
 | 8.11 | Notes can describe original title and other identification details. | Do not use `note` as a catch-all for data that has a dedicated variable. |
 | 8.12 | Academic-work details have their own order and punctuation. | Generic `Thesis` mapping does not guarantee all required course, degree, institution, deposit, and defense fields survive. |
-| 8.13 | Availability/access details are transcribed according to the model and medium. | URL/access-date formatting and electronic description require specific tests. |
+| 8.13 | Availability/access details are transcribed according to the model and medium. | URL/access-date formatting and electronic description require distinct example cases. |
 
 ### Missing required values and substitutes
 
@@ -177,16 +177,16 @@ placeholder where the standard explicitly defines one. Examples include:
   depends on documentary evidence (certain, probable, approximate, decade,
   century, or a bounded interval). An empty/missing `issued` value does not tell
   CSL which of those forms is justified; the user must encode the evidenced
-  form in a field the pipeline preserves, or the formatter must omit it and
+  form in a field the BibLaTeX-to-Hayagriva conversion preserves, or the formatter must omit it and
   document the limitation.
 
 These are not global fallbacks. Their applicability depends on the document
 model and the semantic state of the Hayagriva entry. Where no normative
 substitute is prescribed or the processor cannot establish the required
 condition, omit the missing value and prevent orphan punctuation. For the
-place/publisher pair, the exact combinations in §§8.4.4–8.5.6 must be tested:
-`[S. l.]`, `[s. n.]`, or the combined `[S. l.: s. n.]` form, as applicable. Record the
-limitation if the required distinction is not representable.
+place/publisher pair, the exact combinations in §§8.4.4–8.5.6 must be handled:
+`[S. l.]`, `[s. n.]`, or the combined `[S. l.: s. n.]` form, as applicable. Record
+the limitation if the required distinction is not representable.
 
 ## BibLaTeX → Hayagriva → CSL → Typst
 
@@ -209,9 +209,9 @@ The Typst integration is in
 
 ### Entry-type conversion observed in Hayagriva 0.10.1
 
-This table describes the conversion in `interop.rs`; the pipeline command must
-be used to confirm the actual result for the project's installed CLI and the
-actual source entries.
+This table describes the conversion in `interop.rs`. The installed Typst
+compiler embeds Hayagriva 0.10.1, and the direct CSL rendering can be inspected
+for the actual BibLaTeX examples used by the project.
 
 | BibLaTeX entry type | Hayagriva type / structure | Consequence for ABNT modeling |
 | --- | --- | --- |
@@ -239,12 +239,13 @@ actual source entries.
 ### ABNT model to BibLaTeX/Hayagriva mapping matrix
 
 This matrix identifies the best starting representation in the current
-pipeline. It does **not** claim that a BibLaTeX type is an ABNT type. The
+conversion path. It does **not** claim that a BibLaTeX type is an ABNT type. The
 BibLaTeX type is only a transport choice; the CSL item type and parent
 structure shown by Hayagriva determine which CSL branches are available.
 Where multiple ABNT models collapse to one Hayagriva type, the current CSL
-cannot reliably distinguish them using `type` alone. The actual YAML output
-from the fixture or a real record is authoritative.
+cannot reliably distinguish them using `type` alone. The direct CSL output for
+the example bibliography or a real record shows the values exposed to the
+style.
 
 | ABNT model | BibLaTeX starting point | Hayagriva 0.10.1 result | CSL consequence / known gap |
 | --- | --- | --- | --- |
@@ -254,7 +255,7 @@ from the fixture or a real record is authoritative.
 | 7.3 part of monograph | `@inbook` for a self-contained titled part; `@incollection` for a contribution in a collection | `Chapter` with `Book` parent; `Anthos` with `Anthology` parent | `In:` should be composed from child + parent variables. The part author and `bookauthor` must remain distinct. |
 | 7.4 electronic part of monograph | 7.3 types plus URL/DOI fields where applicable | Same child/parent types as 7.3 | Same container constraints plus electronic-access details. |
 | 7.5–7.6 correspondence | No dedicated supported type; `@letter` is unrecognized and becomes `Misc` | `Misc` | CSL cannot distinguish correspondence from other unknown types by item type. Recipient and physical description may not survive as structured values. |
-| 7.7.1–7.7.4 periodical as a whole, collection, or issue | `@periodical`; `@collection` only for a collection rather than a serial | `Periodical` or `Anthology` | Whole-serial data differ from individual-article data. Validate volume, issue, publication span and consulted period in YAML. |
+| 7.7.1–7.7.4 periodical as a whole, collection, or issue | `@periodical`; `@collection` only for a collection rather than a serial | `Periodical` or `Anthology` | Whole-serial data differ from individual-article data. Inspect volume, issue, publication span and consulted period in the direct CSL output and manually compiled example. |
 | 7.7.5–7.7.8 article/matter in periodical or newspaper | `@article` | `Article` with `Periodical` parent | Journal and newspaper articles converge. Distinguishing them needs reliable source data and possibly a dedicated convention; `type` alone does not restore a newspaper-specific CSL type. |
 | 7.8.1–7.8.3 published event proceedings | `@proceedings` | `Proceedings`; event fields can add a `Conference` parent | Event name/date/venue may be parent data, while publication title and publication data remain on proceedings. |
 | 7.8.4.1 contribution in published proceedings | `@inproceedings` | `Article` with `Proceedings` parent; event fields can add `Conference` parent | Shares `Article` with journal articles. CSL must use parent data rather than assume a flat event field. |
@@ -275,20 +276,22 @@ entry types through `EntryType::Unknown(_) => Misc`. Examples include
 `@letter`, `@legislation`, `@jurisdiction`, `@legal`, `@video`, `@audio`,
 `@artwork`, `@image`, `@movie`, and `@music`. Their original entry-type name is
 not preserved as the CSL item type. The `type` field may still become `genre`,
-but CSL can test whether `genre` exists, not reliably recover the original
-source entry-type token from that value. The pipeline's source inventory
-therefore records source type alongside the Hayagriva YAML type.
+but CSL can check whether `genre` exists, not reliably recover the original
+source entry-type token from that value. The BibLaTeX source entry type is
+therefore useful context when interpreting the direct CSL output alongside the
+conversion behavior.
 
 ### Field conversion watchlist
 
 The following mappings and transformations are visible in Hayagriva 0.10.1's
 BibLaTeX interop implementation. They are not a promise that each value is
-available to every CSL branch; inspect `hayagriva.yaml` and the Typst preview.
+available to every CSL branch; inspect the direct `hayagriva-project-csl.*`
+output and compile the corresponding Typst example manually.
 
-| BibLaTeX field | Hayagriva conversion behavior | Implementation/test note |
+| BibLaTeX field | Hayagriva conversion behavior | Implementation note |
 | --- | --- | --- |
-| `author` | Author person/organization list | Verify corporate names remain literal and name parts are suitable for ABNT ordering. |
-| `editor` + `editortype` | Editor persons with role information | Role labels and role-specific display need tests. |
+| `author` | Author person/organization list | Corporate names must remain literal and name parts must be suitable for ABNT ordering. |
+| `editor` + `editortype` | Editor persons with role information | Role labels and role-specific display require separate examples. |
 | `translator` | Affiliated person with translator role | May not be exposed in the same place as `author`/`editor`. |
 | `bookauthor` | Author of the parent/container | Use container-author data for the whole work, not as the part author. |
 | `title` | Entry title | Primary title variable. |
@@ -296,32 +299,32 @@ available to every CSL branch; inspect `hayagriva.yaml` and the Typst preview.
 | `school` | Not mapped by Hayagriva 0.10.1 BibLaTeX interop | Academic-work institution/school data in `school` will not reach CSL. `institution` is mapped to organization; do not rename fields blindly when their semantics differ. |
 | `subtitle`, `titleaddon` | Explicitly ignored by current interop conversion | Known data-loss limitation; ABNT subtitle formatting cannot be implemented from these fields without upstream changes or a supported alternate representation. |
 | `maintitle`, `booktitle`, `journaltitle` | Used to build parent/container titles | Can become CSL container variables rather than child-entry title data. |
-| `eventtitle`, `eventdate`, `venue` | Can build a conference parent for proceedings-related entries | Event metadata must be checked in YAML; it is not necessarily a flat field on the child. |
+| `eventtitle`, `eventdate`, `venue` | Can build a conference parent for proceedings-related entries | Event metadata may be stored on a parent and may not appear as a flat field on the child CSL item. |
 | `date` | Parsed into a typed date | Prefer ISO-like BibLaTeX date values and inspect partial dates. |
 | `year`, `month` | Legacy date parts are not equivalent to a typed `date` in this conversion | Prefer `date`; do not expect `month` alone to yield a CSL `issued` date. |
-| `edition` | Edition value, sometimes moved to a parent for nested/series structures | Test on the actual entry class. |
+| `edition` | Edition value, sometimes moved to a parent for nested/series structures | Inspect the value on the actual entry class. |
 | `volume` | Volume value; may be associated with parent/container | Distinguish work volume, journal volume, and tome in the ABNT model. |
 | `number` | Converted according to item type, e.g. issue or serial number | Do not assume BibLaTeX `number` always becomes CSL `number` or `issue`. |
 | `pages` | Page range | Use BibLaTeX `pages`; singular `page` is not the mapped source field. |
 | `pagetotal` | Page total only when parsed as an integer | Textual physical descriptions may not survive as numeric page total. |
-| `publisher`, `location` | Combined publication information, with publisher and place components | Test missing place/publisher and normative substitutes. |
+| `publisher`, `location` | Combined publication information, with publisher and place components | Handle missing place/publisher and normative substitutes explicitly. |
 | `organization`, `institution` | Both can represent organization; `organization` takes precedence when both are set | Avoid populating both unless precedence is intended. |
 | `doi`, `isbn`, `issn` | DOI/ISBN/ISSN identifiers | Check CSL variable capitalization (`DOI`, `ISBN`, `ISSN`). |
 | `url`, `urldate` | URL parsed only when valid; access date parsed as a typed date and tied to a valid URL | Use a valid URL and a typed `urldate`; inspect `URL` and `accessed`. |
 | `type` | Genre | Potentially useful for thesis/report/document descriptors, but exact display is model-specific. |
 | `note`, `annotation`, `addendum`, `howpublished` | `note` is retained; annotation/addendum are fallbacks when note is absent; `howpublished` is stored as a note (on the parent for container entries). | Use only for genuinely additional notes, not to mask unavailable structured fields. |
 | `chapter` | Chapter number | Distinct from page range and the CSL item type. |
-| `series` | May create a series/parent relationship | Check the YAML parent structure before selecting collection variables. |
+| `series` | May create a series/parent relationship | Inspect the direct CSL output before selecting collection variables. |
 | `version` | Stored as a keyed serial number (`version`). | Confirm the CSL projection exposes it before using it in the reference. |
 | `holder` | Stored as an affiliated person with holder role. | Check role variables and do not assume it is a publisher. |
-| `date` intervals | Hayagriva's current `Between(start, end)` conversion stores the end date only; before/after distinctions are also reduced. | The original interval/bound semantics cannot be reconstructed by CSL. The audit warns about slash-delimited date ranges. |
+| `date` intervals | Hayagriva's current `Between(start, end)` conversion stores the end date only; before/after distinctions are also reduced. | The original interval/bound semantics cannot be reconstructed by CSL. Slash-delimited date ranges require manual inspection because only the end date is retained. |
 
-### CSL variable targets to verify
+### CSL variable targets to inspect
 
 The following standard CSL variables are candidate destinations for the
 corresponding Hayagriva data. Actual availability must be confirmed from the
-converted YAML and the pipeline's Typst preview rather than inferred from the
-BibLaTeX field name.
+rendered direct CSL output and the compiled example rather than inferred from
+the BibLaTeX field name.
 
 | Data role | CSL variable(s) to investigate |
 | --- | --- |
@@ -353,9 +356,8 @@ field is absent and where every field in a group is absent.
 4. **Unrecognized BibLaTeX types:** non-standard types such as `@letter`,
    `@legislation`, `@jurisdiction`, `@video`, `@audio`, `@artwork`, and
    `@image` fall through to `Misc` in Hayagriva 0.10.1. The original type token
-   is not preserved as the CSL item type. The Python source inventory and its
-   watchpoints retain the declared type for diagnosis, but the CSL itself does
-   not receive that inventory.
+   is not preserved as the CSL item type. The original BibLaTeX entry remains the only source for the declared type;
+   CSL does not receive an additional source-type inventory.
 5. **Fields without first-class model support:** some ABNT models require
    highly specific data (e.g. legal-document jurisdiction/epigraph/ementa,
    filing and grant dates, recipient, track locator, cartographic scale,
@@ -372,9 +374,9 @@ field is absent and where every field in a group is absent.
    substitute for `1 mapa`, `1 fotografia`, `1 CD`, file format, dimensions,
    scale, duration, or other physical descriptions.
 8. **Corporate author/name-part handling:** the parser's person model and CSL
-   name formatting may not preserve every cataloging edge case; test
+   name formatting may not preserve every cataloging edge case; inspect
    corporate authors, government hierarchies, particles, family suffixes, and
-   roles separately.
+   roles in the manually compiled examples.
 9. **Punctuation/conditional substitutes:** CSL can conditionally print
    available variables, but it cannot safely infer facts that Hayagriva has
    discarded or distinctions that its model has collapsed.
@@ -389,138 +391,55 @@ field is absent and where every field in a group is absent.
 11. **Academic institution field (`school`):** Hayagriva 0.10.1's BibLaTeX
     interop reads `institution` into its organization structure but does not
     map `school`. A thesis entry that supplies only `school` loses that data
-    before CSL. The diagnostic pipeline warns about this; do not silently
-    reinterpret another field as the school.
+    before CSL; do not silently reinterpret another field as the school.
 
 Whenever a requirement cannot be implemented with the available Hayagriva
 model/CSL interface, document the exact clause, the missing distinction or
 field, the relevant upstream conversion behavior, and the visible consequence.
 Do not silently replace it with unrelated metadata.
 
-## Diagnostic workflow
+## Direct CSL output and manual examples
 
-`scripts/haya.py` is a diagnostic tool, not a full BibLaTeX parser or an ABNT
-validator. Its `pipeline` command creates a reproducible trace without
-compiling the user's complete template:
+`scripts/haya.py` accepts a BibLaTeX `.bib` file and renders every entry with
+the canonical Quati CSL through Hayagriva's Rust API:
 
 ```bash
-python3 scripts/haya.py pipeline tests/fixtures/bibliography/hayagriva_mapping.bib
+python3 scripts/haya.py csl tests/examples/bibliography/reference_rules.bib
 ```
 
-The mapping fixture is synthetic and deliberately probes parent/container
-relationships, dates, identifiers, URLs, and fields known to be dropped or
-normalized. It is not an ABNT reference example. For a check against an
-existing project bibliography, use `tests/fixtures/references.bib` as the
-input instead.
-
-By default, artifacts are written under `.build/haya/<bibliography-stem>/`.
-The input bibliography, CSL, and output directory must be inside the repository
-root because the pipeline also creates a minimal Typst integration probe under
-Typst's `--root` sandbox.
-
-The pipeline creates:
+By default, the output directory is `.build/haya/<bibliography-stem>/`. The
+command produces only these bibliography renderings:
 
 | Artifact | Meaning |
 | --- | --- |
-| `source-inventory.json` | Heuristic inventory of entry keys, declared BibLaTeX types, field names, and raw field expressions. It does not expand macros or crossrefs. |
-| `hayagriva.yaml` | Actual output of the Hayagriva CLI's BibLaTeX conversion. This is the primary intermediate conversion artifact. |
-| `hayagriva-reference.txt` | Built-in Hayagriva APA rendering for parser sanity checking only; it does not use Quati's CSL. |
-| `hayagriva-project-csl.json` | Direct Hayagriva Rust API rendering with the project CSL. Contains each bibliography key, plain text, HTML, optional first field, output order, and layout metadata. |
-| `hayagriva-project-csl.txt` | Readable direct CSL output with explicit keys and the order returned by the CSL processor. |
-| `hayagriva-project-csl.html` | Sanitized browser-readable direct CSL output; keeps safe formatting tags/styles and absolute HTTP(S) links. |
-| `typst-preview.typ` | Generated minimal Typst probe that cites every entry and applies the selected project CSL. |
-| `typst-preview.pdf` | Small diagnostic rendering through the Typst version installed locally. It is not the final Quati document. |
-| `typst-preview.txt` | Text extracted from the diagnostic PDF if `pdftotext` is installed. |
-| `run.json` | Exact commands, tool versions, input/CSL checksums, stage statuses, and watchpoints. |
-| `report.md` | Human-readable summary and interpretation guidance. |
+| `hayagriva-project-csl.json` | Structured output keyed by BibLaTeX entry, including plain and HTML renderings plus CSL layout metadata. |
+| `hayagriva-project-csl.txt` | Readable plain-text output in CSL bibliography order, preserving each entry key. |
+| `hayagriva-project-csl.html` | Browser-readable output preserving safe formatting and absolute HTTP(S) links. |
 
-### Direct CSL runner
+The direct runner in `scripts/haya-csl-runner/` pins Hayagriva `=0.10.1` and
+requires Cargo plus Rust `1.85.0` or newer. Cargo downloads and builds the
+pinned dependency on first use. This command does not invoke Typst or create a
+PDF. The HTML output is sanitized; the raw HTML retained inside JSON is data
+and should not be opened as a web page.
 
-The direct renderer is a small Rust binary in
-`scripts/haya-csl-runner/`, pinned to Hayagriva `=0.10.1`. It calls the same
-public APIs used by the library's documented workflow:
-
-1. Parse BibLaTeX with `hayagriva::io::from_biblatex_str`.
-2. Load the project CSL with `IndependentStyle::from_xml`.
-3. Load Hayagriva's embedded CSL locale archive (`archive::locales()`).
-4. Register every entry as a citation request and finish a bibliography
-   request using the CSL's default locale.
-5. Serialize every rendered bibliography item in both plain-text and HTML
-   formats, retaining its original BibLaTeX key and the CSL-produced order.
-
-The runner requires Cargo and Rust `1.85.0` or newer (Rust edition 2024). On
-first execution Cargo may download and compile the pinned dependencies. Its
-build cache is directed to `.build/haya-csl-runner-target/`, which is ignored
-by Git. The helper emits JSON on stdout and build/parser diagnostics on stderr;
-`haya.py` validates the JSON contract before creating the `.txt` and `.html`
-views. The JSON includes Hayagriva's raw HTML serialization for diagnostics;
-it is data, not a file to open as a web page. The standalone `.html` view is
-sanitized by an allowlist: it keeps basic formatting tags, a small set of safe
-inline CSS values, and absolute HTTP(S) links, while removing active content,
-arbitrary attributes, and unsafe link schemes. The JSON also includes the CSL
-`hanging-indent`, `line-spacing`, `entry-spacing`, and `second-field-align`
-metadata so these values can be compared with the Typst integration behavior.
-Hayagriva documents `Markup` output nodes as content that should be processed
-by Typst; if a style emits such nodes, treat the direct serialization as a
-diagnostic representation and use the Typst preview as the integration
-reference.
-
-This stage isolates BibLaTeX parsing, Hayagriva's internal data model, and
-custom CSL processing from PDF composition. It is the preferred fast feedback
-loop when editing the CSL, but it does **not** test Typst paragraph spacing,
-fonts, page breaks, or profile-specific layout.
-
-### Typst integration preview
-
-The separate Typst preview verifies that the project's actual compiler path
-can load the same CSL and bibliography. The project pins Typst `0.15.1`, which
-embeds Hayagriva `0.10.1`. The CLI conversion, direct Rust runner, and Typst
-preview are separate executions; compare all three versions in `run.json`.
-A Hayagriva CLI mismatch must be treated as a possible source of conversion
-differences. The direct runner always uses the pinned Hayagriva crate; Typst
-uses the Hayagriva version embedded in the installed Typst compiler.
-
-The bibliography acceptance check is one end-to-end Typst compilation. It
-uses the BibLaTeX fixture consumed by the bibliography document and produces
-the PDF with Quati's actual CSL and bibliography layout:
+Typst examples remain under `tests/examples/` and are compiled manually. For
+the bibliography example, run from the repository root:
 
 ```bash
-python3 scripts/test.py --only bibliography
+typst compile --root . tests/examples/bibliography/reference_rules.typ .build/reference_rules.pdf
 ```
 
-The output is `.build/smoke/reference_rules.pdf`. Compare its references with
-the corresponding examples in NBR 6023:2025. Successful compilation confirms
-that the real BibLaTeX → Hayagriva → CSL → Typst path completes; it does not,
-by itself, establish that the output matches the standard. The `haya.py`
-`csl`, `audit`, `inspect`, and `pipeline` commands remain optional diagnostics
-for investigating a field that disappears or changes during conversion; they
-are not additional acceptance tests.
-
-The pipeline invokes the CLI reference command with the explicit built-in
-`apa` style (`reference --style apa`), because Hayagriva 0.10.1 requires the
-`--style` argument. `hayagriva-reference.txt` is only a parser sanity check;
-it is not evidence that the project's custom CSL was applied. The direct Rust
-runner and Typst preview both use the project CSL, but only the latter tests
-the Typst integration and page composition. None of these tests establishes
-normative correctness: each output must still be compared to the relevant
-NBR 6023:2025 model and examples.
-
-The standalone `csl` command is the fast iteration loop: it writes the same
-keyed JSON, text, and sanitized HTML artifacts without running the CLI sanity
-check or compiling a Typst preview. The direct CSL stage inside `pipeline` is
-marked `skipped` when Cargo is unavailable; the other stages continue
-independently when possible. The Typst preview is likewise optional when Typst
-is unavailable. A failed stage returns a non-zero pipeline status and leaves
-its stdout/stderr artifacts and details in `report.md` and `run.json`.
+Inspect the resulting PDF against the corresponding NBR 6023:2025 examples.
+The direct CSL artifacts help locate differences in CSL content and formatting;
+the manually compiled PDF shows the actual Typst bibliography layout.
 
 ## Implemented first tranche
 
-`tests/examples/bibliography/reference_rules.typ` consumes
-`tests/fixtures/bibliography/reference_rules.bib` directly. The records are
-synthetic and identify the models they exercise; they are not transcriptions of
-the examples printed in the standard. The fixture is compiled through the
-end-to-end Typst/CSL path; the direct Rust renderer is an optional diagnostic
-aid.
+`tests/examples/bibliography/reference_rules.typ` consumes the adjacent
+`tests/examples/bibliography/reference_rules.bib`. The records are synthetic
+and identify the models they illustrate; they are not transcriptions of the
+examples printed in the standard. Compile this Typst example manually when
+reviewing the rendered bibliography.
 
 | Model | Status | Implemented behavior / known limit |
 | --- | --- | --- |
@@ -530,7 +449,7 @@ aid.
 | 7.2.2 — Online monograph | Initial support | Uses the book model and appends `Disponível em:` and `Acesso em:` when URL/accessed are available. |
 | 7.3 — Part of monograph | Partial support | Part author/title, part translator when supplied, `In:`, container author and editor/organizer when both are supplied, highlighted container title, volume, date, chapter/page locator, ISBN/DOI and online access. Parent publisher/place/edition are not exposed as child CSL variables by Hayagriva 0.10.1; no false `[S. l.]`/`[s. n.]` is emitted for those inaccessible parent values. |
 | 7.4 — Electronic part of monograph | Partial support | Same part model plus DOI, URL/access date, and an italicized support description when BibLaTeX `type` is supplied. Hayagriva does not expose a typed `medium` variable; parent publication data remain unavailable to the child CSL item. |
-| 7.7.5 — Journal article | Partial support | Part author/title, translator when supplied, highlighted periodical title, place, volume, issue when available, pages and full publication date. In the current Hayagriva 0.10.1 conversion, BibLaTeX `number` is available to the article CSL item as `issue`, and `location` is available as `publisher-place`; both are rendered (covered by the print and electronic article fixtures). ISSN remains on the article item when supplied. |
+| 7.7.5 — Journal article | Partial support | Part author/title, translator when supplied, highlighted periodical title, place, volume, issue when available, pages and full publication date. In the current Hayagriva 0.10.1 conversion, BibLaTeX `number` is available to the article CSL item as `issue`, and `location` is available as `publisher-place`; both are rendered (illustrated by the print and electronic article examples). ISSN remains on the article item when supplied. |
 | 7.7.6 — Electronic journal article | Partial support | 7.7.5 plus DOI, URL/access date, and an italicized support description when `type` is supplied and retained on the article item. |
 | 7.20 — Exclusive electronic-access document | Initial support | Webpage/online entries use author/title, edition, place, date, genre/note and online access. The model is limited to the variables Hayagriva exposes; platform/service data in `howpublished` arrives as a generic note. |
 
@@ -542,25 +461,26 @@ genuinely missing field from a field moved to an inaccessible Hayagriva parent,
 the formatter omits the value rather than inserting a normative placeholder
 that might be false.
 
-The current fixture exercises a fully populated book, four authors, a
-title-led work, volume, missing publication data, an online book, edited,
-organized, and author-container parts, an online part, print/electronic journal
-articles, a thesis with and without a place, and an exclusive online-access
-resource. These entries are synthetic, not copied from the ABNT examples, so
-they demonstrate the compilation path but do not establish subsection-level
-normative conformity. The normative fixture should use the examples in the
-standard as the source for each corresponding BibLaTeX record.
+The current example bibliography exercises a fully populated book, four
+authors, a title-led work, volume, missing publication data, an online book,
+edited, organized, and author-container parts, an online part, print/electronic
+journal articles, a thesis with and without a place, and an exclusive
+online-access resource. These entries are synthetic, not copied from the ABNT
+examples, so they demonstrate the rendering path but do not establish
+subsection-level normative conformity. A normative example bibliography should
+transcribe the examples in the standard as the source for each corresponding
+BibLaTeX record.
 
 ### First-tranche technical limitations
 
 - `subtitle` and `titleaddon` are discarded by Hayagriva 0.10.1's BibLaTeX
-  parser. Titles in this fixture therefore contain no expectation that a
+  parser. Titles in the current example therefore contain no expectation that a
   subtitle will be recovered from those fields.
 - For translations, the NBR examples show translator names in direct order
   after `Tradução:`; the style deliberately does not invert or uppercase those
   names as it does for the entry's main author.
 - CSL 1.0.2 cannot uppercase exactly the first two words of a title-led entry.
-  The no-author fixture stores the normative initial casing (`O GUIA ...`) in
+  The no-author example stores the normative initial casing (`O GUIA ...`) in
   its `title`; the formatter preserves the string and does not uppercase the
   entire title.
 - For nested chapters/articles, Hayagriva stores some publication data on
@@ -593,15 +513,8 @@ standard as the source for each corresponding BibLaTeX record.
   correspondence, audiovisual, iconographic, cartographic, and other models
   still require their own mappings and CSL branches.
 
-Compile the bibliography fixture through the complete Quati path with:
-
-```bash
-python3 scripts/test.py --only bibliography
-```
-
-This produces `.build/smoke/reference_rules.pdf`. The PDF is the artifact to
-compare against the relevant normative examples; the direct CSL output and
-intermediate Hayagriva files are only needed when diagnosing a discrepancy.
+Compile `tests/examples/bibliography/reference_rules.typ` manually as shown
+in [Direct CSL output and manual examples](#direct-csl-output-and-manual-examples).
 
 ## References
 

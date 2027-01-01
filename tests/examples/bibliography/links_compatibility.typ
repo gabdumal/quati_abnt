@@ -25,4 +25,4 @@ O hiperlink e as duas formas de citação devem manter a cor configurada pelo m�
 
 #pagebreak()
 
-#bibliography("../../fixtures/references.bib")
+#bibliography("references.bib")

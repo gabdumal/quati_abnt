@@ -52,4 +52,4 @@ Citação em forma narrativa da primeira obra: #cite_in_prose(<ramos:2023:primei
 
 Citação em forma narrativa da segunda obra: #cite_in_prose(<ramos:2023:segunda_obra>).
 
-#bibliography("../../fixtures/bibliography/citation_author_rules.bib")
+#bibliography("citation_author_rules.bib")

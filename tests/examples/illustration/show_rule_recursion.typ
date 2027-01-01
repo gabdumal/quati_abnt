@@ -1,4 +1,4 @@
-// Verify that the original figures keep one counter/outline entry while the wrapper preserves width and footers.
+// Illustrate that the original figures keep one counter/outline entry while the wrapper preserves width and footers.
 #import "../../../src/common/components/illustration.typ": illustration
 
 #set page(paper: "a4", margin: 2cm)
@@ -50,6 +50,6 @@
 
 References must remain attached to the original figures: @first-figure, @second-figure, @figure-without-source, @positioned-figure, and @nested-block-figure.
 
-= Figure outline regression check
+= Figure outline
 
 #outline(target: figure)

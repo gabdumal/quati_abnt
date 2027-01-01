@@ -1,4 +1,4 @@
-// Bibliography review document for the first implemented models of ABNT NBR 6023:2025.
+// Bibliography example for the first implemented models of ABNT NBR 6023:2025.
 // The current BibLaTeX records are synthetic, not transcriptions of the
 // examples printed in the standard.
 
@@ -82,4 +82,4 @@ iconográficos, cartográficos, tridimensionais e demais modelos da seção 7
 permanecem fora desta primeira tranche. Suas limitações de representação no
 Hayagriva estão documentadas em `docs/bibliography.md`.
 
-#bibliography("../../fixtures/bibliography/reference_rules.bib")
+#bibliography("reference_rules.bib")

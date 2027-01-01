@@ -12,12 +12,12 @@
 
 Esta primeira página usa texto em corpo de 12 pt e apresenta duas notas na
 mesma página.
-A primeira nota é breve#footnote[Esta nota breve permite conferir a ausência de espaço vertical extra entre entradas.], enquanto a segunda é mais extensa#footnote[Esta nota explicativa ocupa várias linhas para permitir a inspeção do alinhamento das linhas de continuação.
+A primeira nota é breve#footnote[Esta nota breve ilustra a ausência de espaço vertical extra entre entradas.], enquanto a segunda é mais extensa#footnote[Esta nota explicativa ocupa várias linhas para permitir a inspeção do alinhamento das linhas de continuação.
   O marcador deve ficar associado à primeira linha, e as linhas seguintes devem começar alinhadas ao texto da nota, sem sobrepor a nota anterior.].
 
-Uma terceira nota também permanece na mesma área de rodapé#footnote[Esta terceira nota ajuda a verificar que a linha separadora, a primeira entrada e as entradas seguintes mantêm distâncias consistentes.].
+Uma terceira nota também permanece na mesma área de rodapé#footnote[Esta terceira nota ilustra como a linha separadora, a primeira entrada e as entradas seguintes mantêm distâncias consistentes.].
 
-A sequência continua com chamadas curtas para testar a largura dos marcadores: quarta#footnote[Quarta nota.], quinta#footnote[Quinta nota.], sexta#footnote[Sexta nota.], sétima#footnote[Sétima nota.], oitava#footnote[Oitava nota.], nona#footnote[Nona nota.] e décima#footnote[
+A sequência continua com chamadas curtas para demonstrar a largura dos marcadores: quarta#footnote[Quarta nota.], quinta#footnote[Quinta nota.], sexta#footnote[Sexta nota.], sétima#footnote[Sétima nota.], oitava#footnote[Oitava nota.], nona#footnote[Nona nota.] e décima#footnote[
   Décima nota, com marcador de dois algarismos.
   #lorem(20)
 ].

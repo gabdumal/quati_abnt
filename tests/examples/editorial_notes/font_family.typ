@@ -4,7 +4,7 @@
 
 #set page(paper: "a4", margin: 1cm)
 #set text(font: "Liberation Serif", size: 14pt, lang: "pt", region: "BR")
-// This explicit typographic context verifies that changing the note font family does not alter paragraph indentation or spacing.
+// This explicit typographic context illustrates that changing the note font family does not alter paragraph indentation or spacing.
 #set par(first-line-indent: 0.6cm, spacing: 0.8em)
 
 #let sans_notes = quati-abnt.editorial_notes.configure(

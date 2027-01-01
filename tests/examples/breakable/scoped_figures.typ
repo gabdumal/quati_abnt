@@ -1,4 +1,4 @@
-// Verify that breakable pagination is opt-in and scoped to its body.
+// Illustrate that breakable pagination is opt-in and scoped to its body.
 #import "../../../src/common/components/breakable.typ": breakable
 #import "../../../src/common/components/illustration.typ": illustration
 

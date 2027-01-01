@@ -19,7 +19,7 @@ Quando a norma não apresenta uma referência completa, os
 metadados bibliográficos ausentes foram omitidos intencionalmente no arquivo
 BibLaTeX complementar.
 Portanto, este documento não constitui, nesta etapa,
-um teste de formatação da lista de referências.
+um exemplo de formatação da lista de referências.
 
 == 6.1.1.1 — Pessoa física
 
@@ -167,7 +167,7 @@ Outro conjunto com anos de publicação diferentes:
 
 #lorem(100)
 
-#bibliography("../../fixtures/bibliography/citation_rules.bib")
+#bibliography("citation_rules.bib")
 
 #lorem(100)
 

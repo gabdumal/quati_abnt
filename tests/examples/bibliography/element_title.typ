@@ -16,4 +16,4 @@ Citação entre parênteses: #cite(<typst:2026:documentation>).
 Citação em forma narrativa: #cite_in_prose(<typst:2026:documentation>, supplement: [p.
   12]).
 
-#bibliography("../../fixtures/references.bib")
+#bibliography("references.bib")

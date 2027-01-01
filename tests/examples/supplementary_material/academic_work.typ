@@ -11,7 +11,7 @@
 
 = Conteúdo principal
 
-Este exemplo verifica a apresentação de material suplementar sob o perfil de trabalho acadêmico.
+Este exemplo apresenta material suplementar sob o perfil de trabalho acadêmico.
 
 #quati-abnt.supplementary_material.include_appendix(
   title: [Instrumento de coleta],

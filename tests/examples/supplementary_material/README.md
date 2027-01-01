@@ -24,4 +24,4 @@ NBR 14724:2024, NBR 15287:2025, and NBR 6022:2018.
 
 NBR 10719:2025 is listed as a current standard by the project, but its full
 appendix/annex clauses were not available for this review. The module does not
-claim verified conformity with that edition yet.
+claim conformity with that edition yet.

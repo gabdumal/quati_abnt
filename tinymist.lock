@@ -79,19 +79,8 @@ main = "file:tests/examples/supplementary_material/defaults.typ"
 root = "file:."
 system-fonts = true
 
-[[document]]
-id = "file:tests/fixtures/api/academic_person_validation.typ"
-inputs = []
-main = "file:tests/fixtures/api/academic_person_validation.typ"
-root = "file:."
-system-fonts = true
-
 [[route]]
 id = "file:examples/academic_work/guide/main.typ"
-priority = 256
-
-[[route]]
-id = "file:tests/fixtures/api/academic_person_validation.typ"
 priority = 256
 
 [[route]]

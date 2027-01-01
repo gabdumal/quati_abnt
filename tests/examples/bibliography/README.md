@@ -1,25 +1,35 @@
 # Bibliography examples
 
-These Typst files demonstrate author–date citations, narrative citations,
-reference lists, and link integration. Portuguese fixtures set `lang: "pt"` and
-`region: "BR"`. The `.bib` files are in `tests/fixtures/bibliography/`.
+These Typst documents demonstrate author–date citations, narrative citations,
+reference lists, and link integration. The `.bib` files are kept beside the
+examples so each document can be compiled independently.
 
-Compile a fixture from the repository root with the package-path setup used by
-`scripts/test.py`. The artifact suite compiles `citation_rules.typ` to verify that
-independent use of the bibliography module inherits Typst's default spacing and
-`element_title.typ` to verify that a custom title is emitted as a separate native
-heading. Profile-specific reference spacing is exercised in the article and
-academic-work artifacts. Typst 0.15.1 does not expose the first bibliography
-entry to show rules, so the title-to-first-entry gap remains a documented
-limitation pending a public entry-level API.
+Compile an example manually from the repository root, for example:
 
+```bash
+typst compile --root . tests/examples/bibliography/reference_rules.typ .build/reference_rules.pdf
+```
 
-`reference_rules.typ` compiles the BibLaTeX fixture
-`tests/fixtures/bibliography/reference_rules.bib` through Quati's canonical
-CSL and Typst bibliography layout. Run `python3 scripts/test.py --only
-bibliography` from the repository root to produce
-`.build/smoke/reference_rules.pdf`. This is the single end-to-end bibliography
-compilation used for review. The current entries are synthetic rather than
-transcriptions of the standard's examples, so the PDF is not yet evidence of
-subsection-level normative conformity; that requires replacing/expanding the
-fixture with the corresponding examples from NBR 6023:2025.
+The bibliography-model example uses synthetic BibLaTeX records that illustrate
+the current Quati CSL branches. It is not a transcription of the examples
+printed in ABNT NBR 6023:2025.
+
+To inspect the same BibLaTeX entries rendered directly by Hayagriva with
+Quati's CSL, run:
+
+```bash
+python3 scripts/haya.py csl tests/examples/bibliography/reference_rules.bib
+```
+
+The command writes `hayagriva-project-csl.json`,
+`hayagriva-project-csl.txt`, and `hayagriva-project-csl.html` under
+`.build/haya/reference_rules/`. The same command can render the conversion
+example independently:
+
+```bash
+python3 scripts/haya.py csl tests/examples/bibliography/hayagriva_mapping.bib
+```
+
+Its artifacts are written under `.build/haya/hayagriva_mapping/`. These files
+expose the CSL content and formatting produced from the selected BibLaTeX
+input; the Typst examples are compiled separately and manually.
