@@ -15,6 +15,7 @@
   require_content(body, "body")
   require_font_family(font_family_of_math_text, "font_family_of_math_text")
 
+  set math.equation(numbering: "(1.1)")
   set text(font: font_family_of_math_text)
 
   let block_of_equation_for_output = align(

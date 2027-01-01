@@ -12,8 +12,8 @@
 
   // IBGE 1993 §4.3.1: horizontal rules distinguish the top, header, and bottom. Quati's exact rule weights are project conventions.
   set table(stroke: (x, y) => (
-    top: if y == 0 { 1pt } else { 0pt },
-    bottom: if y == 0 { 1pt } else { 0.5pt },
+    top: if y > 1 { 0pt } else { 1pt },
+    bottom: 1pt,
     // IBGE 1993 §§4.3.2–4.3.3: use internal vertical rules only when needed; omit outer vertical edges.
     left: if internal_vertical_rules and x > 0 { 0.5pt } else { 0pt },
   ))

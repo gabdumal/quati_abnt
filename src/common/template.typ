@@ -138,9 +138,6 @@
       it
     }
 
-    // ## Equations. Equações.
-    set math.equation(numbering: "(1.1)", supplement: "Equação")
-
     doc
   }
 
