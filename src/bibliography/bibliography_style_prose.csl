@@ -155,7 +155,7 @@
             </if>
         </choose>
     </macro>
-    <macro name="book-complementary">
+    <macro name="book-complementary-before-note">
         <group delimiter=". ">
             <group delimiter=", ">
                 <number variable="volume" prefix="v. " />
@@ -168,11 +168,33 @@
             </group>
             <text variable="original-title" prefix="Título original: " />
             <text variable="genre" font-style="italic" />
-            <text variable="note" />
+        </group>
+    </macro>
+    <macro name="book-complementary-after-note">
+        <group delimiter=". ">
             <text variable="ISBN" prefix="ISBN " />
             <text variable="DOI" prefix="DOI: " />
             <text macro="online-access" />
         </group>
+    </macro>
+    <macro name="book-complementary">
+        <choose>
+            <if variable="note">
+                <group delimiter=". ">
+                    <text macro="book-complementary-before-note" />
+                    <group delimiter=" ">
+                        <text variable="note" />
+                        <text macro="book-complementary-after-note" />
+                    </group>
+                </group>
+            </if>
+            <else>
+                <group delimiter=". ">
+                    <text macro="book-complementary-before-note" />
+                    <text macro="book-complementary-after-note" />
+                </group>
+            </else>
+        </choose>
     </macro>
     <macro name="book-reference">
         <group delimiter=". ">
@@ -234,7 +256,7 @@
             <text variable="note" />
         </group>
     </macro>
-    <macro name="thesis-reference">
+    <macro name="thesis-main">
         <group delimiter=". ">
             <text macro="monograph-title" />
             <text macro="issued-year" />
@@ -251,10 +273,27 @@
                             <text value="[S. l.]" />
                         </else>
                     </choose>
+                    <date variable="event-date">
+                        <date-part name="year" />
+                    </date>
                 </group>
             </group>
-            <text variable="note" />
-            <text macro="online-access" />
+        </group>
+    </macro>
+    <macro name="thesis-reference">
+        <group delimiter=". ">
+            <text macro="thesis-main" />
+            <choose>
+                <if variable="note">
+                    <group delimiter=" ">
+                        <text variable="note" />
+                        <text macro="online-access" />
+                    </group>
+                </if>
+                <else>
+                    <text macro="online-access" />
+                </else>
+            </choose>
         </group>
     </macro>
     <macro name="exclusive-electronic-reference">
@@ -265,9 +304,43 @@
             <text variable="publisher-place" />
             <text macro="issued-full-date" />
             <text variable="genre" />
-            <text variable="note" />
-            <text macro="online-access" />
+            <choose>
+                <if variable="note">
+                    <group delimiter=" ">
+                        <text variable="note" />
+                        <text macro="online-access" />
+                    </group>
+                </if>
+                <else>
+                    <text macro="online-access" />
+                </else>
+            </choose>
         </group>
+    </macro>
+    <macro name="bibliography-final-period">
+        <choose>
+            <if variable="note">
+                <choose>
+                    <if type="book">
+                        <choose>
+                            <if variable="ISBN DOI URL" match="any">
+                                <text value="." />
+                            </if>
+                        </choose>
+                    </if>
+                    <else-if type="thesis webpage" match="any">
+                        <choose>
+                            <if variable="URL">
+                                <text value="." />
+                            </if>
+                        </choose>
+                    </else-if>
+                </choose>
+            </if>
+            <else>
+                <text value="." />
+            </else>
+        </choose>
     </macro>
     <citation collapse="year" disambiguate-add-givenname="true" givenname-disambiguation-rule="by-cite" disambiguate-add-year-suffix="true">
         <sort>
@@ -306,26 +379,32 @@
             <key variable="issued" />
             <key variable="title" />
         </sort>
-        <layout suffix=".">
+        <layout>
             <choose>
                 <if type="book">
                     <text macro="book-reference" />
+                    <text macro="bibliography-final-period" />
                 </if>
                 <else-if type="chapter">
                     <text macro="chapter-reference" />
+                    <text macro="bibliography-final-period" />
                 </else-if>
                 <else-if type="article-journal">
                     <text macro="journal-article-reference" />
+                    <text macro="bibliography-final-period" />
                 </else-if>
                 <else-if type="thesis">
                     <text macro="thesis-reference" />
+                    <text macro="bibliography-final-period" />
                 </else-if>
                 <else-if type="webpage">
                     <text macro="exclusive-electronic-reference" />
+                    <text macro="bibliography-final-period" />
                 </else-if>
                 <else>
                     <text macro="author-names" />
                     <text variable="title" />
+                    <text value="." />
                 </else>
             </choose>
         </layout>

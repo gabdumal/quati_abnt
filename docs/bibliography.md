@@ -38,7 +38,11 @@ The project uses the following interpretation policy:
 5. Punctuation belongs to the CSL output and must be conditional on the
    presence of the elements it separates. Missing values must not leave
    duplicate punctuation, empty parentheses, dangling delimiters, or extra
-   spaces.
+   spaces. The free-text BibLaTeX `note` is different: its contents and terminal
+   punctuation are user-controlled. The CSL must not append a full stop to the
+   end of `note`; if structured elements follow `note`, they begin after a
+   plain space, and the reference's terminal punctuation belongs after the last
+   structured element.
 6. Paragraph alignment, indentation, line spacing, and the blank line between
    entries belong to Typst's bibliography module and profiles, not to CSL.
    In particular, CSL `entry-spacing` is not the project's spacing authority.
@@ -250,7 +254,7 @@ style.
 | ABNT model | BibLaTeX starting point | Hayagriva 0.10.1 result | CSL consequence / known gap |
 | --- | --- | --- | --- |
 | 7.1.1 monograph as a whole | `@book` | `Book` (possibly with volume/series parents) | Natural book branch. Subtitles and `titleaddon` are discarded upstream. |
-| 7.1.2 academic work | `@thesis`, `@mastersthesis`, `@phdthesis` | `Thesis` | These classes converge. `type` becomes `genre`; master's/doctoral defaults exist for the two specialized thesis types. BibLaTeX `school` is not mapped by the current interop code; `institution` is mapped to organization. Course, degree and separate presentation/defense dates are not guaranteed as distinct CSL variables. |
+| 7.1.2 academic work | `@thesis`, `@mastersthesis`, `@phdthesis` | `Thesis` | These classes converge. `type` becomes `genre`; master's/doctoral defaults exist for the two specialized thesis types. BibLaTeX `school` is not mapped by the current interop code; `institution` is mapped to organization. `date` becomes `issued`, but `eventdate` is not projected to CSL `event-date` for `@thesis` in Hayagriva 0.10.1. |
 | 7.2 electronic monograph | `@book` or `@thesis` with supported URL data; `@online` only when the source is actually a web resource | `Book`, `Thesis`, or `Web` | The electronic support/medium is not inferred from URL alone. Use a field that survives conversion only when it represents the actual medium. |
 | 7.3 part of monograph | `@inbook` for a self-contained titled part; `@incollection` for a contribution in a collection | `Chapter` with `Book` parent; `Anthos` with `Anthology` parent | `In:` should be composed from child + parent variables. The part author and `bookauthor` must remain distinct. |
 | 7.4 electronic part of monograph | 7.3 types plus URL/DOI fields where applicable | Same child/parent types as 7.3 | Same container constraints plus electronic-access details. |
@@ -299,7 +303,7 @@ output and compile the corresponding Typst example manually.
 | `school` | Not mapped by Hayagriva 0.10.1 BibLaTeX interop | Academic-work institution/school data in `school` will not reach CSL. `institution` is mapped to organization; do not rename fields blindly when their semantics differ. |
 | `subtitle`, `titleaddon` | Explicitly ignored by current interop conversion | Known data-loss limitation; ABNT subtitle formatting cannot be implemented from these fields without upstream changes or a supported alternate representation. |
 | `maintitle`, `booktitle`, `journaltitle` | Used to build parent/container titles | Can become CSL container variables rather than child-entry title data. |
-| `eventtitle`, `eventdate`, `venue` | Can build a conference parent for proceedings-related entries | Event metadata may be stored on a parent and may not appear as a flat field on the child CSL item. |
+| `eventtitle`, `eventdate`, `venue` | Can build a conference parent for proceedings-related entries; `eventdate` is not mapped as thesis `event-date` in Hayagriva 0.10.1 | For academic works, keep presentation/defense date in `eventdate`; the current converter drops it for `@thesis`, so CSL cannot yet display it. |
 | `date` | Parsed into a typed date | Prefer ISO-like BibLaTeX date values and inspect partial dates. |
 | `year`, `month` | Legacy date parts are not equivalent to a typed `date` in this conversion | Prefer `date`; do not expect `month` alone to yield a CSL `issued` date. |
 | `edition` | Edition value, sometimes moved to a parent for nested/series structures | Inspect the value on the actual entry class. |
@@ -312,7 +316,7 @@ output and compile the corresponding Typst example manually.
 | `doi`, `isbn`, `issn` | DOI/ISBN/ISSN identifiers | Check CSL variable capitalization (`DOI`, `ISBN`, `ISSN`). |
 | `url`, `urldate` | URL parsed only when valid; access date parsed as a typed date and tied to a valid URL | Use a valid URL and a typed `urldate`; inspect `URL` and `accessed`. |
 | `type` | Genre | Potentially useful for thesis/report/document descriptors, but exact display is model-specific. |
-| `note`, `annotation`, `addendum`, `howpublished` | `note` is retained; annotation/addendum are fallbacks when note is absent; `howpublished` is stored as a note (on the parent for container entries). | Use only for genuinely additional notes, not to mask unavailable structured fields. |
+| `note`, `annotation`, `addendum`, `howpublished` | `note` is retained; annotation/addendum are fallbacks when note is absent; `howpublished` is also stored as a note (on the parent for container entries). When both `howpublished` and `note` are supplied, Hayagriva assigns `howpublished` first and the explicit `note` later, so `note` replaces rather than concatenates the earlier value. | CSL receives only the generic `note` and cannot recover which BibLaTeX field supplied it. For `@online`, use `note`: `howpublished` is not part of that entry type's BibLaTeX data model. The style preserves `note` punctuation; users supply its terminal punctuation in the `.bib`. |
 | `chapter` | Chapter number | Distinct from page range and the CSL item type. |
 | `series` | May create a series/parent relationship | Inspect the direct CSL output before selecting collection variables. |
 | `version` | Stored as a keyed serial number (`version`). | Confirm the CSL projection exposes it before using it in the reference. |
@@ -331,6 +335,7 @@ the BibLaTeX field name.
 | Main responsibility | `author`, `editor`, `translator`, `container-author` |
 | Titles | `title`, `title-short`, `container-title` |
 | Publication | `publisher`, `publisher-place`, `issued`, `edition` |
+| Event/presentation date | `event-date` | Semantically distinct from `issued`; use for presentation/defense date when the source adapter exposes it. |
 | Container/serial data | `volume`, `issue`, `number`, `collection-title` |
 | Pagination/extent | `page`, `number-of-pages`, `chapter-number` |
 | Electronic identifiers | `DOI`, `ISBN`, `ISSN`, `URL`, `accessed` |
@@ -364,12 +369,19 @@ field is absent and where every field in a group is absent.
    dimensions, physical-medium description, or academic program/degree). A
    generic `note` or `genre` may preserve text but does not automatically
    make it semantically addressable to CSL.
-6. **Distinct dates and intervals:** publication, defense, event, filing, grant,
-   registration, recording, and access dates are not interchangeable. If
-   Hayagriva exposes only one date in the relevant structure, CSL cannot infer
-   the others. In addition, `DateValue::Between(start, end)` currently converts
-   to the end date only, and before/after qualifiers are reduced; these details
-   cannot be reconstructed in CSL.
+6. **Distinct dates and intervals:** publication, deposit, presentation/defense,
+   event, filing, grant, registration, recording, and access dates are not
+   interchangeable. For academic works, use BibLaTeX `date` for the deposit/
+   publication year and `eventdate` for the presentation/defense date. The
+   corresponding CSL variable is `event-date`. Hayagriva 0.10.1 currently
+   consumes `eventdate` only when constructing conference metadata for certain
+   proceedings entries; it does not expose `event-date` for `@thesis`. The
+   thesis examples therefore retain the semantically correct BibLaTeX field,
+   while the direct CSL output cannot yet display the presentation date. Do not
+   encode that date inside `location` or generic `note` as a workaround. In
+   addition, `DateValue::Between(start, end)` currently converts to the end
+   date only, and before/after qualifiers are reduced; these details cannot be
+   reconstructed in CSL.
 7. **Physical description:** a numeric page total is not a general-purpose
    substitute for `1 mapa`, `1 fotografia`, `1 CD`, file format, dimensions,
    scale, duration, or other physical descriptions.
@@ -436,22 +448,24 @@ the manually compiled PDF shows the actual Typst bibliography layout.
 ## Implemented first tranche
 
 `tests/examples/bibliography/reference_rules.typ` consumes the adjacent
-`tests/examples/bibliography/reference_rules.bib`. The records are synthetic
-and identify the models they illustrate; they are not transcriptions of the
-examples printed in the standard. Compile this Typst example manually when
-reviewing the rendered bibliography.
+`tests/examples/bibliography/reference_rules.bib`. The records cover the
+numbered example cases in the first implementation tranche. Their document
+types, field roles, and essential/complementary variants follow the standard's
+examples; identifying metadata are adapted rather than transcribed verbatim.
+The keys encode the subsection and example number. Compile this Typst example
+manually when reviewing the rendered bibliography.
 
 | Model | Status | Implemented behavior / known limit |
 | --- | --- | --- |
 | 7.1.1 — Book/folheto | Initial support | Author or title-led entry; title emphasis; edition; translator in direct name order; place/publisher/date; volume; page total; dimensions; collection; original title; note; ISBN/DOI; URL/access date. Missing place and publisher use `[S. l.]` and `[s. n.]` respectively; when both are missing, use the combined `[S. l.: s. n.]` form (8.4.4–8.5.6). Electronic-support descriptors are italicized. |
-| 7.1.2 — Academic work | Partial support | Author/title/year/genre/organization/place/page total and online access. The place placeholder `[S. l.]` is used when the thesis has no place. The Hayagriva mapping exposes only one `issued` date, so Quati cannot separately print deposit year and defense/presentation date; `school` is dropped, while `institution` is mapped to organization. |
+| 7.1.2 — Academic work | Partial support | Author/title/deposit year/genre/organization/place/page total and online access. The CSL branch is prepared to append `event-date` after the presentation city, separated by a comma. BibLaTeX `eventdate` is preserved in the example entries, but Hayagriva 0.10.1 currently drops it for `@thesis`; `school` is also dropped, while `institution` is mapped to organization. |
 | 7.2.1 — Electronic/physical monograph | Partial support | Uses the book model and emits the available support description from `genre` in italics (e.g. `E-book`). The CSL projection does not currently expose a typed `medium` variable for other support descriptions. |
 | 7.2.2 — Online monograph | Initial support | Uses the book model and appends `Disponível em:` and `Acesso em:` when URL/accessed are available. |
 | 7.3 — Part of monograph | Partial support | Part author/title, part translator when supplied, `In:`, container author and editor/organizer when both are supplied, highlighted container title, volume, date, chapter/page locator, ISBN/DOI and online access. Parent publisher/place/edition are not exposed as child CSL variables by Hayagriva 0.10.1; no false `[S. l.]`/`[s. n.]` is emitted for those inaccessible parent values. |
 | 7.4 — Electronic part of monograph | Partial support | Same part model plus DOI, URL/access date, and an italicized support description when BibLaTeX `type` is supplied. Hayagriva does not expose a typed `medium` variable; parent publication data remain unavailable to the child CSL item. |
 | 7.7.5 — Journal article | Partial support | Part author/title, translator when supplied, highlighted periodical title, place, volume, issue when available, pages and full publication date. In the current Hayagriva 0.10.1 conversion, BibLaTeX `number` is available to the article CSL item as `issue`, and `location` is available as `publisher-place`; both are rendered (illustrated by the print and electronic article examples). ISSN remains on the article item when supplied. |
 | 7.7.6 — Electronic journal article | Partial support | 7.7.5 plus DOI, URL/access date, and an italicized support description when `type` is supplied and retained on the article item. |
-| 7.20 — Exclusive electronic-access document | Initial support | Webpage/online entries use author/title, edition, place, date, genre/note and online access. The model is limited to the variables Hayagriva exposes; platform/service data in `howpublished` arrives as a generic note. |
+| 7.20 — Exclusive electronic-access document | Initial support | `@online` entries for actual web resources use author/title, date, `note`, URL, and access date. Hayagriva maps `@online` to `Web`/CSL `webpage`; platform/service labels belong in the free-text `note`. Although Hayagriva parses `howpublished` as a note, `howpublished` is not a field of the BibLaTeX `@online` data model, and its origin is lost in CSL. Software and physical-media entries need different source models; see the 7.20 guidance and technical limitations below. |
 
 Elements complementary to the individual entry are emitted whenever the
 user supplies them, the document model permits them, and Hayagriva exposes
@@ -461,28 +475,34 @@ genuinely missing field from a field moved to an inaccessible Hayagriva parent,
 the formatter omits the value rather than inserting a normative placeholder
 that might be false.
 
-The current example bibliography exercises a fully populated book, four
-authors, a title-led work, volume, missing publication data, an online book,
-edited, organized, and author-container parts, an online part, print/electronic
-journal articles, a thesis with and without a place, and an exclusive
-online-access resource. These entries are synthetic, not copied from the ABNT
-examples, so they demonstrate the rendering path but do not establish
-subsection-level normative conformity. A normative example bibliography should
-transcribe the examples in the standard as the source for each corresponding
-BibLaTeX record.
+The current example bibliography contains one BibLaTeX record for every
+numbered example case in the first tranche, including separate essential and
+complementary-element records where the standard presents both forms. The
+fixture covers 7.1.1, 7.1.2, 7.2.1, 7.2.2, 7.3, 7.4, 7.7.5, 7.7.6, and 7.20.
+Its identifying metadata are adapted; use the corresponding numbered example
+in ABNT NBR 6023:2025 as the source of truth when checking each field sequence
+and punctuation. The fixture is an inspection aid and is not a claim that
+every field can already be represented by Hayagriva 0.10.1.
+
+The project's deliberate §6.8 policy is per record: whenever a user supplies
+an element permitted by the document model and exposed by Hayagriva to CSL,
+the formatter uses it. The formatter does not require a collection-wide,
+uniform selection of complementary elements.
 
 ### First-tranche technical limitations
 
 - `subtitle` and `titleaddon` are discarded by Hayagriva 0.10.1's BibLaTeX
-  parser. Titles in the current example therefore contain no expectation that a
-  subtitle will be recovered from those fields.
+  parser. The current fixture deliberately supplies separate `subtitle` values
+  in several records so the loss is visible in the direct CSL artifacts and
+  the manually compiled Typst PDF.
 - For translations, the NBR examples show translator names in direct order
   after `Tradução:`; the style deliberately does not invert or uppercase those
   names as it does for the entry's main author.
 - CSL 1.0.2 cannot uppercase exactly the first two words of a title-led entry.
-  The no-author example stores the normative initial casing (`O GUIA ...`) in
-  its `title`; the formatter preserves the string and does not uppercase the
-  entire title.
+  The numbered 7.1.1 examples in `reference_rules.bib` all have named authors,
+  so this transformation is not exercised by that fixture. The formatter
+  still preserves a title-led source string and does not uppercase the entire
+  title as a substitute.
 - For nested chapters/articles, Hayagriva stores some publication data on
   parent entries. For `@incollection` and `@inbook`, `edition`, `number`,
   `publisher`, and `location` are assigned to the parent; the child CSL item
@@ -495,23 +515,54 @@ BibLaTeX record.
   stored only on an inaccessible parent, the formatter does not emit a
   possibly false `[S. l.]` or `[s. n.]` for nested parts.
 - A thesis has distinct normative deposit and presentation/defense dates.
-  BibLaTeX `@thesis` currently yields one date variable in this conversion, so
-  the CSL prints it once and does not infer a second date. The thesis place
-  placeholder is applied when `publisher-place` is empty, because place is an
-  essential element for this model.
+  The example records use BibLaTeX `date` and `eventdate` separately. The CSL
+  thesis branch reads `issued` for the deposit year and is prepared to read CSL
+  `event-date` after the presentation city. Hayagriva 0.10.1 currently does not
+  map `eventdate` on `@thesis`, so the second date is present in the `.bib` but
+  absent from the direct CSL rendering until upstream support is available.
+  The thesis place placeholder is applied when `publisher-place` is empty,
+  because place is an essential element for this model.
+- **Free-text note punctuation:** `note` is rendered as supplied by the user.
+  The CSL does not add a terminal full stop to the note. When a structured
+  element follows a note, the two are separated by a plain space so that the
+  user can provide the note's own punctuation; if the note is the final
+  element, the bibliography layout does not append another full stop. When no
+  note is supplied, the style adds the normal terminal full stop.
 - `pagetotal` becomes a numeric CSL `number-of-pages`; the conversion does not
   preserve whether the source describes pages (`p.`) or leaves (`f.`). The
   first tranche uses `p.` for the numeric extent and documents this as a
   limitation rather than guessing the physical pagination unit for academic
   works whose examples may use `f.`.
-- `@online` is represented as Hayagriva `Web` and can match CSL `webpage`.
-  This does not mean every service-specific field in the NBR 7.20 examples is
-  structurally modeled; `howpublished` is a generic note, not a typed platform.
 - The bibliography fallback for types outside this tranche is intentionally
   minimal (author/title only). It is not a claim that those document classes
   have a conforming ABNT reference model. Events, legal materials, patents,
   correspondence, audiovisual, iconographic, cartographic, and other models
   still require their own mappings and CSL branches.
+- **7.20 entry-model selection:** use `@online` for an actual web resource, with
+  platform/service identification in `note` and structured `url`/`urldate`
+  whenever available. BibLaTeX's `@online` model includes `note` but not
+  `howpublished`; Hayagriva 0.10.1 nevertheless parses `howpublished` and maps
+  it to the same generic note property. The source-field distinction is lost
+  before CSL, and when both fields are present the later `note` assignment
+  replaces `howpublished` rather than concatenating their contents. Supply
+  only `note` for this use, including any desired terminal punctuation.
+- **7.20 software and physical media:** use `@software` for software and
+  `@misc` or `@manual` for physical documents according to the resource's
+  nature, rather than treating every item as `@online`. This is input-model
+  guidance, not a claim of complete Quati output support: Hayagriva 0.10.1
+  converts `@software` to `Misc`, for which the current CSL fallback is
+  minimal. `version` is retained as a keyed serial number, but the current
+  Quati CSL does not print that serial-number value. In the software example,
+  the descriptive `note` therefore remains necessary to keep the version
+  visible in the current output. For `@online`, `type`, `location`, and
+  `publisher` are not fields of the BibLaTeX entry model even though the
+  parser may accept them; do not treat parser acceptance as evidence that
+  they are semantically valid or formatted for that model.
+- **7.20 discussion-list records:** when the source is an online archive or
+  page, use `@online` and put the list description in `note`; add `url` and
+  `urldate` when they are available. When the address and access date are
+  embedded only in `note`, Quati emits free text and cannot create a
+  structured link or generate the access-date element independently.
 
 Compile `tests/examples/bibliography/reference_rules.typ` manually as shown
 in [Direct CSL output and manual examples](#direct-csl-output-and-manual-examples).

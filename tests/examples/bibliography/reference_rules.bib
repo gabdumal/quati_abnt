@@ -1,202 +1,554 @@
-% Synthetic example records for inspecting the first NBR 6023:2025 CSL models.
-% These entries illustrate CSL behavior; they do not reproduce ABNT's examples.
+% ABNT NBR 6023:2025 — primeira tranche.
+% Cada chave registra a subseção e o número do exemplo normativo.
+% Os metadados foram adaptados estruturalmente: os tipos de documento,
+% a sequência dos campos e a distinção entre elementos essenciais e
+% complementares seguem os exemplos da norma, mas os dados identificadores
+% foram substituídos para não reproduzir extensivamente o texto protegido.
+%
+% Limitações conhecidas do Hayagriva 0.10.1:
+% - subtitle/titleaddon são descartados; subtítulos aparecem incorporados ao title.
+% - eventdate distingue a data de apresentação de date, mas Hayagriva 0.10.1
+%   ainda descarta eventdate na conversão de @thesis.
+% - dados editoriais de contêiner em @inbook/@incollection podem ficar no parent.
+% - detalhes sem variável CSL dedicada ficam preservados em note quando possível.
 
-@book{book_basic,
-  author       = {Silva, Ana Maria},
-  title        = {Introdução à ciência da informação},
-  subtitle     = {Fundamentos e aplicações},
-  translator   = {Pereira, João},
-  edition      = {4},
+% ---------------------------------------------------------------------------
+% 7.1.1 — Livro e/ou folheto
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — elementos essenciais
+@book{s7111_ex01_essenciais,
+  author    = {Duarte, Elisa},
+  date      = {2020},
+  edition   = {4},
+  location  = {Petrópolis},
+  publisher = {Editora Horizonte},
+  title     = {Gestão de equipes educacionais},
+}
+
+% Exemplo 1 — elementos complementares
+@book{s7111_ex01_complementares,
+  author    = {Duarte, Elisa},
+  date      = {2020},
+  edition   = {4},
+  isbn      = {978-65-44444-44-4},
+  location  = {Petrópolis},
+  note      = {18 cm. Bibliografia: p. 149--155.},
+  number    = {4},
+  pagetotal = {165},
+  publisher = {Editora Horizonte},
+  series    = {Cadernos de gestão},
+  title     = {Gestão de equipes educacionais},
+}
+
+% Exemplo 2 — elementos essenciais; subtítulo incorporado ao title porque
+% Hayagriva 0.10.1 descarta o campo BibLaTeX subtitle.
+@book{s7111_ex02_essenciais,
+  author    = {Macedo, Helena},
+  date      = {2019},
+  location  = {Rio de Janeiro},
+  publisher = {Editora Maré},
+  subtitle  = {impactos da conectividade},
+  title     = {Territórios em transformação},
+}
+
+% Exemplo 2 — elementos complementares
+@book{s7111_ex02_complementares,
+  author     = {Macedo, Helena},
+  date       = {2019},
+  isbn       = {85-7000-495-6},
+  location   = {Rio de Janeiro},
+  note       = {Título original: Territories in transition.},
+  pagetotal  = {145},
+  publisher  = {Editora Maré},
+  subtitle   = {impactos da conectividade},
+  title      = {Territórios em transformação},
+  translator = {Lopes, Marina},
+}
+
+% Exemplo 3 — elementos essenciais
+@book{s7111_ex03_essenciais,
+  author    = {Gomes, A. C. and Vechi, C. A.},
+  date      = {1992},
+  location  = {São Paulo},
+  publisher = {Atlas Acadêmica},
+  subtitle  = {textos críticos comentados},
+  title     = {Estética narrativa},
+}
+
+% Exemplo 3 — elementos complementares
+@book{s7111_ex03_complementares,
+  author     = {Gomes, A. C. and Vechi, C. A.},
+  date       = {1992},
+  location   = {São Paulo},
+  pagetotal  = {186},
+  publisher  = {Atlas Acadêmica},
+  subtitle   = {textos críticos comentados},
+  title      = {Estética narrativa},
+  translator = {Nunes, Maria Antonia Simões and Colombini, Duílio},
+}
+
+% ---------------------------------------------------------------------------
+% 7.1.2 — Trabalho acadêmico
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — tese
+@thesis{s7112_ex01,
+  author      = {Aguiar, André Andrade de},
+  date        = {2009},
+  eventdate   = {2009},
+  institution = {Faculdade de Medicina, Universidade Federal do Sudeste},
+  location    = {Juiz de Fora},
+  title       = {Avaliação de indicadores microbiológicos em pacientes sob tratamento prolongado},
+  type        = {Tese (Doutorado em Ciências da Saúde)},
+}
+
+% Exemplo 2 — trabalho de conclusão de curso
+@thesis{s7112_ex02,
+  author      = {Alves, Daian Péricles},
+  date        = {2008},
+  eventdate   = {2008},
+  institution = {Universidade Tecnológica Regional},
+  location    = {Curitiba},
+  subtitle    = {um estudo aplicado},
+  title       = {Implementação de processos de fabricação colaborativa},
+  type        = {Trabalho de Conclusão de Curso (Bacharelado em Engenharia de Produção)},
+}
+
+% Exemplo 3 — elementos essenciais
+@thesis{s7112_ex03_essenciais,
+  author      = {Rodrigues, Ana Lúcia},
+  date        = {2009},
+  eventdate   = {2009},
+  institution = {Faculdade de Ciências da Saúde, Universidade Federal do Sudeste},
+  location    = {Juiz de Fora},
+  title       = {Efeitos de um programa de atividade física sobre a saúde ocupacional},
+  type        = {Dissertação (Mestrado em Saúde e Movimento Humano)},
+}
+
+% Exemplo 3 — elementos complementares
+@thesis{s7112_ex03_complementares,
+  author      = {Rodrigues, Ana Lúcia},
+  date        = {2009},
+  eventdate   = {2009},
+  institution = {Faculdade de Ciências da Saúde, Universidade Federal do Sudeste},
+  location    = {Juiz de Fora},
+  note        = {Orientação: Prof. Mauro Ferreira Júnior.},
+  pagetotal   = {82},
+  title       = {Efeitos de um programa de atividade física sobre a saúde ocupacional},
+  type        = {Dissertação (Mestrado em Saúde e Movimento Humano)},
+}
+
+% ---------------------------------------------------------------------------
+% 7.2.1 — Monografia no todo em meio eletrônico: suporte físico/digital
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — CD-ROM
+@book{s721_ex01_cdrom,
+  date       = {1998},
+  editor     = {Farias, André and Nogueira, Helena},
+  editortype = {editor},
+  location   = {São Paulo},
+  publisher  = {Delta Editorial},
+  title      = {Enciclopédia digital de ciências humanas},
+  type       = {5 CD-ROM},
+}
+
+% Exemplo 2 — E-book
+@book{s721_ex02_ebook,
+  author    = {Godinho, Thaís},
+  date      = {2014},
+  location  = {São Paulo},
+  publisher = {Gente},
+  title     = {Vida organizada: métodos para planejar objetivos},
+  type      = {E-book},
+}
+
+% ---------------------------------------------------------------------------
+% 7.2.2 — Monografia no todo disponível online
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — elementos essenciais
+@book{s722_ex01_essenciais,
+  date       = {2011},
+  editor     = {Bavaresco, Agemir and Barbosa, Evandro and Echeverry, Katia Martin},
+  editortype = {editor},
+  location   = {Porto Alegre},
+  publisher  = {Editora Universitária},
+  title      = {Projetos de pensamento filosófico},
+  type       = {E-book},
+  url        = {https://example.org/ebooks/projetos-filosoficos.pdf},
+  urldate    = {2011-08-21},
+}
+
+% Exemplo 1 — elementos complementares
+@book{s722_ex01_complementares,
+  date       = {2011},
+  editor     = {Bavaresco, Agemir and Barbosa, Evandro and Echeverry, Katia Martin},
+  editortype = {editor},
+  isbn       = {978-85-397-0073-8},
+  location   = {Porto Alegre},
+  pagetotal  = {213},
+  publisher  = {Editora Universitária},
+  series     = {Biblioteca de filosofia},
+  title      = {Projetos de pensamento filosófico},
+  type       = {E-book},
+  url        = {https://example.org/ebooks/projetos-filosoficos.pdf},
+  urldate    = {2011-08-21},
+}
+
+% Exemplo 2 — dissertação online
+@thesis{s722_ex02,
+  author      = {Coelho, Ana Cláudia},
+  date        = {2009},
+  institution = {Faculdade de Medicina, Universidade Federal do Vale},
+  location    = {Porto Alegre},
+  title       = {Fatores associados à qualidade de vida em pacientes com doença respiratória},
+  type        = {Dissertação (Mestrado em Ciências da Saúde)},
+  url         = {https://example.org/repositorio/dissertacao-coelho.pdf},
+  urldate     = {2009-09-04},
+}
+
+% Exemplo 3 — obra online sem local de publicação
+@book{s722_ex03,
+  author    = {Alves, Castro},
+  date      = {2000},
+  publisher = {Biblioteca Virtual},
+  title     = {Navegação e comércio no ambiente digital},
+  url       = {https://example.org/biblioteca/navegacao-digital},
+  urldate   = {2002-01-10},
+}
+
+% Exemplo 4 — monografia online com autoria institucional
+@book{s722_ex04,
+  author    = {{Instituto de Pesquisa Ambiental}},
+  date      = {1999},
+  location  = {São Paulo},
+  publisher = {Instituto de Pesquisa Ambiental},
+  title     = {Tratados e organizações para a conservação ambiental},
+  url       = {https://example.org/publicacoes/conservacao-ambiental},
+  urldate   = {1999-03-08},
+  volume    = {1},
+}
+
+% Exemplo 5 — obra em língua estrangeira consultada online
+@book{s722_ex05,
+  author    = {Sayers, R.},
+  date      = {2006},
+  location  = {Bangkok},
+  publisher = {UNESCO},
+  title     = {Principles of information awareness: a practical guide},
+  url       = {https://example.org/publications/information-awareness.pdf},
+  urldate   = {2010-04-23},
+}
+
+% Exemplo 6 — elementos complementares
+@book{s722_ex06_complementares,
+  author    = {Loevinsohn, Benjamin},
+  date      = {2008},
+  doi       = {10.1596/978-0-8213-7536-5},
+  isbn      = {978-0-8213-7536-5},
+  location  = {Washington, DC},
+  number    = {44821},
+  pagetotal = {202},
+  publisher = {The World Bank},
+  series    = {Health, nutrition, and population series},
+  title     = {Performance-based contracting for public health services in developing regions: a toolkit},
+  url       = {https://example.org/publications/contracting-toolkit.pdf},
+  urldate   = {2010-05-07},
+}
+
+% ---------------------------------------------------------------------------
+% 7.3 — Parte de monografia
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — parte em obra do próprio autor
+@inbook{s73_ex01,
+  author     = {Santos, F. R.},
+  bookauthor = {Santos, F. R.},
+  booktitle  = {História regional: território e sociedade},
+  date       = {1994},
+  edition    = {2},
+  location   = {Macapá},
+  pages      = {15--24},
+  publisher  = {Editora do Norte},
+  title      = {A formação histórica de uma região amazônica},
+}
+
+% Exemplo 2 — parte em trabalho acadêmico
+@inbook{s73_ex02,
+  author      = {Rodrigues, Ana Lúcia},
+  bookauthor  = {Rodrigues, Ana Lúcia},
+  booktitle   = {Efeitos de um programa de atividade física sobre a saúde ocupacional},
+  date        = {2009},
+  institution = {Faculdade de Ciências da Saúde, Universidade Federal do Sudeste},
+  location    = {Juiz de Fora},
+  note        = {Dissertação (Mestrado em Saúde e Movimento Humano).},
+  pages       = {19--20},
+  title       = {Aspectos éticos da pesquisa},
+}
+
+% Exemplo 3 — parte em obra organizada
+@incollection{s73_ex03,
+  author     = {Romano, Giovanni},
+  booktitle  = {História dos jovens: sociedade e cultura},
+  date       = {1996},
+  editor     = {Levi, Giovanni and Schmidt, Jean-Claude},
+  editortype = {editor},
+  location   = {São Paulo},
+  pages      = {7--16},
+  publisher  = {Companhia das Letras},
+  title      = {Imagens da juventude contemporânea},
+}
+
+% Exemplo 4 — elementos complementares, volume e capítulo
+@incollection{s73_ex04_complementares,
+  author     = {Maneroli, V.},
+  booktitle  = {Bebidas e processos de produção: ciência e tecnologia},
+  chapter    = {7},
+  date       = {2010},
+  editor     = {Venturini Filho, W. G.},
+  editortype = {compiler},
+  location   = {São Paulo},
+  pages      = {143--163},
+  publisher  = {Blucher},
+  title      = {Vinho e cultura alimentar},
+  volume     = {1},
+}
+
+% ---------------------------------------------------------------------------
+% 7.4 — Parte de monografia em meio eletrônico
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — parte de obra institucional disponível online
+@incollection{s74_ex01,
+  author     = {{Instituto Nacional de Pesquisa em Saúde}},
+  bookauthor = {{Instituto Nacional de Pesquisa em Saúde}},
+  booktitle  = {Manual digital de saúde},
+  date       = {2010},
+  location   = {Brasília, DF},
+  publisher  = {Instituto Nacional de Pesquisa em Saúde},
+  title      = {Estômago},
+  url        = {https://example.org/manuais/saude/estomago},
+  urldate    = {2010-03-18},
+}
+
+% ---------------------------------------------------------------------------
+% 7.7.5 — Artigo, seção e/ou matéria de publicação periódica
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — nota curta em revista
+@article{s775_ex01,
+  author       = {De Lucca, Gabriella},
+  date         = {2009-07},
+  journaltitle = {Cadernos de Estudos},
   location     = {São Paulo},
-  publisher    = {Editora Exemplo},
-  date         = {2022},
-  pagetotal    = {320},
-  isbn         = {978-65-00000-00-0},
-  doi          = {10.5555/quati.book.2022}
+  note         = {Período de publicação: jul./ago. 2009.},
+  pages        = {9},
+  title        = {Notas de pesquisa},
+  volume       = {3},
 }
 
-@book{book_four_authors,
-  author       = {Almeida, Beatriz and Barros, Carlos and Costa, Daniela and Duarte, Eduardo},
-  title        = {Pesquisa aplicada em sistemas de informação},
-  location     = {Belo Horizonte},
-  publisher    = {Editora Horizonte},
-  date         = {2021}
-}
-
-@book{book_without_author,
-  title        = {O GUIA de preservação de acervos digitais},
-  edition      = {2},
-  location     = {Curitiba},
-  publisher    = {Editora Memória},
-  date         = {2020},
-  isbn         = {978-65-11111-11-1}
-}
-
-@book{book_missing_publication_data,
-  author       = {Moraes, Fernanda},
-  title        = {Introdução aos arquivos comunitários},
-  date         = {2019}
-}
-
-@book{book_missing_place,
-  author       = {Moraes, Fernanda},
-  title        = {Políticas de memória e acesso},
-  publisher    = {Editora Arquivo},
-  date         = {2018}
-}
-
-@book{book_missing_publisher,
-  author       = {Moraes, Fernanda},
-  title        = {Redes locais de documentação},
-  location     = {Natal},
-  date         = {2017}
-}
-
-@book{book_online,
-  author       = {Ramos, Gustavo},
-  title        = {Práticas de documentação digital},
-  edition      = {3},
-  location     = {Recife},
-  publisher    = {Editora Mar Aberto},
-  date         = {2024},
-  type         = {E-book},
-  isbn         = {978-65-22222-22-2},
-  url          = {https://example.org/ebooks/documentacao-digital},
-  urldate      = {2026-12-20}
-}
-
-@book{book_online_without_access_date,
-  author       = {Ramos, Gustavo},
-  title        = {Cadernos de práticas digitais},
-  location     = {Recife},
-  publisher    = {Editora Mar Aberto},
-  date         = {2023},
-  url          = {https://example.org/ebooks/cadernos-digitais}
-}
-
-@incollection{chapter_in_edited_book,
-  author       = {Oliveira, Helena},
-  title        = {Princípios de descrição arquivística},
-  editor       = {Freitas, Marcos and Gonçalves, Laura},
-  editortype   = {editor},
-  booktitle    = {Estudos contemporâneos de organização da informação},
-  edition      = {2},
-  location     = {Porto Alegre},
-  publisher    = {Editora Sul},
-  date         = {2023},
-  pages        = {41--58},
-  isbn         = {978-65-33333-33-3}
-}
-
-@inbook{chapter_in_book_by_author,
-  author       = {Santos, Ricardo},
-  title        = {Arquivos, memória e território},
-  bookauthor   = {Pereira, Cláudia},
-  editor       = {Costa, Beatriz},
-  editortype   = {editor},
-  booktitle    = {Introdução aos estudos de memória},
-  date         = {2018},
-  pages        = {101--124}
-}
-
-@incollection{chapter_online,
-  author       = {Mendes, Rafael},
-  title        = {Metadados para preservação de longo prazo},
-  editor       = {Azevedo, Lúcia},
-  booktitle    = {Práticas de preservação digital},
-  date         = {2024},
-  pages        = {77--96},
-  type         = {PDF},
-  translator   = {Lopes, Maria},
-  url          = {https://example.org/chapters/metadados},
-  urldate      = {2026-12-25},
-  doi          = {10.5555/quati.chapter.2024}
-}
-
-@article{journal_article,
-  author       = {Lima, Patrícia and Nunes, Roberto},
-  title        = {Indicadores de qualidade em repositórios institucionais},
-  journaltitle = {Revista Brasileira de Informação},
-  location     = {Brasília},
-  volume       = {19},
-  number       = {2},
-  pages        = {15--32},
-  date         = {2022-03-18},
-  issn         = {0000-0000}
-}
-
-@article{journal_article_electronic,
-  author       = {Souza, Marina},
-  title        = {Dados abertos e gestão documental},
-  journaltitle = {Cadernos de Ciência da Informação},
-  volume       = {8},
-  number       = {1},
-  pages        = {1--18},
-  type         = {PDF},
-  translator   = {Mendes, André},
-  date         = {2025-09-02},
-  doi          = {10.5555/quati.article.2025},
-  url          = {https://example.org/articles/dados-abertos},
-  urldate      = {2026-12-22}
-}
-
-@thesis{academic_thesis,
-  author       = {Ferreira, Luana},
-  title        = {A organização do conhecimento em arquivos universitários},
-  subtitle     = {um estudo exploratório},
-  type         = {Dissertação (Mestrado em Ciência da Informação)},
-  institution  = {Universidade Federal de Minas Gerais},
-  location     = {Belo Horizonte},
-  date         = {2023},
-  pagetotal    = {180},
-  url          = {https://example.org/repository/ferreira-2023},
-  urldate      = {2026-12-23}
-}
-
-@online{online_resource,
-  author       = {{Instituto de Memória Digital}},
-  title        = {Orientações para preservação de documentos digitais},
-  edition      = {2},
+% Exemplo 2 — artigo com múltiplos autores e suplemento
+@article{s775_ex02,
+  author       = {Dorea, R. D. and Costa, J. N. and Batista, J. M. and Ferreira, M. M. and Menezes, R. V. and Souza, T. S.},
+  date         = {2011},
+  journaltitle = {Revista de Saúde Animal},
   location     = {São Paulo},
-  date         = {2026-06-10},
-  type         = {Publicação em rede social},
-  howpublished = {Portal institucional},
-  url          = {https://example.org/posts/preservacao-digital},
-  urldate      = {2026-12-24}
+  note         = {Suplemento 3.},
+  number       = {4},
+  pages        = {199--202},
+  subtitle     = {estudo em uma população animal},
+  title        = {Condições clínicas e indicadores de risco},
+  volume       = {18},
 }
 
-@incollection{chapter_in_organized_book,
-  author       = {Carvalho, Elisa},
-  title        = {Curadoria de dados de pesquisa},
-  editor       = {Pinto, Beatriz and Rocha, Daniel},
-  editortype   = {organizer},
-  booktitle    = {Gestão de dados científicos},
-  date         = {2025},
-  pages        = {133--150}
+% Exemplo 3 — matéria em publicação periódica diária
+@article{s775_ex03,
+  author       = {Sekeff, Gisela},
+  date         = {2002-02-03},
+  journaltitle = {Domingo},
+  location     = {Rio de Janeiro},
+  number       = {1344},
+  pages        = {30--36},
+  title        = {O emprego dos sonhos},
+  volume       = {26},
 }
 
-@thesis{academic_thesis_missing_place,
-  author       = {Barbosa, Tiago},
-  title        = {Acesso e preservação de documentos digitais},
-  type         = {Tese (Doutorado em Ciência da Informação)},
-  institution  = {Universidade Federal do Paraná},
-  date         = {2022}
-}
-
-@book{book_volume,
-  author       = {Macedo, Renata},
-  title        = {Cartografia da informação},
+% Exemplo 4 — artigo em periódico estrangeiro
+@article{s775_ex04,
+  author       = {Rocke, Hans and Ross, Johanna C.},
+  date         = {1985},
+  journaltitle = {Technical Services Quarterly},
+  location     = {Greeley},
+  note         = {Spring/Summer 1985.},
+  number       = {3/4},
+  pages        = {1--9},
+  title        = {Online catalogs for academic and public libraries},
   volume       = {2},
-  location     = {Fortaleza},
-  publisher    = {Editora Nordeste},
-  date         = {2020}
 }
 
-@book{book_electronic_support,
-  author       = {Vieira, Paula},
-  title        = {Introdução aos acervos digitais},
-  location     = {João Pessoa},
-  publisher    = {Editora Paraíba},
-  date         = {2024},
-  type         = {E-book}
+% Exemplo 5 — matéria com edição e paginação em periódico
+@article{s775_ex05,
+  author       = {Teich, D. H.},
+  date         = {2009-05-20},
+  journaltitle = {Exame},
+  location     = {São Paulo},
+  note         = {Edição 943.},
+  number       = {9},
+  pages        = {66--67},
+  title        = {A resposta para problemas emergentes},
+  volume       = {43},
+}
+
+% Exemplo 6 — elementos complementares, com entrevistadores
+@article{s775_ex06_complementares,
+  author       = {Bakker, Mitchekk},
+  date         = {2008-09},
+  journaltitle = {HSM Management},
+  location     = {São Paulo},
+  note         = {Entrevistadores: Lenny Mendonça; Robert Sutton.},
+  number       = {5},
+  pages        = {102--106},
+  title        = {Como alcançar resultados em serviços de saúde},
+  volume       = {12},
+}
+
+% Exemplo 7 — artigo com volume e tomo
+@article{s775_ex07,
+  author       = {Tavares, Raul},
+  date         = {1953},
+  journaltitle = {Revista do Instituto Histórico e Geográfico Nacional},
+  location     = {Rio de Janeiro},
+  note         = {t. 101.},
+  pages        = {168--203},
+  title        = {O combate naval em perspectiva histórica},
+  volume       = {155},
+}
+
+% Exemplo 8 — artigo em revista institucional
+@article{s775_ex08,
+  author       = {Costa, V. R.},
+  date         = {1998},
+  journaltitle = {Em Pauta: revista de políticas sociais},
+  location     = {Rio de Janeiro},
+  number       = {12},
+  pages        = {131--148},
+  title        = {Análise de programas sociais e seus impactos},
+}
+
+% ---------------------------------------------------------------------------
+% 7.7.6 — Artigo, seção e/ou matéria de publicação periódica em meio eletrônico
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — artigo em CD-ROM
+@article{s776_ex01_cdrom,
+  author       = {Vieira, Cássio Leite and Lopes, Marcelo},
+  date         = {1994},
+  journaltitle = {Neo Interativa},
+  location     = {Rio de Janeiro},
+  note         = {Inverno de 1994.},
+  number       = {2},
+  title        = {A transformação dos meios de comunicação},
+  type         = {1 CD-ROM},
+}
+
+% Exemplo 2 — matéria online sem paginação
+@article{s776_ex02_online,
+  author       = {Silva, M. M. L.},
+  date         = {1998-11},
+  journaltitle = {Net},
+  location     = {Rio de Janeiro},
+  note         = {Seção Ponto de Vista.},
+  title        = {Crimes no ambiente digital},
+  url          = {https://example.org/revistas/net/crimes-digitais},
+  urldate      = {1998-11-28},
+}
+
+% Exemplo 3 — artigo com DOI e URL
+@article{s776_ex03_online,
+  author       = {Ribeiro, P. S. G.},
+  date         = {1998-08},
+  journaltitle = {Dataveni@},
+  location     = {São Paulo},
+  number       = {18},
+  subtitle     = {uma análise sociojurídica},
+  title        = {Adoção à brasileira},
+  url          = {https://example.org/datavenia/adocao-brasileira},
+  urldate      = {1998-09-10},
+  volume       = {3},
+}
+
+% Exemplo 4 — matéria online em revista de informática
+@article{s776_ex04_online,
+  date         = {1998-09},
+  journaltitle = {PC World},
+  location     = {São Paulo},
+  number       = {75},
+  title        = {Windows 98: caminhos para atualização},
+  url          = {https://example.org/pcworld/atualizacao-windows},
+  urldate      = {1998-09-10},
+}
+
+% ---------------------------------------------------------------------------
+% 7.20 — Documento de acesso exclusivo em meio eletrônico
+% ---------------------------------------------------------------------------
+
+% Exemplo 1 — programa de computador em CD-ROM
+@online{s720_ex01,
+  author   = {{Laboratório de Sistemas Digitais}},
+  date     = {2017},
+  location = {Curitiba},
+  note     = {Programa de computador. Versão: 10.11.6.},
+  title    = {Sistema de gestão de acervos},
+  type     = {1 CD-ROM},
+  version  = {10.11.6},
+}
+
+% Exemplo 2 — documento em disquetes e software
+@online{s720_ex02_complementares,
+  author    = {{Universidade Regional — Biblioteca Central}},
+  date      = {1998},
+  location  = {Curitiba},
+  note      = {Documento acompanhado de programa para Windows.},
+  publisher = {Universidade Regional},
+  title     = {Normas para apresentação de trabalhos},
+  type      = {5 disquetes, 3 1/2 pol.},
+}
+
+% Exemplo 3 — jogo eletrônico
+@online{s720_ex03,
+  date     = {2017},
+  edition  = {2},
+  location = {Roseville},
+  title    = {Aventura no tabuleiro},
+  type     = {1 jogo eletrônico},
+}
+
+% Exemplo 4 — publicação em rede social
+@online{s720_ex04,
+  author  = {Oliveira, José P. M.},
+  date    = {2011-08-19},
+  note    = {Twitter: @biblioufal.},
+  title   = {Repositório digital recebe reconhecimento internacional},
+  url     = {https://example.org/social/post/2011-08-19},
+  urldate = {2011-08-20},
+}
+
+% Exemplo 5 — lista de discussão
+@online{s720_ex05_complementares,
+  author = {{Lista de discussão sobre dados bibliográficos}},
+  date   = {1998},
+  note   = {Lista de discussão por e-mail, mantida pela Biblioteca de Dados. Disponível em: lista-dados@example.org. Acesso em: 25 nov. 1998.},
+  title  = {Arquivo de mensagens da lista},
+}
+
+% Exemplo 6 — página institucional em rede social
+@online{s720_ex06,
+  author  = {{Fundação Biblioteca Regional}},
+  date    = {2015-02-23},
+  note    = {Facebook: bibliotecaregional.},
+  title   = {Coleção digital de contos},
+  url     = {https://example.org/social/bibliotecaregional/colecao},
+  urldate = {2015-02-26},
 }
